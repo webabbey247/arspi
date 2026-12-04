@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react";
-import VideoLightbox from "@/components/sections/VideoLightbox"
+import InlineVideo from "@/components/sections/InlineVideo"
 import { programCountLabel } from "@/lib/program-count"
 import { fmtTotalHours, fmtWeeks } from "@/lib/program-duration"
 import { cn } from "@/lib/utils"
@@ -437,25 +437,25 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
         </div>
 
         <div className="relative p-3 sm:p-4">
-          <Image
-            src="/images/about-arps.webp"
-            alt="Professionals in a research training session"
-            width={700}
-            height={530}
-            className="w-full aspect-4/3 object-cover rounded-xs block"
-          />
           <div className="absolute inset-0 border border-border rounded-xs pointer-events-none"></div>
-          <div className="absolute inset-3 sm:inset-4">
-            <VideoLightbox src={HERO_VIDEO_URL} title="About ARPS Institute" />
-          </div>
-          <div className="absolute -bottom-2 -left-2 bg-[#0B1625] text-[#D4BA85] py-3 px-4 sm:py-4 sm:px-5 md:py-5 md:px-6">
-            <span className="font-heading text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] font-normal leading-none block">
-              120+
-            </span>
-            <span className="text-[0.65rem] sm:text-[0.72rem] italic text-[rgba(232,213,168,0.6)] block mt-1">
-              Countries Reached
-            </span>
-          </div>
+          <InlineVideo src={HERO_VIDEO_URL} title="About ARPS Institute">
+            <Image
+              src="/images/about-arps.webp"
+              alt="Professionals in a research training session"
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover rounded-xs"
+            />
+            {/* Part of the cover, so it doesn't sit on the video's controls. */}
+            <div className="absolute -bottom-5 -left-5 sm:-bottom-6 sm:-left-6 bg-[#0B1625] text-[#D4BA85] py-3 px-4 sm:py-4 sm:px-5 md:py-5 md:px-6">
+              <span className="font-heading text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] font-normal leading-none block">
+                120+
+              </span>
+              <span className="text-[0.65rem] sm:text-[0.72rem] italic text-[rgba(232,213,168,0.6)] block mt-1">
+                Countries Reached
+              </span>
+            </div>
+          </InlineVideo>
         </div>
       </section>
 
@@ -800,21 +800,11 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
         id="research-highlight"
       >
         <div className="relative w-full">
-          {/* Hosted on UploadThing (16 MB, 1080p, 46 s). 16:9 to match the
-              video, so its on-screen text isn't cropped. preload="metadata"
-              fetches only the header until someone presses play; the poster
-              is the opening frame. */}
-          <video
-            className="w-full aspect-video rounded-sm block bg-[#071639] object-cover"
+          <InlineVideo
             src="https://22ief6gnpe.ufs.sh/f/swQXhLUx8k7SzWD5QqfxuPmTBjUOl4NCvQVE0s38d1WqKrpH"
             poster="https://22ief6gnpe.ufs.sh/f/swQXhLUx8k7SB5tSurPhCY1SXp4MEqIoxDbfaPnrW0TVjGK2"
-            controls
-            playsInline
-            preload="metadata"
-            aria-label="Research Training at ARPS Institute"
-          >
-            Your browser can&apos;t play this video.
-          </video>
+            title="Research Training at ARPS Institute"
+          />
         </div>
 
         <div className="w-full">

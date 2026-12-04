@@ -5,6 +5,7 @@ import Link from "next/link"
 import { ChevronDown, ChevronRight, MapPin, Search, SlidersHorizontal } from "lucide-react"
 import withLayout from "@/hooks/useLayout"
 import PageHero from "@/components/sections/PageHero"
+import ShareJob from "@/components/careers/ShareJob"
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -352,14 +353,21 @@ const CareersPage = () => {
                       </p>
                     </div>
 
-                    {/* Right — Apply button → single career page */}
-                    <Link
-                      href={`/careers/${c.slug}`}
-                      className="inline-flex items-center justify-center gap-1 font-body text-[0.75rem] sm:text-[0.8125rem] tracking-[0.02em] font-medium px-4 py-2 rounded bg-[#0474C4] text-white hover:bg-[#06457f] transition-colors shrink-0 self-start sm:self-auto"
-                    >
-                      Apply
-                      <ChevronRight className="h-4 w-4" />
-                    </Link>
+                    {/* Right — Share, and Apply → single career page */}
+                    <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
+                      <ShareJob
+                        slug={c.slug}
+                        title={c.title}
+                        className="border-[#0474C4]/30 text-[#0474C4] hover:border-[#0474C4] hover:bg-[#0474C4]/8"
+                      />
+                      <Link
+                        href={`/careers/${c.slug}`}
+                        className="inline-flex items-center justify-center gap-1 font-body text-[0.75rem] sm:text-[0.8125rem] tracking-[0.02em] font-medium px-4 py-2 rounded border border-[#0474C4] bg-[#0474C4] text-white hover:bg-[#06457f] hover:border-[#06457f] transition-colors"
+                      >
+                        Apply
+                        <ChevronRight className="h-4 w-4" />
+                      </Link>
+                    </div>
                   </div>
                 ))}
               </div>

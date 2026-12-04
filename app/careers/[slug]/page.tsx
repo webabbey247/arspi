@@ -1,9 +1,13 @@
+import type { Metadata } from "next"
+import { cache } from "react"
 import { notFound } from "next/navigation"
 import Link from "next/link"
 import { Briefcase, Calendar, ChevronLeft, GraduationCap, Mail, MapPin } from "lucide-react"
 import { getCareerBySlug } from "@/services/career.service"
 import withLayout from "@/hooks/useLayout"
 import ApplyCTA from "./ApplyCTA"
+import ShareJob from "@/components/careers/ShareJob"
+import { SITE_URL, metaDescription } from "@/lib/seo"
 import { sanitizeHtml } from "@/lib/sanitize"
 import { isCareerClosed } from "@/lib/career-closing"
 
@@ -45,13 +49,45 @@ function asStringArray(value: unknown): string[] {
   return value.filter((v): v is string => typeof v === "string" && v.trim().length > 0)
 }
 
+/** Shared by the metadata and the page, so one visit runs one query. */
+const loadCareer = cache(getCareerBySlug)
+
+/** The posting's text about the job itself: postings usually open with an
+ *  "About ARPS Institute" section, which would make every preview identical. */
+function roleText(html: string) {
+  return html
+    .replace(/^\s*<h[1-6][^>]*>\s*About (?:I?ARPS|us|the Institute)[\s\S]*?(?=<h[1-6])/i, "")
+    .replace(/<h[1-6][^>]*>[\s\S]*?<\/h[1-6]>/gi, " ")
+}
+
+/** What LinkedIn, WhatsApp and others show for a shared job link. The picture
+ *  comes from ./opengraph-image.tsx. */
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const career = await loadCareer(slug)
+  if (!career || career.status !== "PUBLISHED") return {}
+
+  const title       = `${career.title} at ARPS Institute`
+  const description = metaDescription(roleText(career.description))
+    ?? `${TYPE_LABEL[career.type]} role in ${career.department}, ${career.location}.`
+  const url         = `${SITE_URL}/careers/${career.slug}`
+
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", url, title, description, siteName: "ARPS Institute" },
+    twitter:   { card: "summary_large_image", title, description },
+  }
+}
+
 const CareerDetailPage = async ({
   params,
 }: {
   params: Promise<{ slug: string }>
 }) => {
   const { slug } = await params
-  const career = await getCareerBySlug(slug)
+  const career = await loadCareer(slug)
   if (!career || career.status !== "PUBLISHED") notFound()
 
   const responsibilities = asStringArray(career.responsibilities)
@@ -97,6 +133,15 @@ const CareerDetailPage = async ({
           <p className="font-body text-[0.9375rem] text-white/80 mt-3">
             {career.department} · {career.location}
           </p>
+
+          {!closed && (
+            <ShareJob
+              slug={career.slug}
+              title={career.title}
+              align="start"
+              className="mt-6 border-white/40 text-white hover:bg-white/10 hover:border-white"
+            />
+          )}
         </div>
       </section>
 
