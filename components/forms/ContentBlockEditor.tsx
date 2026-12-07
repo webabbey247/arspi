@@ -17,7 +17,9 @@ export type ImageBlock        = { id: string; type: "image";         url: string
  *  quiz wrong. Pre-authored rather than generated on demand: a retake has to
  *  be instant, and every question a student sees should have been reviewed. */
 export type QuizVariant       = { question: string; options: string[]; correctIndex: number }
-export type QuizBlock         = { id: string; type: "quiz";          question: string; options: string[]; correctIndex: number; variants?: QuizVariant[] }
+/** `explanation` is shown to a learner after a wrong answer. It is withheld
+ *  from the curriculum sent to students and returned only by the answer check. */
+export type QuizBlock         = { id: string; type: "quiz";          question: string; options: string[]; correctIndex: number; explanation?: string; variants?: QuizVariant[] }
 export type QuestionnaireBlock= { id: string; type: "questionnaire"; title: string; questions: string[] }
 /** `rubricId` points at a library rubric; when set, `points` mirrors the
  *  rubric's total and the submission is marked level by level against it. */
@@ -347,7 +349,19 @@ function QuizBlockEditor({
         <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         Add option
       </button>
-      <p className="text-[11px] text-[#8A90A6]">Click the circle next to the correct answer.</p>
+      <p className="text-[11px] text-[#8A90A6]">Click the circle next to the correct answer. Options are shuffled for each learner attempt.</p>
+
+      <div className="pt-1">
+        <label className="block text-[12px] font-bold text-[#171C35] mb-1">Explanation for a wrong answer</label>
+        <textarea
+          value={block.explanation ?? ""}
+          onChange={e => onChange({ ...block, explanation: e.target.value })}
+          rows={2}
+          className={`${inputCls} resize-y`}
+          placeholder="Why the correct answer is right, so a learner who got it wrong understands the point."
+        />
+        <p className="text-[11px] text-[#8A90A6] mt-0.5">Optional. Shown after a wrong answer, including on retake questions.</p>
+      </div>
 
       {/* Retake variants */}
       <div className="mt-3 pt-3 border-t border-[#F0EFFA]">

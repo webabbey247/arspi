@@ -69,6 +69,24 @@ export const ourFileRouter = {
       return { url: file.ufsUrl, name: file.name, size: file.size }
     }),
 
+  /** In-lesson assignment files: one PDF or Word document. UploadThing rejects
+   *  any other type here, before the file is stored. Its size limits must be
+   *  powers of two, so it caps at 16 MB; the 10 MB rule (lib/assignment-files.ts)
+   *  is applied by the form before upload and by the submission API, which
+   *  checks the stored file's real type and size. */
+  assignmentUploader: f({
+    pdf: { maxFileSize: "16MB", maxFileCount: 1 },
+    "application/msword": { maxFileSize: "16MB", maxFileCount: 1 },
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { maxFileSize: "16MB", maxFileCount: 1 },
+  })
+    .middleware(async () => {
+      const session = await requireAuthenticated()
+      return { userId: session.sub }
+    })
+    .onUploadComplete(async ({ file }) => {
+      return { url: file.ufsUrl, name: file.name, size: file.size }
+    }),
+
   /** PDF upload for lesson content blocks — admin or instructor only */
   pdfUploader: f({ pdf: { maxFileSize: "32MB", maxFileCount: 1 } })
     .middleware(async () => {

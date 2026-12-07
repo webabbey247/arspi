@@ -1,11 +1,22 @@
-"use client"
+import type { Metadata } from "next"
+import { notFound, redirect } from "next/navigation"
+import { requireRole } from "@/lib/session"
+import { getCourseHome } from "@/services/course-home.service"
+import CourseHome from "@/components/programs/CourseHome"
 
-import { useParams } from "next/navigation"
-import StudentProgramPlayer from "@/components/programs/StudentProgramPlayer"
+type Props = { params: Promise<{ slug: string }> }
 
-const StudentCoursePlayerPage = () => {
-  const { slug } = useParams<{ slug: string }>()
-  return <StudentProgramPlayer slug={slug} />
+export const metadata: Metadata = { title: "Course home" }
+
+/** The learner's course home. Enrolling, the dashboard and My Learning all
+ *  land here; the lessons themselves are at ./learn. */
+export default async function StudentCourseHomePage({ params }: Props) {
+  const { slug } = await params
+  const session = await requireRole("USER")
+  const result = await getCourseHome(session.sub, slug)
+  if (!result.ok) {
+    if (result.reason === "not-enrolled") redirect(`/programs/${slug}`)
+    notFound()
+  }
+  return <CourseHome data={result.data} />
 }
-
-export default StudentCoursePlayerPage

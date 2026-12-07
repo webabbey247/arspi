@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireApiRole } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { collectLessonIds } from "@/services/lesson-progress.service"
+import { getFinishStates } from "@/services/finish-state.service"
 
 /** GET /api/student/dashboard — everything the student dashboard overview needs
  *  in one round-trip: stat counts, a "continue learning" prompt, recent
@@ -20,7 +21,7 @@ export async function GET() {
           course: {
             select: {
               id: true, title: true, slug: true, thumbnail: true, tagline: true,
-              level: true, curriculum: true,
+              level: true, curriculum: true, gradingEnabled: true,
             },
           },
         },
@@ -48,6 +49,11 @@ export async function GET() {
     })
     const progressByCourse = new Map(progressRows.map(p => [p.courseId, { ids: (p.completedIds as string[]) ?? [], updatedAt: p.updatedAt }]))
 
+    const finish = await getFinishStates(session.sub, enrollments.map(e => ({
+      courseId: e.courseId, status: e.status, curriculum: e.course.curriculum,
+      gradingEnabled: e.course.gradingEnabled, completedIds: progressByCourse.get(e.courseId)?.ids ?? [],
+    })))
+
     const programs = enrollments.map(e => {
       const allLessonIds   = collectLessonIds(e.course.curriculum)
       const progress       = progressByCourse.get(e.courseId)
@@ -64,6 +70,7 @@ export async function GET() {
         totalLessons:     allLessonIds.length,
         completedLessons: completedCount,
         lastTouchedAt:    progress?.updatedAt ?? e.enrolledAt,
+        finish:           finish.get(e.courseId) ?? { state: "in_progress" as const, lessonId: null },
       }
     })
 
@@ -152,6 +159,7 @@ export async function GET() {
           id: p.enrollmentId, title: p.course.title, slug: p.course.slug,
           completedLessons: p.completedLessons, totalLessons: p.totalLessons,
           status: p.status, lastTouchedAt: p.lastTouchedAt.toISOString(),
+          finish: p.finish,
         }))
         .sort((a, b) => (b.completedLessons / b.totalLessons) - (a.completedLessons / a.totalLessons))
         .slice(0, 6),
@@ -172,6 +180,7 @@ export async function GET() {
         courseId: continueLearning.course.id, title: continueLearning.course.title, slug: continueLearning.course.slug,
         thumbnail: continueLearning.course.thumbnail,
         completedLessons: continueLearning.completedLessons, totalLessons: continueLearning.totalLessons,
+        finish: continueLearning.finish,
       } : null,
       recentPrograms: programs.slice(0, 5).map(p => ({
         id: p.enrollmentId, title: p.course.title, slug: p.course.slug, thumbnail: p.course.thumbnail,

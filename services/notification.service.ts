@@ -1,4 +1,5 @@
 import "server-only"
+import { after } from "next/server"
 import { db } from "@/lib/db"
 
 export type NotificationInput = {
@@ -40,9 +41,19 @@ export async function notifyProgrammeStaff(courseId: string, n: NotificationInpu
  * Fire-and-forget wrapper for the event hooks across the app. An alert is a
  * side effect: if creating it fails, the enquiry, submission or enrolment it
  * describes must still succeed — so errors are logged, never thrown.
+ *
+ * Inside a request it runs through `after()`, so the work (including any
+ * email) is allowed to finish once the response is sent. On a serverless host
+ * an unawaited promise can otherwise be frozen mid-way. Outside a request
+ * scope `after()` throws, and the task simply runs straight away.
  */
 export function notifySafely(task: () => Promise<unknown>) {
-  task().catch(e => console.error("[notification]", e))
+  const run = () => task().catch(e => console.error("[notification]", e))
+  try {
+    after(run)
+  } catch {
+    void run()
+  }
 }
 
 /** Every active admin — the recipients of "something needs your approval". */

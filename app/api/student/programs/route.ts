@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { requireApiRole } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { collectLessonIds } from "@/services/lesson-progress.service"
+import { getFinishStates } from "@/services/finish-state.service"
 
 /** GET /api/student/programs — list the logged-in student's enrolled programs, with progress. */
 export async function GET() {
@@ -16,7 +17,7 @@ export async function GET() {
         course: {
           select: {
             id: true, title: true, slug: true, thumbnail: true, tagline: true,
-            excerpt: true, level: true, curriculum: true,
+            excerpt: true, level: true, curriculum: true, gradingEnabled: true,
             instructor: { select: { email: true, profile: { select: { firstName: true, lastName: true } } } },
           },
         },
@@ -31,6 +32,10 @@ export async function GET() {
     ])
     const progressByCourse = new Map(progressRows.map(p => [p.courseId, (p.completedIds as string[]) ?? []]))
     const certByCourse = new Map(certificates.map(c => [c.courseId, c.verifyCode]))
+    const finish = await getFinishStates(session.sub, enrollments.map(e => ({
+      courseId: e.courseId, status: e.status, curriculum: e.course.curriculum,
+      gradingEnabled: e.course.gradingEnabled, completedIds: progressByCourse.get(e.courseId) ?? [],
+    })))
 
     const programs = enrollments.map(e => {
       const allLessonIds  = collectLessonIds(e.course.curriculum)
@@ -58,6 +63,7 @@ export async function GET() {
         totalLessons:     allLessonIds.length,
         completedLessons: completedCount,
         certificateCode:  certByCourse.get(e.courseId) ?? null,
+        finish:           finish.get(e.courseId) ?? { state: "in_progress", lessonId: null },
       }
     })
 

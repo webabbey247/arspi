@@ -117,7 +117,8 @@ export async function POST(req: NextRequest, { params }: Context) {
         courseId:  id,
         userId:    session.sub,
       },
-      success_url: `${appUrl}/programs/success?session_id={CHECKOUT_SESSION_ID}`,
+      // `course` lets the success page link straight to the learner's course home.
+      success_url: `${appUrl}/programs/success?session_id={CHECKOUT_SESSION_ID}&course=${encodeURIComponent(program.slug)}`,
       cancel_url:  `${appUrl}/programs`,
     })
 

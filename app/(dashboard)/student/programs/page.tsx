@@ -11,6 +11,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { MyLearningSkeleton } from "@/components/ui/skeleton"
 import { TickProgress } from "@/components/ui/TickProgress"
+import { finishView, type FinishInfo } from "@/lib/finish-state"
 
 type ProgramSummary = {
   enrollmentId: string
@@ -28,6 +29,7 @@ type ProgramSummary = {
   totalLessons:     number
   completedLessons: number
   certificateCode:  string | null
+  finish:           FinishInfo
 }
 
 type Filter = "all" | "progress" | "completed" | "favorites" | "archived"
@@ -162,7 +164,7 @@ function Cover({ src, alt, className }: { src: string | null; alt: string; class
 
 function ResumeHero({ p }: { p: ProgramSummary }) {
   const pct = pctOf(p)
-  const remaining = Math.max(0, p.totalLessons - p.completedLessons)
+  const view = finishView(p.course.slug, p.finish, { completed: p.completedLessons, total: p.totalLessons })
   return (
     <section className="relative rounded-[20px] overflow-hidden mb-6 min-h-55 flex items-end">
       <div className="absolute inset-0">
@@ -186,15 +188,13 @@ function ResumeHero({ p }: { p: ProgramSummary }) {
 
         <div className="flex flex-wrap items-center gap-3 mt-5">
           <Link
-            href={`/student/programs/${p.course.slug}`}
+            href={view.href}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] text-[14px] font-bold bg-white text-[#171C35] hover:bg-[#EEECFF] transition-colors no-underline"
           >
             <Play className="w-4 h-4 fill-current" />
-            {p.completedLessons > 0 ? "Continue learning" : "Start learning"}
+            {view.label}
           </Link>
-          <span className="text-[14px] font-bold text-white/70">
-            {remaining > 0 ? `${remaining} lesson${remaining === 1 ? "" : "s"} to go` : "Final stretch"}
-          </span>
+          <span className="text-[14px] font-bold text-white/70">{view.note}</span>
         </div>
       </div>
     </section>
@@ -230,6 +230,7 @@ function ProgramCard({
 }) {
   const completed = p.status === "COMPLETED"
   const pct = pctOf(p)
+  const view = finishView(p.course.slug, p.finish, { completed: p.completedLessons, total: p.totalLessons })
 
   return (
     <article className="group relative rounded-[16px] border border-[#DFE2ED] bg-white overflow-hidden hover:border-[#6655DF] hover:shadow-[0_10px_30px_rgba(102,85,223,0.12)] hover:-translate-y-0.5 transition-all duration-200 flex flex-col">
@@ -267,13 +268,13 @@ function ProgramCard({
             {LEVEL_LABELS[p.course.level] ?? p.course.level}
           </span>
 
-          {completed && (
-            <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold uppercase tracking-[0.08em]">
-              <Check className="w-2.5 h-2.5" strokeWidth={3} />
-              Completed
+          {view.badge && (
+            <span className={cn("absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em]", view.badge.cls)}>
+              {completed && <Check className="w-2.5 h-2.5" strokeWidth={3} />}
+              {view.badge.text}
             </span>
           )}
-          {p.archived && !completed && (
+          {p.archived && !view.badge && (
             <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#171C35]/85 text-white text-[10px] font-extrabold uppercase tracking-[0.08em]">
               Archived
             </span>
@@ -296,6 +297,15 @@ function ProgramCard({
           </span>
           <StarRow value={p.studentRating} onRate={onRate} />
         </div>
+
+        {(p.finish?.state ?? "in_progress") !== "in_progress" && !completed && (
+          <Link
+            href={view.href}
+            className="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] text-[14px] font-bold bg-[#EEECFF] text-[#6655DF] hover:bg-[#E0DCFF] transition-colors no-underline"
+          >
+            {view.label}
+          </Link>
+        )}
 
         {p.certificateCode && (
           <a
@@ -325,6 +335,7 @@ function ProgramRow({
 }) {
   const completed = p.status === "COMPLETED"
   const pct = pctOf(p)
+  const view = finishView(p.course.slug, p.finish, { completed: p.completedLessons, total: p.totalLessons })
 
   return (
     <article className="group relative rounded-[14px] border border-[#DFE2ED] bg-white hover:border-[#6655DF] transition-colors flex items-center gap-4 p-3">
@@ -346,14 +357,24 @@ function ProgramRow({
           <TickProgress value={pct} ticks={28} tone={completed ? "success" : "brand"} className="flex-1" />
           <span className="text-[12px] font-bold text-[#69708A] shrink-0">{pct}% · {p.completedLessons}/{p.totalLessons}</span>
         </div>
+        {view.badge && (
+          <Link href={view.href} className="sm:hidden mt-1.5 inline-block text-[12px] font-bold text-[#6655DF] no-underline">
+            {view.badge.text} · {view.label} →
+          </Link>
+        )}
       </div>
 
       <div className="hidden sm:flex flex-col items-end gap-2 shrink-0">
         <StarRow value={p.studentRating} onRate={onRate} />
-        {completed && (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase tracking-[0.08em]">
-            <Check className="w-2.5 h-2.5" strokeWidth={3} /> Completed
+        {view.badge && (
+          <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em]", view.badge.cls)}>
+            {completed && <Check className="w-2.5 h-2.5" strokeWidth={3} />} {view.badge.text}
           </span>
+        )}
+        {!completed && view.badge && (
+          <Link href={view.href} className="text-[12.5px] font-bold text-[#6655DF] hover:text-[#2C2368] no-underline">
+            {view.label} →
+          </Link>
         )}
       </div>
 

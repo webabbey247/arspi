@@ -13,6 +13,12 @@ import dynamic from "next/dynamic"
 import { type CourseLevel, type Category, type Program, LEVEL_LABELS, LEVEL_COLORS, slugify, fmtDate, fmtPrice, facilitatorSummary } from "./program-shared"
 import { type ProgramFormValues } from "./ProgramEditor"
 
+/** An empty rich-text editor still holds "<p></p>"; store that as no note. */
+function richOrNull(html: string | undefined): string | null {
+  const text = (html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()
+  return text ? (html ?? "").trim() : null
+}
+
 // The editor is heavy (rich-text editors, form + validation libraries) and
 // only needed once a modal opens, so it loads on demand.
 const ProgramModal = dynamic(() => import("./ProgramEditor").then(m => m.ProgramModal), { ssr: false })
@@ -152,6 +158,7 @@ export default function InstructorProgramsPage() {
 
       overview:           values.overview || null,
       outlineIntro:       values.outlineIntro?.trim() || null,
+      welcomeNote:        richOrNull(values.welcomeNote),
       targetAudience:     filterArr(values.targetAudience),
       learningObjectives: filterArr(values.learningObjectives),
       whatIsIncluded:     filterArr(values.whatIsIncluded),

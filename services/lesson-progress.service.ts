@@ -5,7 +5,7 @@ import { hasPassedCourse } from "@/services/assessment.service"
 // ── Curriculum shape (mirrors the JSON stored on Course.curriculum) ────────────
 
 export type CurriculumVariant = { question?: string; options?: string[]; correctIndex?: number }
-export type CurriculumBlock  = { id?: string; type?: string; correctIndex?: number; variants?: CurriculumVariant[] }
+export type CurriculumBlock  = { id?: string; type?: string; correctIndex?: number; explanation?: string; submissionType?: string; variants?: CurriculumVariant[] }
 export type CurriculumLesson = { id?: string; title: string; description?: string | null; blocks?: CurriculumBlock[] | null }
 export type CurriculumChapter = { id?: string; title: string; lessons?: CurriculumLesson[] | null }
 
@@ -48,7 +48,7 @@ export function collectQuizBlocksByLesson(curriculum: unknown): Map<string, stri
 export function findQuizBlock(
   curriculum: unknown,
   blockId: string,
-): { lessonId: string; correctIndex: number; variantKeys: number[] } | null {
+): { lessonId: string; correctIndex: number; variantKeys: number[]; explanation: string | null } | null {
   if (!Array.isArray(curriculum)) return null
   for (const chapter of curriculum as CurriculumChapter[]) {
     if (!Array.isArray(chapter?.lessons)) continue
@@ -61,6 +61,7 @@ export function findQuizBlock(
           lessonId:     lesson.id,
           correctIndex: block.correctIndex ?? -1,
           variantKeys:  variants.map(v => v?.correctIndex ?? -1),
+          explanation:  typeof block.explanation === "string" && block.explanation.trim() ? block.explanation.trim() : null,
         }
       }
     }
@@ -137,6 +138,9 @@ export function stripQuizAnswers(curriculum: unknown): unknown {
               ? {
                   ...block,
                   correctIndex: undefined,
+                  // Often names the right option, so it is only returned by
+                  // the answer check, after a wrong answer.
+                  explanation: undefined,
                   // Variants carry their own key — stripping only the top-level
                   // one would ship every retake answer to the browser.
                   variants: Array.isArray(block.variants)
@@ -148,6 +152,59 @@ export function stripQuizAnswers(curriculum: unknown): unknown {
         }
       }),
     }
+  })
+}
+
+/** True if the lesson holds an assignment that takes a submission. Handing
+ *  that work in is what completes the lesson. */
+export function lessonTakesSubmission(lesson: CurriculumLesson): boolean {
+  return (lesson.blocks ?? []).some(b => b?.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none")
+}
+
+/** A module's "lessons" for due-date purposes: everything except the lessons
+ *  that hold its assignment. "Submit within N days of finishing the module"
+ *  can't count from completing the assignment itself. */
+export function moduleLessonsDone(chapter: CurriculumChapter, completedIds: Set<string>, passedQuizIds: Set<string>): boolean {
+  const teaching = (chapter.lessons ?? []).filter(l => l?.id && !lessonTakesSubmission(l))
+  return teaching.length > 0 && teaching.every(l => isLessonComplete(l, completedIds, passedQuizIds))
+}
+
+export function readModulesDoneAt(value: unknown): Record<string, string> {
+  return value && typeof value === "object" && !Array.isArray(value) ? value as Record<string, string> : {}
+}
+
+/** Records, once, when the learner finished each module's lessons. Called
+ *  whenever a lesson is completed; a module already stamped keeps its date. */
+export async function stampFinishedModules(userId: string, courseId: string) {
+  const [course, row] = await Promise.all([
+    db.course.findUnique({ where: { id: courseId }, select: { curriculum: true } }),
+    db.lessonProgress.findUnique({ where: { userId_courseId: { userId, courseId } } }),
+  ])
+  if (!course || !row || !Array.isArray(course.curriculum)) return
+  const completed = new Set(Array.isArray(row.completedIds) ? row.completedIds as string[] : [])
+  const passed    = new Set(Array.isArray(row.passedQuizIds) ? row.passedQuizIds as string[] : [])
+  const stamps    = readModulesDoneAt(row.modulesDoneAt)
+  const now       = new Date().toISOString()
+  let changed = false
+  for (const chapter of course.curriculum as CurriculumChapter[]) {
+    if (!chapter?.id || stamps[chapter.id]) continue
+    if (moduleLessonsDone(chapter, completed, passed)) {
+      stamps[chapter.id] = now
+      changed = true
+    }
+  }
+  if (changed) {
+    await db.lessonProgress.update({ where: { id: row.id }, data: { modulesDoneAt: stamps } })
+  }
+}
+
+/** Remembers the lesson the learner last opened, for "Continue where you left off". */
+export async function recordLessonOpened(userId: string, courseId: string, lessonId: string) {
+  const now = new Date()
+  await db.lessonProgress.upsert({
+    where:  { userId_courseId: { userId, courseId } },
+    create: { userId, courseId, completedIds: [], lastLessonId: lessonId, lastOpenedAt: now },
+    update: { lastLessonId: lessonId, lastOpenedAt: now },
   })
 }
 
@@ -209,6 +266,11 @@ export async function setLessonCompletion(
     update: { completedIds: next },
   })
 
+  if (completed) {
+    // Best effort: a failure here must not undo the completion itself.
+    await stampFinishedModules(userId, courseId).catch(e => console.error("[stampFinishedModules]", e))
+  }
+
   const courseCompleted = allLessonIds.length > 0 && allLessonIds.every(id => next.includes(id))
 
   let certificate: SetLessonCompletionResult["certificate"] = null
@@ -235,6 +297,8 @@ export async function setLessonCompletion(
 
 export type SetQuizAnswerResult = SetLessonCompletionResult & {
   correct:       boolean
+  /** The author's explanation, sent only after a wrong answer. */
+  explanation?:  string | null
   passedQuizIds: string[]
 }
 
@@ -274,7 +338,7 @@ export async function setQuizAnswer(
   const existingQuizIds = progress.passedQuizIds
 
   if (!correct) {
-    return { correct: false, passedQuizIds: existingQuizIds, completedIds: progress.completedIds, courseCompleted: false, certificate: null }
+    return { correct: false, explanation: found.explanation, passedQuizIds: existingQuizIds, completedIds: progress.completedIds, courseCompleted: false, certificate: null }
   }
 
   const nextQuizIds = Array.from(new Set([...existingQuizIds, blockId]))

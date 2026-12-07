@@ -17,6 +17,7 @@ import * as yup from "yup"
 import ContentBlockEditor from "@/components/forms/ContentBlockEditor"
 import { RubricScopeProvider } from "@/components/rubrics/RubricScope"
 import FullRichTextEditor from "@/components/ui/RichTextEditor"
+import WelcomeNoteEditor from "@/components/forms/WelcomeNoteEditor"
 import { SearchableSelect } from "@/components/ui/SearchableSelect"
 import type { ContentBlock } from "@/components/forms/ContentBlockEditor"
 import AiFieldBuilderModal from "@/components/forms/AiFieldBuilderModal"
@@ -119,6 +120,7 @@ export type ProgramFormValues = {
   // Step 2 — Objectives
   overview:           string
   outlineIntro:       string
+  welcomeNote:        string
   targetAudience:     string[]
   learningObjectives: string[]
   whatIsIncluded:     string[]
@@ -138,7 +140,7 @@ export const EMPTY_FORM: ProgramFormValues = {
   pricing: "free", paymentType: "", price: "0",
   level: "BEGINNER", categoryId: "", tagline: "", featured: false,
   format: "", programFormatId: "", duration: "", durationWeeks: "", hoursPerWeek: "", startDate: "", endDate: "", cohortSize: "",
-  overview: "", outlineIntro: "", targetAudience: [], learningObjectives: [], whatIsIncluded: [],
+  overview: "", outlineIntro: "", welcomeNote: "", targetAudience: [], learningObjectives: [], whatIsIncluded: [],
   curriculum: [], facilitators: [DEFAULT_PROGRAMME_FACILITATOR], faqs: [],
 }
 
@@ -262,6 +264,7 @@ export const programSchema = yup.object({
   // Step 2
   overview:           yup.string(),
   outlineIntro:       yup.string().max(5000, "Keep the outline introduction under 5,000 characters"),
+  welcomeNote:        yup.string().max(20000, "The welcome note is too long"),
   targetAudience:     yup.array(yup.string().default("")).min(1, "Add at least one target audience entry"),
   learningObjectives: yup.array(yup.string().default("")).min(1, "Add at least one learning objective"),
   whatIsIncluded:     yup.array(yup.string().default("")).min(1, "Add at least one item"),
@@ -303,7 +306,7 @@ export const programSchema = yup.object({
 })
 
 export const STEP_FIELDS: Record<number, (keyof ProgramFormValues)[]> = {
-  1: ["title", "slug", "excerpt", "thumbnail", "pricing", "paymentType", "price", "level", "categoryId", "tagline", "featured", "format", "duration", "durationWeeks", "hoursPerWeek", "startDate", "endDate", "cohortSize"],
+  1: ["title", "slug", "excerpt", "thumbnail", "pricing", "paymentType", "price", "level", "categoryId", "tagline", "featured", "format", "duration", "durationWeeks", "hoursPerWeek", "startDate", "endDate", "cohortSize", "welcomeNote"],
   2: ["overview", "targetAudience", "learningObjectives", "whatIsIncluded"],
   3: ["outlineIntro", "curriculum"],
   4: ["facilitators"],
@@ -890,6 +893,7 @@ export function ProgramModalInner({
     cohortSize:  program.cohortSize != null ? String(program.cohortSize) : "",
     overview:           program.overview ?? "",
     outlineIntro:       program.outlineIntro ?? "",
+    welcomeNote:        program.welcomeNote ?? "",
     targetAudience:     Array.isArray(program.targetAudience)     ? (program.targetAudience as string[])     : [],
     learningObjectives: Array.isArray(program.learningObjectives) ? (program.learningObjectives as string[]) : [],
     whatIsIncluded:     Array.isArray(program.whatIsIncluded)     ? (program.whatIsIncluded as string[])     : [],
@@ -1058,6 +1062,14 @@ export function ProgramModalInner({
             <Field label="Excerpt / Summary" required hint="Short note shown on listing cards">
               <textarea {...register("excerpt")} rows={3} className={inputCls} placeholder="A concise summary of this programme…" />
               <FieldError msg={errors.excerpt?.message} />
+            </Field>
+            <Field label="Welcome note" hint="Optional. Shown to enrolled learners at the top of their course home.">
+              <Controller
+                name="welcomeNote"
+                control={control}
+                render={({ field }) => <WelcomeNoteEditor value={field.value ?? ""} onChange={field.onChange} />}
+              />
+              <FieldError msg={errors.welcomeNote?.message} />
             </Field>
             <Field label="Tagline" hint="Optional subtitle">
               <input {...register("tagline")} className={inputCls} placeholder="e.g. Master results-based frameworks and evaluation methods" />

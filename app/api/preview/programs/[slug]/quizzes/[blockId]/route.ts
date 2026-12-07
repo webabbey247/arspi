@@ -26,7 +26,8 @@ export async function POST(req: NextRequest, { params }: Context) {
 
     const { selectedIndex, variantIndex } = parsed.data
     const key = variantIndex <= 0 ? found.correctIndex : found.variantKeys[variantIndex - 1] ?? -1
-    return NextResponse.json({ correct: key >= 0 && key === selectedIndex })
+    const correct = key >= 0 && key === selectedIndex
+    return NextResponse.json({ correct, explanation: correct ? null : found.explanation })
   } catch (error) {
     console.error("[POST /api/preview/programs/[slug]/quizzes/[blockId]]", error)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })

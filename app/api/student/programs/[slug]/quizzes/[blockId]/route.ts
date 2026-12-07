@@ -68,6 +68,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
 
     return NextResponse.json({
       correct:       result.correct,
+      explanation:   result.correct ? null : result.explanation ?? null,
       passedQuizIds: result.passedQuizIds,
       completedIds:  result.completedIds,
       certificate:   result.certificate,

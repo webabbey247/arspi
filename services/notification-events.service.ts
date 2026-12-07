@@ -1,6 +1,8 @@
 import "server-only"
 import { db } from "@/lib/db"
 import { notifyAdmins, notifyProgrammeStaff, notifyUsers } from "@/services/notification.service"
+import { sendNoticeEmail } from "@/lib/email"
+import { absoluteAppUrl } from "@/lib/app-url"
 
 /**
  * One function per event that raises an in-app alert, so the wording lives in
@@ -134,12 +136,36 @@ export async function notifyMarked(m: {
 }
 
 export async function notifyCertificate(c: { userId: string; courseId: string }) {
-  const course = await db.course.findUnique({ where: { id: c.courseId }, select: { title: true } })
+  const [course, user, cert] = await Promise.all([
+    db.course.findUnique({ where: { id: c.courseId }, select: { title: true } }),
+    db.user.findUnique({ where: { id: c.userId }, select: { email: true, profile: { select: { firstName: true } } } }),
+    db.certificate.findUnique({ where: { userId_courseId: { userId: c.userId, courseId: c.courseId } }, select: { verifyCode: true } }),
+  ])
+  const title = course?.title ?? "your programme"
   await notifyUsers([c.userId], {
     type: "certificate",
     title: "Your certificate is ready",
-    body: `Congratulations on completing ${course?.title ?? "your programme"}.`,
+    body: `Congratulations on completing ${title}.`,
     link: "/student/certificates",
     context: course?.title ?? null,
   })
+
+  // The email is a courtesy on top of the in-app alert: a mail failure is
+  // logged, never allowed to undo or block the certificate.
+  if (!user?.email) return
+  try {
+    await sendNoticeEmail({
+      to:      user.email,
+      subject: `Your certificate for ${title} is ready`,
+      heading: `Congratulations${user.profile?.firstName ? `, ${user.profile.firstName}` : ""}!`,
+      paragraphs: [
+        `You have passed ${title}, and your certificate has been issued.`,
+        "You can download it and share its verification link from the Certificates page of your dashboard.",
+      ],
+      cta: { label: "View your certificate", url: absoluteAppUrl("/student/certificates") },
+      footnote: cert ? `Anyone can check it is genuine at ${absoluteAppUrl(`/verify/${cert.verifyCode}`)}` : undefined,
+    })
+  } catch (err) {
+    console.error("[notifyCertificate] email failed", err)
+  }
 }

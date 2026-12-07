@@ -60,6 +60,7 @@ export type ProgramRow = {
 
   overview:             string | null
   outlineIntro:         string | null
+  welcomeNote:          string | null
   targetAudience:       unknown | null
   learningObjectives:   unknown | null
   curriculum:           unknown | null
@@ -133,6 +134,7 @@ export type ProgramInput = {
 
   overview?:             string | null
   outlineIntro?:         string | null
+  welcomeNote?:          string | null
   targetAudience?:       unknown | null
   learningObjectives?:   unknown | null
   curriculum?:           unknown | null
@@ -567,6 +569,7 @@ export async function createProgram(
       countriesCount:       input.countriesCount        ?? null,
       overview:             input.overview              ?? null,
       outlineIntro:         input.outlineIntro          ?? null,
+      welcomeNote:          input.welcomeNote           ?? null,
       targetAudience:       (input.targetAudience        ?? null) as never,
       learningObjectives:   (input.learningObjectives   ?? null) as never,
       curriculum:           (input.curriculum           ?? null) as never,
@@ -636,6 +639,7 @@ export async function updateProgram(
       ...(input.countriesCount      !== undefined && { countriesCount:      input.countriesCount }),
       ...(input.overview            !== undefined && { overview:            input.overview }),
       ...(input.outlineIntro        !== undefined && { outlineIntro:        input.outlineIntro }),
+      ...(input.welcomeNote         !== undefined && { welcomeNote:         input.welcomeNote }),
       ...(input.targetAudience      !== undefined && { targetAudience:      input.targetAudience      as never }),
       ...(input.learningObjectives  !== undefined && { learningObjectives:  input.learningObjectives  as never }),
       ...(input.curriculum          !== undefined && { curriculum:          input.curriculum          as never }),

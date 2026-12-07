@@ -3,6 +3,10 @@ import { db } from "@/lib/db"
 import { Prisma } from "@prisma/client"
 import { notifySafely } from "@/services/notification.service"
 import { notifyMarked, notifySubmission } from "@/services/notification-events.service"
+import {
+  ASSIGNMENT_MAX_BYTES, ASSIGNMENT_SIZE_ERROR, ASSIGNMENT_TYPE_ERROR,
+  hasAllowedExtension, isAllowedMime,
+} from "@/lib/assignment-files"
 
 export type SubmissionFile = { url: string; name: string; size?: number }
 
@@ -98,11 +102,53 @@ export function validateSubmission(
       } catch {
         return "That doesn't look like a valid link."
       }
-    case "file":
-      return body.files && body.files.length > 0 ? null : "Attach at least one file."
+    case "file": {
+      const files = body.files ?? []
+      if (files.length === 0) return "Attach your file before submitting."
+      if (files.length > 1)   return "Attach one file only. Remove the others and submit again."
+      if (!hasAllowedExtension(files[0].name)) return ASSIGNMENT_TYPE_ERROR
+      if ((files[0].size ?? 0) > ASSIGNMENT_MAX_BYTES) return ASSIGNMENT_SIZE_ERROR
+      return null
+    }
     default:
       return "Unknown submission type."
   }
+}
+
+/** Checks the stored file itself rather than what the browser said about it:
+ *  reads the first bytes with a ranged request, which also reports the real
+ *  total size and content type. PDF files start with "%PDF", .doc files with
+ *  the OLE signature and .docx files with a zip header. */
+export async function verifyStoredDocument(url: string): Promise<string | null> {
+  let res: Response
+  try {
+    res = await fetch(url, {
+      headers: { Range: "bytes=0-7" },
+      cache:   "no-store",
+      signal:  AbortSignal.timeout(10_000),
+    })
+  } catch {
+    return "We couldn't check your file just now. Please try submitting again."
+  }
+  if (res.status !== 206 && res.status !== 200) {
+    return "Your file could not be found. Please upload it again."
+  }
+
+  const type  = res.headers.get("content-type") ?? ""
+  const range = res.headers.get("content-range")           // "bytes 0-7/291700"
+  const total = range ? Number(range.split("/")[1]) : Number(res.headers.get("content-length"))
+  const head  = new Uint8Array(await res.arrayBuffer()).slice(0, 8)
+
+  if (Number.isFinite(total) && total > ASSIGNMENT_MAX_BYTES) return ASSIGNMENT_SIZE_ERROR
+
+  const startsWith = (...bytes: number[]) => bytes.every((b, i) => head[i] === b)
+  const looksLikeDocument =
+    startsWith(0x25, 0x50, 0x44, 0x46) ||                         // %PDF
+    startsWith(0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1) ||   // .doc (OLE)
+    startsWith(0x50, 0x4B, 0x03, 0x04)                              // .docx (zip)
+  if (!looksLikeDocument) return ASSIGNMENT_TYPE_ERROR
+  if (type && !isAllowedMime(type) && !type.startsWith("application/octet-stream")) return ASSIGNMENT_TYPE_ERROR
+  return null
 }
 
 /** Creates or replaces a student's submission for one assignment block.

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import Image from "next/image"
-import { ContentBlockViewer } from "@/components/programs/ContentBlockViewer"
+import { ContentBlockViewer, type QuizAnswerResult } from "@/components/programs/ContentBlockViewer"
 import StudentAssessments from "@/components/assessments/StudentAssessments"
 import StudyPlanner from "@/components/study/StudyPlanner"
 import { estimateLessonMinutes, fmtMins } from "@/lib/lesson-duration"
@@ -13,6 +13,8 @@ import { cn } from "@/lib/utils"
 import type { ContentBlock } from "@/components/forms/ContentBlockEditor"
 import { TickProgress } from "@/components/ui/TickProgress"
 import PreviewBanner from "@/components/programs/PreviewBanner"
+import HowYouFinish from "@/components/programs/HowYouFinish"
+import type { AssignmentSubmitResult } from "@/components/programs/AssignmentSubmitter"
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -40,6 +42,9 @@ type ProgramDetail = {
   learningObjectives: unknown; targetAudience: unknown; facilitators: unknown
   category: { name: string } | null
   curriculum: unknown
+  gradingEnabled: boolean
+  quizWeight: number; projectWeight: number
+  passMark: number; componentPassMark: number
   /** Null while the programme has no assigned instructor. */
   instructor: { email: string; profile: { firstName: string | null; lastName: string | null } | null } | null
 }
@@ -59,7 +64,7 @@ type TabKey = "lesson" | "overview" | "assessments" | "timetable" | "resources" 
  *  marks each row as video vs article. Ordered by how strongly a block type
  *  defines the lesson: a lesson with a video reads as a video lesson even if
  *  it also carries notes. */
-type LessonKind = "video" | "quiz" | "assignment" | "resource" | "reading"
+type LessonKind = "video" | "quiz" | "assignment" | "resource" | "reading" | "lesson"
 
 // ── Derivation helpers ───────────────────────────────────────────────────────
 
@@ -71,24 +76,29 @@ function asFacilitators(value: unknown): Facilitator[] {
   return Array.isArray(value) ? (value as Facilitator[]).filter(f => f && typeof f === "object" && f.name) : []
 }
 
-function toEmbedUrl(url: string): string | null {
-  const yt = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/))([\w-]+)/)
-  if (yt) return `https://www.youtube.com/embed/${yt[1]}`
-  const vimeo = url.match(/vimeo\.com\/(\d+)/)
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}`
-  return null
-}
-
-
-
-
+/** What a lesson is, for its label. A lesson is only called a "Video" (or
+ *  "Quiz", "Resource") when that is all it holds besides text; a lesson that
+ *  mixes reading, video, downloads and quizzes is simply a "Lesson", since its
+ *  time covers all of that, not just the video. */
 function lessonKind(lesson: Lesson): LessonKind {
   const types = new Set((lesson.blocks ?? []).map(b => b.type))
-  if (types.has("video"))                              return "video"
-  if (types.has("quiz"))                               return "quiz"
-  if (types.has("assignment"))                         return "assignment"
-  if (types.has("pdf") || types.has("document"))       return "resource"
-  return "reading"
+  if (types.has("assignment")) return "assignment"
+  types.delete("text")
+  types.delete("image")
+  types.delete("diagram")
+  types.delete("questionnaire")
+  if (types.size === 0) return "reading"
+  const only = (...allowed: string[]) => [...types].every(t => allowed.includes(t))
+  if (only("video"))                       return "video"
+  if (only("quiz"))                        return "quiz"
+  if (only("pdf", "document", "survey"))   return "resource"
+  return "lesson"
+}
+
+/** True if the lesson holds an assignment that takes a submission. Handing it
+ *  in completes the lesson, so it gets no manual "Mark as complete". */
+function lessonTakesSubmission(lesson: Lesson): boolean {
+  return (lesson.blocks ?? []).some(b => b.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none")
 }
 
 function quizBlockIdsForLesson(lesson: Lesson): string[] {
@@ -149,11 +159,12 @@ const KIND_ICON: Record<LessonKind, React.ReactNode> = {
   reading:    <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /></svg>,
   quiz:       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><circle cx="12" cy="12" r="10" /><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" /><line x1="12" y1="17" x2="12.01" y2="17" /></svg>,
   assignment: <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>,
+  lesson:     <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>,
   resource:   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" /></svg>,
 }
 
 const KIND_LABEL: Record<LessonKind, string> = {
-  video: "Video", reading: "Reading", quiz: "Quiz", assignment: "Assignment", resource: "Resource",
+  video: "Video", reading: "Reading", quiz: "Quiz", assignment: "Assignment", resource: "Resource", lesson: "Lesson",
 }
 
 /** Thin circular progress meter for the top bar. */
@@ -204,7 +215,8 @@ export type PlayerPreview = {
  */
 export default function StudentProgramPlayer({ slug, preview }: { slug: string; preview?: PlayerPreview }) {
   const apiBase = preview ? `/api/preview/programs/${slug}` : `/api/student/programs/${slug}`
-  const backHref = preview?.backHref ?? "/student/programs"
+  const backHref = preview?.backHref ?? `/student/programs/${slug}`
+  const isPreview = !!preview
 
   const [data, setData]       = useState<ApiResponse | null>(null)
   const [loading, setLoading] = useState(true)
@@ -257,7 +269,24 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
           }
           unlockedSoFar = unlockedSoFar && isChapterDoneWith(chapter, completed, passed)
         }
-        const chosen = picked ?? firstAny
+        // A link can ask for a lesson (?lesson=<id>) or a tab (?tab=assessments),
+        // e.g. "Resubmit your work" or "View grades" on the dashboard. A
+        // requested lesson in a locked chapter is ignored.
+        const params = new URLSearchParams(window.location.search)
+        const wantedLesson = params.get("lesson")
+        let requested: { ci: number; lesson: Lesson } | null = null
+        if (wantedLesson) {
+          let open = true
+          for (let ci = 0; ci < chapters.length && !requested; ci++) {
+            const lesson = (chapters[ci].lessons ?? []).find(l => l.id === wantedLesson)
+            if (lesson && (open || isPreview)) requested = { ci, lesson }
+            open = open && isChapterDoneWith(chapters[ci], completed, passed)
+          }
+        }
+        const wantedTab = params.get("tab")
+        if (wantedTab === "assessments" || wantedTab === "overview") setTab(wantedTab)
+
+        const chosen = requested ?? picked ?? firstAny
         if (chosen) {
           setSelectedLessonId(chosen.lesson.id!)
           setOpenChapters(new Set([chosen.ci]))
@@ -270,7 +299,14 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
     }
     load()
     return () => { cancelled = true }
-  }, [apiBase])
+  }, [apiBase, isPreview])
+
+  // Remember the lesson on screen, so the course home can offer "Continue
+  // where you left off". Learners only; a preview records nothing.
+  useEffect(() => {
+    if (isPreview || !selectedLessonId) return
+    fetch(`/api/student/programs/${slug}/lessons/${selectedLessonId}`, { method: "POST" }).catch(() => {})
+  }, [isPreview, selectedLessonId, slug])
 
   useEffect(() => {
     if (!progressOpen) return
@@ -305,7 +341,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
     return isChapterDoneWith(chapter, completedIds, passedQuizIds)
   }
 
-  async function handleQuizAnswer(blockId: string, selectedIndex: number, variantIndex = 0): Promise<boolean> {
+  async function handleQuizAnswer(blockId: string, selectedIndex: number, variantIndex = 0): Promise<QuizAnswerResult> {
     if (preview) {
       // Checked server-side so the answer key never ships, but nothing is saved.
       const res = await fetch(`${apiBase}/quizzes/${blockId}`, {
@@ -314,9 +350,10 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
         body:    JSON.stringify({ selectedIndex, variantIndex }),
       })
       const d = await res.json().catch(() => ({}))
-      if (!res.ok || !d.correct) return false
+      if (!res.ok) return { correct: false }
+      if (!d.correct) return { correct: false, explanation: d.explanation ?? null }
       setPassedQuizIds(cur => new Set(cur).add(blockId))
-      return true
+      return { correct: true }
     }
     const res = await fetch(`/api/student/programs/${slug}/quizzes/${blockId}`, {
       method:  "PATCH",
@@ -324,7 +361,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
       body:    JSON.stringify({ selectedIndex, variantIndex }),
     })
     const d = await res.json().catch(() => ({}))
-    if (!res.ok) return false
+    if (!res.ok) return { correct: false }
 
     setPassedQuizIds(new Set<string>(d.passedQuizIds ?? []))
     if (Array.isArray(d.completedIds)) setCompletedIds(new Set<string>(d.completedIds))
@@ -333,7 +370,19 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
       enrollment: d.enrollment ? { ...cur.enrollment, status: d.enrollment.status, completedAt: d.enrollment.completedAt } : cur.enrollment,
       certificate: d.certificate ?? cur.certificate,
     } : cur)
-    return !!d.correct
+    return { correct: !!d.correct, explanation: d.explanation ?? null }
+  }
+
+  /** A submission completes its lesson server-side; mirror the new progress. */
+  function handleAssignmentSubmitted(d: AssignmentSubmitResult) {
+    if (Array.isArray(d.completedIds)) setCompletedIds(new Set<string>(d.completedIds))
+    setData(cur => cur ? {
+      ...cur,
+      enrollment: d.enrollment
+        ? { ...cur.enrollment, status: d.enrollment.status as ApiResponse["enrollment"]["status"], completedAt: d.enrollment.completedAt }
+        : cur.enrollment,
+      certificate: d.certificate ?? cur.certificate,
+    } : cur)
   }
 
   async function toggleLesson(lessonId: string, next: boolean) {
@@ -400,7 +449,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
         <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error || "Programme not found."}</p>
-        <Link href={backHref} className="inline-block mt-4 text-[13px] font-semibold text-[#6655DF] hover:text-[#2C2368]">← {preview ? "Back to programme" : "Back to My Programs"}</Link>
+        <Link href={backHref} className="inline-block mt-4 text-[13px] font-semibold text-[#6655DF] hover:text-[#2C2368]">← {preview ? "Back to programme" : "Back to course home"}</Link>
       </div>
     )
   }
@@ -408,6 +457,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
   const { program, enrollment, totalLessons, certificate } = data
   const chapters  = Array.isArray(program.curriculum) ? (program.curriculum as Chapter[]) : []
   const completed = enrollment.status === "COMPLETED"
+  const allLessonsDone = totalLessons > 0 && chapters.every(isChapterDone)
   const pct = completed ? 100 : totalLessons > 0 ? Math.round((completedIds.size / totalLessons) * 100) : 0
 
   // A chapter unlocks once every chapter before it is fully done (all lessons,
@@ -429,6 +479,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
   const prevEntry       = flat.slice(0, selectedIndex).reverse().find(f => !f.locked)
   const nextEntry       = flat.slice(selectedIndex + 1).find(f => !f.locked)
   const selectedHasQuiz = selected ? quizBlockIdsForLesson(selected.lesson).length > 0 : false
+  const selectedTakesSubmission = selected ? lessonTakesSubmission(selected.lesson) : false
   const selectedDone    = selected ? isLessonDone(selected.lesson) : false
   const selectedHasContent = !!selected?.lesson.description || (selected?.lesson.blocks?.length ?? 0) > 0
 
@@ -437,10 +488,10 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
   const audience     = asStringArray(program.targetAudience)
   const facilitators = asFacilitators(program.facilitators)
 
-  // The lesson's first video/image becomes the stage, the way a Udemy lecture
-  // opens on its player. Remaining blocks render below so nothing is lost.
-  const stageBlock = (selected?.lesson.blocks ?? []).find(b => b.type === "video" || b.type === "image") ?? null
-  const bodyBlocks = (selected?.lesson.blocks ?? []).filter(b => b !== stageBlock)
+  // Every block renders in the order the author placed it. The header is
+  // always the lesson banner: lifting the first video into it pulled that
+  // video out of its place in the lesson and mislabelled mixed lessons.
+  const bodyBlocks = selected?.lesson.blocks ?? []
 
   // Downloadables gathered across every unlocked chapter — the lock rules that
   // govern the rail have to govern this list too, or it becomes a side door.
@@ -588,7 +639,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
           className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-[12px] font-semibold text-white/70 hover:text-white hover:bg-white/10 transition-colors"
         >
           {Icon.back}
-          <span className="hidden sm:inline">{preview ? "Back to programme" : "My Programs"}</span>
+          <span className="hidden sm:inline">{preview ? "Back to programme" : "Course home"}</span>
         </Link>
 
         <div className="w-px h-5 bg-white/15 shrink-0 hidden sm:block" />
@@ -620,6 +671,8 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
               <p className="text-[11px] text-[#8A90A6] mt-2">
                 {completed
                   ? "Programme complete — your certificate is ready."
+                  : allLessonsDone
+                  ? "Every lesson is done. The course completes once your work is marked and passed."
                   : `${totalLessons - completedIds.size} to go · about ${fmtMins(Math.max(0, totalMinutes - flat.filter(f => isLessonDone(f.lesson)).reduce((s, f) => s + estimateLessonMinutes(f.lesson), 0)))} of content left`}
               </p>
               {certificate && (
@@ -671,29 +724,9 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
             <>
               {/* Stage */}
               <div className="bg-[#0B0E24]">
-                {stageBlock?.type === "video" && stageBlock.url ? (
-                  <div className="aspect-video w-full bg-black">
-                    {toEmbedUrl(stageBlock.url) ? (
-                      <iframe
-                        src={toEmbedUrl(stageBlock.url)!}
-                        title={selected.lesson.title}
-                        className="w-full h-full"
-                        allow="autoplay; encrypted-media; picture-in-picture"
-                        allowFullScreen
-                      />
-                    ) : (
-                      <video controls src={stageBlock.url} className="w-full h-full" />
-                    )}
-                  </div>
-                ) : stageBlock?.type === "image" && stageBlock.url ? (
-                  <div className="relative aspect-video w-full bg-black">
-                    <Image src={stageBlock.url} alt={stageBlock.caption || selected.lesson.title} fill className="object-contain" />
-                  </div>
-                ) : (
-                  // No media in this lesson — the programme cover carries the
-                  // stage instead, under a scrim that darkens towards the
-                  // bottom so the type stays legible over any photograph.
-                  <div className="relative w-full aspect-[21/7] min-h-45 flex items-end overflow-hidden">
+                {/* The programme cover carries the stage, under a scrim that
+                    darkens towards the bottom so the type stays legible. */}
+                <div className="relative w-full aspect-[21/7] min-h-45 flex items-end overflow-hidden">
                     {program.thumbnail ? (
                       <Image
                         src={program.thumbnail}
@@ -723,7 +756,6 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                       </span>
                     </div>
                   </div>
-                )}
               </div>
 
               {/* Lesson bar */}
@@ -752,6 +784,14 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                       )}>
                         {selectedDone && Icon.check}
                         {selectedDone ? "Quiz passed" : "Quiz required"}
+                      </span>
+                    ) : selectedTakesSubmission && !preview ? (
+                      <span className={cn(
+                        "shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold",
+                        selectedDone ? "bg-emerald-50 text-emerald-700" : "bg-[#EEECFF] text-[#6655DF]",
+                      )}>
+                        {selectedDone && Icon.check}
+                        {selectedDone ? "Submitted · complete" : "Submit your work to complete"}
                       </span>
                     ) : (
                       <button
@@ -816,9 +856,6 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                     {selected.lesson.description && (
                       <div className={proseCls} dangerouslySetInnerHTML={{ __html: sanitizeHtml(selected.lesson.description) }} />
                     )}
-                    {stageBlock?.type === "video" && stageBlock.caption && (
-                      <p className="text-[12px] text-[#69708A] italic">{stageBlock.caption}</p>
-                    )}
                     {bodyBlocks.length > 0 && (
                       <ContentBlockViewer
                         blocks={bodyBlocks}
@@ -826,6 +863,8 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                         onQuizAnswer={handleQuizAnswer}
                         programSlug={slug}
                         preview={!!preview}
+                        onAssignmentSubmitted={handleAssignmentSubmitted}
+                        finalProjectNote={<HowYouFinish compact policy={program} onOpenGrades={() => setTab("assessments")} />}
                       />
                     )}
                     {!selectedHasContent && (
@@ -861,6 +900,19 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                             Download certificate
                           </a>
                         )}
+                      </div>
+                    ) : allLessonsDone ? (
+                      <div className="rounded-[14px] border border-[#DFE2ED] bg-white px-4 py-4 text-center">
+                        <p className="text-[13.5px] font-bold text-[#171C35]">You&apos;ve finished every lesson.</p>
+                        <p className="text-[12.5px] text-[#69708A] mt-1">
+                          The course completes, and your certificate is issued, once your work is marked and passed.
+                        </p>
+                        <button
+                          type="button" onClick={() => setTab("assessments")}
+                          className="mt-3 inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[12.5px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors cursor-pointer"
+                        >
+                          View grades
+                        </button>
                       </div>
                     ) : null}
 
@@ -915,6 +967,8 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
                     <p className="text-[11px] text-[#8A90A6] -mt-3">
                       Content times are estimated from each lesson&apos;s material, not measured playback.
                     </p>
+
+                    <HowYouFinish policy={program} onOpenGrades={() => setTab("assessments")} />
 
                     {objectives.length > 0 && (
                       <section>

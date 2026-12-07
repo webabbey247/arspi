@@ -224,6 +224,9 @@ model Course {
   /// Intro paragraph under "Programme Outline" on the public page. Empty =
   /// a generated sentence based on the module count.
   outlineIntro       String?
+  /// Rich text shown at the top of the learner's course home, under the
+  /// header. Optional; the editor suggests 150 to 300 words.
+  welcomeNote        String?
   targetAudience     Json? // String[]
   learningObjectives Json? // String[]
   curriculum         Json? // { title, desc, lessons[] }[]
@@ -432,6 +435,13 @@ model LessonProgress {
   courseId      String
   completedIds  Json // string[] — curriculum lesson ids the student has marked complete
   passedQuizIds Json     @default("[]") // string[] — quiz content-block ids answered correctly
+  /// The lesson the learner last opened, for "Continue where you left off".
+  lastLessonId  String?
+  lastOpenedAt  DateTime?
+  /// { [chapterId]: ISO date } — when the learner first finished each
+  /// module's lessons (its assignment aside). Assignment due dates count
+  /// from here ("submit within N days of finishing the module").
+  modulesDoneAt Json     @default("{}")
   updatedAt     DateTime @updatedAt
 
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)

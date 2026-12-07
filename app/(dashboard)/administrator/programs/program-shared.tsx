@@ -73,6 +73,7 @@ export type Program = {
   // silently blank the programme on save rather than fail loudly.
   overview?:           string | null
   outlineIntro?:        string | null
+  welcomeNote?:         string | null
   targetAudience?:     unknown | null
   learningObjectives?: unknown | null
   curriculum?:         unknown | null

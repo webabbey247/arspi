@@ -9,6 +9,9 @@ import { Suspense } from "react"
 function SuccessContent() {
   const params    = useSearchParams()
   const sessionId = params.get("session_id")
+  // Only a plain slug is accepted, so the link can't be pointed elsewhere.
+  const course    = params.get("course")
+  const courseSlug = course && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(course) ? course : null
 
   return (
     <div className="min-h-screen bg-[#EBF3FC] flex items-center justify-center px-6">
@@ -36,7 +39,9 @@ function SuccessContent() {
 
         <div className="flex flex-col gap-2 w-full pt-2">
           <Button asChild className="w-full h-11 rounded-[32px] font-body text-[0.875rem] tracking-[0.02em] font-medium bg-[#0474C4] hover:bg-[#06457f] text-white">
-            <Link href="/student/programs">Go to My Programs</Link>
+            <Link href={courseSlug ? `/student/programs/${courseSlug}` : "/student/programs"}>
+              {courseSlug ? "Go to your course" : "Go to My Programs"}
+            </Link>
           </Button>
           <Button asChild variant="ghost" className="w-full h-11 font-body text-[0.875rem] tracking-[0em] font-normal text-slate-500 hover:text-[#0474C4]">
             <Link href="/programs">Browse More Programmes</Link>

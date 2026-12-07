@@ -15,6 +15,12 @@ import dynamic from "next/dynamic"
 import { type CourseLevel, type CourseStatus, type Category, type Program, type Tab, type Lookup, type LookupKind, LOOKUP_LABEL, LOOKUP_ENDPOINT, LOOKUP_RESPONSE_KEY, LEVEL_LABELS, LEVEL_COLORS, slugify, fmtDate, fmtPrice, instructorName, facilitatorSummary, inputCls, ConfirmDialog, intOr } from "./program-shared"
 import { type ProgramFormValues } from "./ProgramEditor"
 
+/** An empty rich-text editor still holds "<p></p>"; store that as no note. */
+function richOrNull(html: string | undefined): string | null {
+  const text = (html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()
+  return text ? (html ?? "").trim() : null
+}
+
 // The editor is heavy (rich-text editors, form + validation libraries) and
 // only needed once a modal opens, so it loads on demand.
 const ProgramModal = dynamic(() => import("./ProgramEditor").then(m => m.ProgramModal), { ssr: false })
@@ -482,6 +488,7 @@ export default function AdminProgramsPage() {
 
       overview:           values.overview || null,
       outlineIntro:       values.outlineIntro?.trim() || null,
+      welcomeNote:        richOrNull(values.welcomeNote),
       targetAudience:     filterArr(values.targetAudience),
       learningObjectives: filterArr(values.learningObjectives),
       whatIsIncluded:     filterArr(values.whatIsIncluded),

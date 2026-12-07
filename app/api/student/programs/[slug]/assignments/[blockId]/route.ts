@@ -3,7 +3,8 @@ import { z } from "zod"
 import { requireApiRole } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { getProgramBySlug } from "@/services/program.service"
-import { findAssignment, validateSubmission, submitAssignment } from "@/services/assignment.service"
+import { findAssignment, validateSubmission, submitAssignment, verifyStoredDocument } from "@/services/assignment.service"
+import { collectLessonIds, getProgress, isLessonUnlocked, setLessonCompletion } from "@/services/lesson-progress.service"
 import { getCurrentVersion, getVersionById } from "@/services/rubric.service"
 import { learnerPreview, releasedMarks } from "@/services/rubric-marking.service"
 import type { AssignmentSubmission } from "@prisma/client"
@@ -18,7 +19,7 @@ const bodySchema = z.object({
     url:  z.string().url().refine(isUploadThingUrl, "Upload the file here rather than linking to it."),
     name: z.string().min(1).max(255),
     size: z.number().int().min(0).optional(),
-  })).max(10).optional(),
+  })).max(1, "Attach one file only.").optional(),
 })
 
 /** The learner's view of a submission. Built field by field so the marker's
@@ -105,10 +106,45 @@ export async function PUT(req: NextRequest, { params }: Context) {
     const invalid = validateSubmission(assignment, parsed.data)
     if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
 
+    if (assignment.submissionType === "file") {
+      const bad = await verifyStoredDocument(parsed.data.files![0].url)
+      if (bad) return NextResponse.json({ error: bad }, { status: 400 })
+    }
+
     const result = await submitAssignment(session.sub, program.id, assignment, parsed.data)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 })
 
-    return NextResponse.json({ submission: forLearner(result.submission) })
+    // Handing the work in completes the lesson it sits in, so "Next" opens
+    // without a separate "Mark as complete". Only while the lesson is
+    // unlocked, the same rule the lesson-completion route applies.
+    const progress = await getProgress(session.sub, program.id)
+    let completedIds = progress.completedIds
+    let certificate: { id: string; verifyCode: string } | null = null
+    if (
+      assignment.lessonId &&
+      !completedIds.includes(assignment.lessonId) &&
+      isLessonUnlocked(program.curriculum, assignment.lessonId, new Set(progress.completedIds), new Set(progress.passedQuizIds))
+    ) {
+      const done = await setLessonCompletion(
+        session.sub, program.id, assignment.lessonId, true,
+        collectLessonIds(program.curriculum), progress.completedIds,
+      )
+      completedIds = done.completedIds
+      certificate  = done.certificate
+    }
+    const enrollment = await db.enrollment.findUnique({
+      where:  { userId_courseId: { userId: session.sub, courseId: program.id } },
+      select: { status: true, completedAt: true },
+    })
+
+    return NextResponse.json({
+      submission: forLearner(result.submission),
+      completedIds,
+      certificate,
+      enrollment: enrollment
+        ? { status: enrollment.status, completedAt: enrollment.completedAt?.toISOString() ?? null }
+        : null,
+    })
   } catch (error) {
     console.error("[PUT .../assignments/[blockId]]", error)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })

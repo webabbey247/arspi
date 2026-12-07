@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { StudentHomeSkeleton } from "@/components/ui/skeleton"
 import { TickProgress } from "@/components/ui/TickProgress"
 import NotificationBanner from "@/components/notifications/NotificationBanner"
+import { finishView, type FinishInfo } from "@/lib/finish-state"
 
 // ── Types (mirrors /api/student/dashboard) ──────────────────────────────────
 
@@ -22,6 +23,7 @@ type Stats = {
 type ContinueLearning = {
   courseId: string; title: string; slug: string; thumbnail: string | null
   completedLessons: number; totalLessons: number
+  finish: FinishInfo
 } | null
 type WorkshopRow = {
   id: string; title: string; slug: string | null; date: string | null
@@ -34,6 +36,7 @@ type ProgressRow = {
   id: string; title: string; slug: string
   completedLessons: number; totalLessons: number
   status: "ACTIVE" | "COMPLETED" | "DROPPED"; lastTouchedAt: string
+  finish: FinishInfo
 }
 
 type DashboardData = {
@@ -123,6 +126,7 @@ function StatCard({
 function ContinueHero({ item }: { item: ContinueLearning }) {
   if (!item) return null
   const pct = item.totalLessons > 0 ? Math.round((item.completedLessons / item.totalLessons) * 100) : 0
+  const view = finishView(item.slug, item.finish, { completed: item.completedLessons, total: item.totalLessons })
   return (
     <section className="relative rounded-[18px] overflow-hidden min-h-45 flex items-end">
       <div className="absolute inset-0">
@@ -149,13 +153,16 @@ function ContinueHero({ item }: { item: ContinueLearning }) {
           />
         )}
 
-        <Link
-          href={`/student/programs/${item.slug}`}
-          className="mt-4 inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] text-[14px] font-bold bg-white text-[#171C35] hover:bg-[#EEECFF] transition-colors no-underline"
-        >
-          <Play className="w-4 h-4 fill-current" />
-          {item.completedLessons > 0 ? "Continue learning" : "Start learning"}
-        </Link>
+        <div className="mt-4 flex flex-wrap items-center gap-3">
+          <Link
+            href={view.href}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-[12px] text-[14px] font-bold bg-white text-[#171C35] hover:bg-[#EEECFF] transition-colors no-underline"
+          >
+            <Play className="w-4 h-4 fill-current" />
+            {view.label}
+          </Link>
+          {view.badge && <span className="text-[13px] font-bold text-white/80">{view.note}</span>}
+        </div>
       </div>
     </section>
   )
@@ -222,6 +229,7 @@ function ProgressPanel({ lessons, rows }: { lessons: { completed: number; total:
           {rows.map(r => {
             const done = r.status === "COMPLETED"
             const rp = done ? 100 : Math.round((r.completedLessons / r.totalLessons) * 100)
+            const view = finishView(r.slug, r.finish, { completed: r.completedLessons, total: r.totalLessons })
             return (
               <div key={r.id}>
                 <div className="flex items-center justify-between gap-3 mb-1.5">
@@ -232,7 +240,9 @@ function ProgressPanel({ lessons, rows }: { lessons: { completed: number; total:
                     {r.title}
                   </Link>
                   <span className="text-[12px] font-bold text-[#69708A] shrink-0">
-                    {r.completedLessons}/{r.totalLessons}
+                    {view.badge && !done ? (
+                      <Link href={view.href} className="text-[#6655DF] hover:text-[#2C2368] no-underline">{view.badge.text}</Link>
+                    ) : done ? "Completed" : `${r.completedLessons}/${r.totalLessons}`}
                   </span>
                 </div>
                 <TickProgress value={rp} ticks={36} tone={done ? "success" : "brand"} />

@@ -51,6 +51,8 @@ const createSchema = z.object({
   // Rich content (JSON)
   overview:           z.string().nullable().optional(),
   outlineIntro:       z.string().max(5000).nullable().optional(),
+  /** Course-home welcome (rich text). The editor suggests 150 to 300 words. */
+  welcomeNote:        z.string().max(20000).nullable().optional(),
   targetAudience:     z.array(z.string()).nullable().optional(),
   learningObjectives: z.array(z.string()).nullable().optional(),
   curriculum:         z.array(z.object({
