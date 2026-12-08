@@ -64,6 +64,11 @@ type Board = {
     half: "coursework" | "project"
     status: "SUBMITTED" | "RETURNED" | "ACCEPTED" | null
     bestPct: number | null
+    lessonId?: string | null
+    marks?: RubricMarks | null
+    rubricVersionId?: string | null
+    gradeBand?: string | null
+    feedback?: string | null
   }[]
   assignmentsInCoursework?: boolean
   rubricVersions?: Record<string, RubricVersionView>
@@ -456,25 +461,62 @@ export default function StudentAssessments({ slug, preview = false }: { slug: st
             </p>
           </div>
           <ul className="divide-y divide-[#F0EFFA]">
-            {board.assignmentItems!.map(it => (
-              <li key={it.blockId} className="px-5 py-3 flex flex-wrap items-center gap-x-3 gap-y-1">
-                <div className="min-w-0 flex-1">
-                  <p className="text-[13.5px] font-bold text-[#171C35]">{it.title}</p>
-                  <p className={cn(metaCls, "mt-0.5 truncate")}>{it.chapterTitle}</p>
-                </div>
-                <span className={cn(
-                  "px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em]",
-                  it.half === "project" ? "bg-amber-50 text-amber-700" : "bg-[#EEECFF] text-[#6655DF]",
-                )}>
-                  {it.half === "project" ? "Final project" : "Coursework"}
-                </span>
-                <span className="w-28 text-right text-[13px] font-bold text-[#171C35]">
-                  {it.bestPct !== null ? `${it.bestPct}%`
-                    : it.status === "SUBMITTED" ? <span className="text-sky-700">Awaiting marking</span>
-                    : <span className="text-[#8A90A6]">Not submitted</span>}
-                </span>
-              </li>
-            ))}
+            {board.assignmentItems!.map(it => {
+              const version  = it.rubricVersionId ? versions[it.rubricVersionId] : undefined
+              const comments = (it.marks?.criteria.filter(c => c.comment?.trim()).length ?? 0)
+                + (it.marks?.overallComment?.trim() ? 1 : 0) + (it.feedback ? 1 : 0)
+              const hasDetail = (!!it.marks && !!version) || !!it.feedback
+              const summary = (
+                <>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[13.5px] font-bold text-[#171C35]">{it.title}</p>
+                    <p className={cn(metaCls, "mt-0.5 truncate")}>{it.chapterTitle}</p>
+                  </div>
+                  <span className={cn(
+                    "px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em]",
+                    it.half === "project" ? "bg-amber-50 text-amber-700" : "bg-[#EEECFF] text-[#6655DF]",
+                  )}>
+                    {it.half === "project" ? "Final project" : "Coursework"}
+                  </span>
+                  {it.gradeBand && (
+                    <span className="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em] bg-emerald-50 text-emerald-700">
+                      {it.gradeBand}
+                    </span>
+                  )}
+                  <span className="w-28 text-right text-[13px] font-bold text-[#171C35]">
+                    {it.bestPct !== null ? `${it.bestPct}%`
+                      : it.status === "SUBMITTED" ? <span className="text-sky-700">Awaiting marking</span>
+                      : <span className="text-[#8A90A6]">Not submitted</span>}
+                  </span>
+                </>
+              )
+              return (
+                <li key={it.blockId}>
+                  {hasDetail ? (
+                    <details className="group">
+                      <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer px-5 py-3 flex flex-wrap items-center gap-x-3 gap-y-1 hover:bg-[#FAFAFF]">
+                        {summary}
+                        <span className="basis-full text-[12.5px] font-bold text-[#6655DF] group-open:hidden">
+                          View marks{comments > 0 ? ` and ${comments} comment${comments === 1 ? "" : "s"}` : ""} ›
+                        </span>
+                        <span className="basis-full text-[12.5px] font-bold text-[#6655DF] hidden group-open:block">Hide marks</span>
+                      </summary>
+                      <div className="px-5 pb-4 space-y-3">
+                        {it.marks && version && <RubricGrid rubric={version} marks={it.marks} />}
+                        {it.feedback && it.feedback.trim() !== it.marks?.overallComment?.trim() && (
+                          <div className="rounded-[12px] border border-[#F0EFFA] bg-[#FAFAFF] px-3.5 py-3">
+                            <p className={cn(metaCls, "mb-1")}>Facilitator feedback</p>
+                            <p className="text-[13.5px] text-[#171C35] whitespace-pre-line">{it.feedback}</p>
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  ) : (
+                    <div className="px-5 py-3 flex flex-wrap items-center gap-x-3 gap-y-1">{summary}</div>
+                  )}
+                </li>
+              )
+            })}
           </ul>
         </div>
       )}

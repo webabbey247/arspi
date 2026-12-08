@@ -19,6 +19,7 @@ import JsonLd from "@/components/seo/JsonLd"
 import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl, metaDescription } from "@/lib/seo"
 import { getSession } from "@/lib/session"
 import PreviewBanner from "@/components/programs/PreviewBanner"
+import StaffViewBar from "@/components/programs/StaffViewBar"
 
 // Belt-and-braces cache safety net: program create/update/delete already call
 // bumpProgramDetailCache() to invalidate this exact path immediately, but this
@@ -582,9 +583,16 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
 
   return (
     <div className="w-full overflow-x-clip">
-      {previewer && (
+      {previewer ? (
         <div className="sticky top-17 z-40">
           <PreviewBanner slug={prog.slug} role={previewer.role} current="public" isDraft={previewer.isDraft} />
+        </div>
+      ) : (
+        // Staff who open the live page directly (e.g. from the Programs menu)
+        // get a way into the preview too. Checked in the browser, so the page
+        // stays cached and static for everyone else.
+        <div className="sticky top-17 z-40">
+          <StaffViewBar slug={prog.slug} />
         </div>
       )}
       <JsonLd data={courseJsonLd} />
@@ -820,6 +828,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
           programId={prog.id}
           programSlug={prog.slug}
           className="h-11 px-6 rounded-[3px] bg-[#0B6FC4] hover:bg-[#0A5CA5] text-white font-body text-[13px] font-semibold tracking-[0.14em] uppercase transition-colors duration-200 shrink-0"
+          staffNote={false}
         >
           Enrol Now
         </EnrollCTA>

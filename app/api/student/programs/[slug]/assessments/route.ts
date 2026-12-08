@@ -99,7 +99,12 @@ export async function GET(_req: NextRequest, { params }: Context) {
     const subs = counted.length > 0
       ? await db.assignmentSubmission.findMany({
           where:  { userId: session.sub, courseId: program.id, blockId: { in: counted.map(a => a.blockId) } },
-          select: { blockId: true, status: true, scorePct: true, priorBestPct: true },
+          // rubricMarks is the released marking only; the marker's unreleased
+          // draft (markingDraft) is never selected here.
+          select: {
+            blockId: true, status: true, scorePct: true, priorBestPct: true,
+            rubricMarks: true, rubricVersionId: true, gradeBand: true, feedback: true, gradedAt: true,
+          },
         })
       : []
     const subBy = new Map(subs.map(s => [s.blockId, s]))
@@ -108,12 +113,26 @@ export async function GET(_req: NextRequest, { params }: Context) {
       const best = s && (s.scorePct !== null || s.priorBestPct !== null)
         ? Math.round(Math.max(s.scorePct ?? 0, s.priorBestPct ?? 0) * 10) / 10
         : null
+      const marks = s ? releasedMarks(s) : null
       return {
-        blockId: a.blockId, title: a.blockTitle, chapterTitle: a.chapterTitle,
+        blockId: a.blockId, lessonId: a.lessonId || null,
+        title: a.blockTitle, chapterTitle: a.chapterTitle,
         half: a.isFinalProject ? "project" as const : "coursework" as const,
         status: s?.status ?? null, bestPct: best,
+        // The marker's released rubric marks and comments, and any written
+        // feedback, so learners find them here as well as in the lesson.
+        marks,
+        rubricVersionId: marks ? s!.rubricVersionId : null,
+        gradeBand: s?.gradeBand ?? null,
+        feedback:  s?.feedback?.trim() ? s.feedback : null,
+        gradedAt:  s?.gradedAt?.toISOString() ?? null,
       }
     })
+    // Every rubric version an assignment was marked against, alongside the
+    // ones the graded assessments used.
+    const assignmentVersions = await getVersionsById(
+      assignmentItems.map(i => i.rubricVersionId).filter((x): x is string => !!x),
+    )
 
     return NextResponse.json({
       assignmentItems,
@@ -129,7 +148,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
         maxProjectResubmissions: program.maxProjectResubmissions,
       },
       assessments: rows,
-      rubricVersions: markedVersions,
+      rubricVersions: { ...markedVersions, ...assignmentVersions },
       grade: grade ?? null,
     })
   } catch (error) {

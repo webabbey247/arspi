@@ -289,7 +289,8 @@ export default function AssignmentSubmitter({
         </RubricSidePanel>
       )}
 
-      {submission?.feedback && !marked && (
+      {/* Written feedback, unless it only repeats the rubric's overall comment. */}
+      {submission?.feedback && submission.feedback.trim() !== (marked?.overallComment ?? "").trim() && (
         <div className="mb-3 rounded-[10px] bg-[#FAFAFF] border border-[#F0EFFA] px-3 py-2.5">
           <p className={cn(metaCls, "mb-1")}>Reviewer feedback</p>
           <p className="text-[13.5px] text-[#171C35] whitespace-pre-line">{submission.feedback}</p>
