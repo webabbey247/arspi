@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect, useCallback, useRef } from "react"
+import Link from "next/link"
 import Image from "next/image"
 import { toast } from "sonner"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
@@ -269,6 +270,14 @@ export default function AdminProgramsPage() {
   useEffect(() => { void import("./ProgramEditor") }, [])
 
   const [tab, setTab] = useState<Tab>("programs")
+  // Edit requests awaiting a decision, shown as a count on the header link.
+  const [pendingEdits, setPendingEdits] = useState(0)
+  useEffect(() => {
+    fetch("/api/programs/revisions?status=SUBMITTED")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) setPendingEdits(d.counts?.SUBMITTED ?? 0) })
+      .catch(() => {})
+  }, [])
   // Rubrics manage their own data; the header button bumps this to open the builder.
   const [rubricCreate, setRubricCreate] = useState(0)
   const [rubricCount, setRubricCount]   = useState<number | null>(null)
@@ -602,6 +611,14 @@ export default function AdminProgramsPage() {
         onSelect: () => handleSetProgramStatus(p, "PUBLISHED"),
         icon:     RowIcon.publish,
       })
+    } else if ((p.activeLearners ?? 0) > 0) {
+      // Learners are mid-course: taking it off the site would cut them off.
+      actions.push({
+        label:       "Can't archive",
+        description: `${p.activeLearners} active or paid learner${p.activeLearners === 1 ? "" : "s"}`,
+        onSelect:    () => toast.error(`"${p.title}" can't be archived while learners are still taking it.`),
+        icon:        RowIcon.archive,
+      })
     } else {
       actions.push({
         label:    "Archive programme",
@@ -750,6 +767,17 @@ export default function AdminProgramsPage() {
         title="Programs"
         description="Learning programmes and the lookups that classify them."
         actions={<>
+          {tab === "programs" && (
+            <Link
+              href="/administrator/programs/edit-requests"
+              className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] bg-white hover:border-[#6655DF] hover:text-[#6655DF] transition-colors"
+            >
+              Edit requests
+              {pendingEdits > 0 && (
+                <span className="bg-[#6655DF] text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">{pendingEdits}</span>
+              )}
+            </Link>
+          )}
           {tab === "programs" && (
             <button
               onClick={() => setAiBuilderOpen(true)}

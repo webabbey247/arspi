@@ -34,6 +34,10 @@ export type Program = {
   createdAt:    string
   updatedAt:    string
   _count:       { enrollments: number }
+  /** Learners currently taking it (list rows only). */
+  activeLearners?: number
+  /** The open edit request on a live programme (list rows only). */
+  editRequest?: import("@/components/programs/EditRequestDialogs").EditRequestSummary | null
 
   tagline:            string | null
   duration:           string | null

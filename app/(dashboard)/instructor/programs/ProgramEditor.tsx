@@ -85,6 +85,15 @@ export type Lesson = {
   orientation?: string
   blocks:      ContentBlock[]
 }
+/** Lesson fields the form doesn't edit (AI planning metadata, the author's
+ *  time estimate) but must carry through so saving doesn't drop them. */
+export const LESSON_EXTRA_KEYS = ["estimatedMinutes", "focus", "brief", "mustCover", "mustNotCover"] as const
+export function pickLessonExtras(l: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const k of LESSON_EXTRA_KEYS) if (l[k] !== undefined && l[k] !== null) out[k] = l[k]
+  return out
+}
+
 export type CurriculumItem = {
   id:      string
   title:   string
@@ -859,13 +868,15 @@ export function ClassificationRow({ control, setValue, errors, categories, forma
 }
 
 export function ProgramModalInner({
-  program, categories, formats, onSave, onClose,
+  program, categories, formats, onSave, onClose, editRequest,
 }: {
   program:    Program | null
   categories: Category[]
   formats:    { id: string; name: string }[]
   onSave:     (values: ProgramFormValues) => Promise<void>
   onClose:    () => void
+  /** Set when editing the pending copy of a live programme. */
+  editRequest?: { kind: "MINOR" | "MAJOR" | "FULL"; status: string; decisionNote?: string | null }
 }) {
   const [step,        setStep]        = useState(1)
   const [saving,      setSaving]      = useState(false)
@@ -911,6 +922,8 @@ export function ProgramModalInner({
                 description: String(l.description ?? ""),
                 orientation: String(l.orientation ?? ""),
                 blocks:      Array.isArray(l.blocks) ? l.blocks as ContentBlock[] : [],
+                // Not edited here, but carried through so a save keeps them.
+                ...pickLessonExtras(l),
               }))
             : [],
         }))
@@ -1013,7 +1026,7 @@ export function ProgramModalInner({
           </button>
           <div className="flex items-center gap-2 mb-2">
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/20 text-white uppercase tracking-wider">
-              {program ? "Edit Program" : "New Program"}
+              {editRequest ? (editRequest.kind === "MINOR" ? "Minor edit request" : "Major edit request") : program ? "Edit Program" : "New Program"}
             </span>
             <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/10 text-white/70 uppercase tracking-wider">
               {STEPS[step - 1].label}
@@ -1035,6 +1048,20 @@ export function ProgramModalInner({
 
         {/* Body */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+          {editRequest && (
+            <div className="rounded-[12px] border border-[#D9D3FF] bg-[#F7F5FF] px-4 py-3 text-[13px] text-[#3D3480]">
+              <p className="font-bold">You&apos;re editing a draft copy of a live programme.</p>
+              <p className="mt-0.5">
+                Learners keep seeing the current version. Save as often as you like, then choose <span className="font-semibold">Submit edit for review</span> from the programme&apos;s menu.
+                {editRequest.kind === "MINOR" && " This is a minor edit: change wording only. Adding, removing or reordering anything, or changing quizzes, assignments or settings, will be refused when you submit."}
+              </p>
+              {editRequest.status === "CHANGES_REQUESTED" && editRequest.decisionNote && (
+                <p className="mt-2 text-amber-900 bg-amber-50 border border-amber-200 rounded-[8px] px-3 py-2 whitespace-pre-line">
+                  <span className="font-semibold">The administrator asked for changes: </span>{editRequest.decisionNote}
+                </p>
+              )}
+            </div>
+          )}
           {serverError && (
             <p className="text-[12px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{serverError}</p>
           )}
@@ -1306,7 +1333,7 @@ export function ProgramModalInner({
                 disabled={saving}
                 className="px-5 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] disabled:opacity-50 cursor-pointer"
               >
-                {saving ? "Saving…" : program ? "Save Changes" : "Create Program"}
+                {saving ? "Saving…" : editRequest ? "Save draft" : program ? "Save Changes" : "Create Program"}
               </button>
             ) : (
               <button

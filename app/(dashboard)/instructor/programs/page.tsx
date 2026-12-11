@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
 import SubmitForApprovalDialog from "@/components/programs/SubmitForApprovalDialog"
+import { RequestEditDialog, SubmitEditDialog, type EditRequestSummary, type StartedRevision } from "@/components/programs/EditRequestDialogs"
 import { RowActions, RowIcon } from "@/components/admin/AdminKit"
 import type { DropdownItem } from "@/components/ui/DropdownMenu"
 import { useRouter } from "next/navigation"
@@ -11,7 +12,7 @@ import { facilitatorsPayload as toFacilitatorsPayload } from "@/components/facil
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import dynamic from "next/dynamic"
 import { type CourseLevel, type Category, type Program, LEVEL_LABELS, LEVEL_COLORS, slugify, fmtDate, fmtPrice, facilitatorSummary } from "./program-shared"
-import { type ProgramFormValues } from "./ProgramEditor"
+import { type ProgramFormValues, pickLessonExtras } from "./ProgramEditor"
 
 /** An empty rich-text editor still holds "<p></p>"; store that as no note. */
 function richOrNull(html: string | undefined): string | null {
@@ -43,6 +44,10 @@ export default function InstructorProgramsPage() {
   const router = useRouter()
   const [programModal, setProgramModal]       = useState<"create" | Program | null>(null)
   const [submitProgram, setSubmitProgram]     = useState<Program | null>(null)
+  /** Set while the editor is open on a live programme's draft copy. */
+  const [editingRevision, setEditingRevision] = useState<EditRequestSummary | null>(null)
+  const [requestEditFor, setRequestEditFor]   = useState<Program | null>(null)
+  const [submitEditFor, setSubmitEditFor]     = useState<Program | null>(null)
   const [hydratingId, setHydratingId]         = useState<string | null>(null)
   const [filterOpen, setFilterOpen]           = useState(false)
   const [statusOpen, setStatusOpen]           = useState(false)
@@ -128,6 +133,7 @@ export default function InstructorProgramsPage() {
             description: l.description || null,
             orientation: l.orientation || null,
             blocks:      l.blocks ?? [],
+            ...pickLessonExtras(l as unknown as Record<string, unknown>),
           })),
       }))
 
@@ -166,6 +172,22 @@ export default function InstructorProgramsPage() {
       facilitators:       facilitatorsPayload.length > 0 ? facilitatorsPayload : null,
       faqs:               faqsPayload.length         > 0 ? faqsPayload         : null,
     }
+    // A live programme: save to its pending copy, not the programme itself.
+    if (editing && editingRevision) {
+      const res = await fetch(`/api/instructor/programs/${editing.id}/revision`, {
+        method:  "PUT",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ revisionId: editingRevision.id, content: payload }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(data.error ?? "Failed to save the draft.")
+      toast.success("Draft saved. Submit it for review when you're ready.")
+      setProgramModal(null)
+      setEditingRevision(null)
+      await fetchPrograms()
+      return
+    }
+
     const res  = await fetch(editing ? `/api/instructor/programs/${editing.id}` : "/api/instructor/programs", {
       method:  editing ? "PUT" : "POST",
       headers: { "Content-Type": "application/json" },
@@ -214,28 +236,119 @@ export default function InstructorProgramsPage() {
         toast.error(d.error ?? "Could not open the programme.")
         return
       }
+      setEditingRevision(null)
       setProgramModal(d.program as Program)
     } finally {
       setHydratingId(null)
     }
   }
 
+  /** Opens the editor on a live programme's pending copy, starting one
+   *  (kind FULL, no active learners) when there isn't one yet. */
+  async function openRevisionEditor(p: Program, started?: StartedRevision) {
+    setHydratingId(p.id)
+    try {
+      let rev = started
+      let summary: EditRequestSummary | null = started
+        ? { id: started.id, kind: started.kind, status: started.status ?? "DRAFT",
+            decisionNote: started.decisionNote ?? null, submittedAt: started.submittedAt ?? null }
+        : p.editRequest ?? null
+      if (!rev) {
+        const r = await fetch(`/api/instructor/programs/${p.id}/revision`, {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ kind: p.editRequest?.kind ?? "FULL" }),
+        })
+        const d = await r.json().catch(() => ({}))
+        if (!r.ok || !d.revision) { toast.error(d.error ?? "Could not open the edit request."); return }
+        rev = d.revision
+        summary = d.revision
+      }
+      const res = await fetch(`/api/instructor/programs/${p.id}`)
+      const d = await res.json().catch(() => ({}))
+      if (!res.ok || !d.program) { toast.error(d.error ?? "Could not open the programme."); return }
+      setEditingRevision(summary ?? { id: rev!.id, kind: rev!.kind, status: "DRAFT", decisionNote: null, submittedAt: null })
+      // The live record with the draft copy's values laid over it.
+      setProgramModal({ ...(d.program as Program), ...(rev!.content as Partial<Program>) })
+    } finally {
+      setHydratingId(null)
+    }
+  }
+
+  async function editRequestAction(p: Program, action: "withdraw" | "discard") {
+    if (!p.editRequest) return
+    if (action === "discard" && !window.confirm("Discard this edit request? Your draft changes will be lost.")) return
+    const res = await fetch(`/api/instructor/programs/${p.id}/revision`, {
+      method: "PATCH", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ revisionId: p.editRequest.id, action }),
+    })
+    const d = await res.json().catch(() => ({}))
+    if (!res.ok) return toast.error(d.error ?? "Could not update the edit request.")
+    toast.success(action === "discard" ? "Edit request discarded." : "Withdrawn. You can keep editing the draft.")
+    fetchPrograms()
+  }
+
   /** Same row menu as the admin's Programs list, minus what's admin-only:
    *  assigning, approving and deleting. */
   function programActions(p: Program): DropdownItem[] {
-    return [
+    const common: DropdownItem[] = [
       { label: "View analytics", icon: RowIcon.analytics, onSelect: () => router.push(`/instructor/programs/${p.slug}`) },
       // Same as the admin list. A draft 404s for the public, but the programme
       // 404 page sends its own instructor straight into the draft preview.
       { label: "View public page", icon: RowIcon.view, onSelect: () => window.open(`/programs/${p.slug}`, "_blank", "noopener,noreferrer") },
-      { label: hydratingId === p.id ? "Opening…" : "Edit programme", icon: RowIcon.edit, onSelect: () => openProgramEditor(p) },
-      { type: "separator" },
-      {
-        label: p.submittedForReviewAt ? "Resubmit for approval" : "Submit for approval",
-        icon: RowIcon.publish,
-        onSelect: () => setSubmitProgram(p),
-      },
     ]
+    const opening = hydratingId === p.id
+
+    // Draft: edit directly, then submit for approval, as before.
+    if (p.status !== "PUBLISHED") {
+      return [
+        ...common,
+        { label: opening ? "Opening…" : "Edit programme", icon: RowIcon.edit, onSelect: () => openProgramEditor(p) },
+        { type: "separator" },
+        {
+          label: p.submittedForReviewAt ? "Resubmit for approval" : "Submit for approval",
+          icon: RowIcon.publish,
+          onSelect: () => setSubmitProgram(p),
+        },
+      ]
+    }
+
+    // Live: changes go through an edit request.
+    const req = p.editRequest
+    if (req?.status === "SUBMITTED") {
+      return [
+        ...common,
+        { type: "separator" },
+        { label: "Withdraw edit request", icon: RowIcon.edit, onSelect: () => editRequestAction(p, "withdraw") },
+      ]
+    }
+    if (req) {
+      return [
+        ...common,
+        { label: opening ? "Opening…" : "Continue edit request", icon: RowIcon.edit, onSelect: () => setRequestEditFor(p) },
+        { type: "separator" },
+        { label: "Submit edit for review", icon: RowIcon.publish, onSelect: () => setSubmitEditFor(p) },
+        { label: "Discard edit request", icon: RowIcon.trash, onSelect: () => editRequestAction(p, "discard") },
+      ]
+    }
+    // Every live programme: Request edit. Major is offered only when no
+    // learners are active; either way an admin approves before it goes live.
+    return [
+      ...common,
+      { label: opening ? "Opening…" : "Request edit", icon: RowIcon.edit, onSelect: () => setRequestEditFor(p) },
+    ]
+  }
+
+  /** Status pill for a row: an open edit request outranks "Live". */
+  function statusPill(p: Program) {
+    const pill = (cls: string, text: string) =>
+      <span className={`px-1.5 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wide ${cls}`}>{text}</span>
+    const req = p.editRequest
+    if (req?.status === "SUBMITTED")         return pill("bg-[#EEECFF] text-[#6655DF]", "Edit awaiting review")
+    if (req?.status === "CHANGES_REQUESTED") return pill("bg-amber-50 text-amber-700", "Edit: changes requested")
+    if (req)                                 return pill("bg-sky-50 text-sky-700", "Edit in progress")
+    if (p.submittedForReviewAt)              return pill("bg-[#EEECFF] text-[#6655DF]", "Awaiting approval")
+    if (p.status === "PUBLISHED")            return pill("bg-emerald-50 text-emerald-700", "Live")
+    return pill("bg-amber-50 text-amber-700", "Draft")
   }
 
   const counts = {
@@ -410,13 +523,7 @@ export default function InstructorProgramsPage() {
                       <div>
                         <p className="font-semibold text-[#171C35] leading-tight line-clamp-1">{p.title}</p>
                         <span className="flex flex-wrap gap-1 mt-1">
-                          {p.submittedForReviewAt ? (
-                            <span className="px-1.5 py-0.5 rounded-full bg-[#EEECFF] text-[#6655DF] text-[9px] font-bold uppercase tracking-wide">Awaiting approval</span>
-                          ) : p.status === "PUBLISHED" ? (
-                            <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wide">Live</span>
-                          ) : (
-                            <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-bold uppercase tracking-wide">Draft</span>
-                          )}
+                          {statusPill(p)}
                         </span>
                         {p.featured && (
                           <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#6655DF] mt-0.5">
@@ -500,13 +607,7 @@ export default function InstructorProgramsPage() {
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[#171C35] text-[14px] leading-tight">{p.title}</p>
                   <span className="flex flex-wrap gap-1 mt-1">
-                    {p.submittedForReviewAt ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-[#EEECFF] text-[#6655DF] text-[9px] font-bold uppercase tracking-wide">Awaiting approval</span>
-                    ) : p.status === "PUBLISHED" ? (
-                      <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-bold uppercase tracking-wide">Live</span>
-                    ) : (
-                      <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[9px] font-bold uppercase tracking-wide">Draft</span>
-                    )}
+                    {statusPill(p)}
                   </span>
                   {p.featured && (
                     <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#6655DF] mt-0.5">
@@ -578,7 +679,8 @@ export default function InstructorProgramsPage() {
           categories={categories}
           formats={formats}
           onSave={handleSaveProgram}
-          onClose={() => setProgramModal(null)}
+          onClose={() => { setProgramModal(null); setEditingRevision(null) }}
+          editRequest={editingRevision ?? undefined}
         />
       )}
       {submitProgram && (
@@ -586,6 +688,27 @@ export default function InstructorProgramsPage() {
           program={submitProgram}
           onClose={() => setSubmitProgram(null)}
           onDone={() => { setSubmitProgram(null); fetchPrograms() }}
+        />
+      )}
+      {requestEditFor && (
+        <RequestEditDialog
+          program={{ id: requestEditFor.id, title: requestEditFor.title, activeLearners: requestEditFor.activeLearners ?? 0 }}
+          current={requestEditFor.editRequest}
+          onClose={() => setRequestEditFor(null)}
+          onStarted={rev => {
+            const p = requestEditFor
+            setRequestEditFor(null)
+            void openRevisionEditor(p, rev)
+            void fetchPrograms()
+          }}
+        />
+      )}
+      {submitEditFor?.editRequest && (
+        <SubmitEditDialog
+          program={submitEditFor}
+          revision={submitEditFor.editRequest}
+          onClose={() => setSubmitEditFor(null)}
+          onDone={() => { setSubmitEditFor(null); fetchPrograms() }}
         />
       )}
     </div>

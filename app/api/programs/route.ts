@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
+import { activeLearnerCounts } from "@/services/program-revision.service"
 import { getSession } from "@/lib/session"
 import { createProgram, slugify, CourseLevel, getProgramList } from "@/services/program.service"
 import { z } from "zod"
@@ -118,7 +119,11 @@ export async function GET(req: NextRequest) {
       ...(featuredRaw !== null && { featured: featuredRaw === "true" }),
     })
 
-    return NextResponse.json({ programs })
+    // Learners tied to each programme: while above zero it can't be archived.
+    const activeBy = await activeLearnerCounts(programs.map(p => p.id))
+    return NextResponse.json({
+      programs: programs.map(p => ({ ...p, activeLearners: activeBy.get(p.id) ?? 0 })),
+    })
   } catch (error) {
     console.error("[GET /api/programs]", error)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })

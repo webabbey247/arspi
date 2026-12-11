@@ -55,6 +55,8 @@ export type Program = {
   createdAt:    string
   updatedAt:    string
   _count:       { enrollments: number }
+  /** Active or paid learners (list rows only). Above zero: can't be archived. */
+  activeLearners?: number
 
   tagline:            string | null
   duration:           string | null

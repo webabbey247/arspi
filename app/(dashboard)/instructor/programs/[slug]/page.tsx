@@ -18,6 +18,7 @@ type EnrollStatus = "ACTIVE" | "COMPLETED" | "DROPPED"
 type Program = {
   /** Set while this programme awaits an admin's approval. */
   submittedForReviewAt?: string | null
+  status?:      "DRAFT" | "PUBLISHED" | "ARCHIVED"
   id:           string
   title:        string
   slug:         string
@@ -243,13 +244,20 @@ export default function InstructorProgramDetailPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <PreviewAsSwitch slug={program.slug} role="INSTRUCTOR" />
+          {program.status === "PUBLISHED" ? (
+            // Live: changes go through an edit request from the programme list.
+            <Link href="/instructor/programs" className="h-8 px-3.5 inline-flex items-center rounded-[8px] border border-[#DFE2ED] bg-white text-[#69708A] text-[13px] font-medium hover:border-[#6655DF] hover:text-[#6655DF] transition-colors">
+              Edit from My Programs
+            </Link>
+          ) : (
           <button
             type="button" onClick={() => setSubmitOpen(true)}
             className="h-8 px-3.5 rounded-[8px] bg-[#6655DF] text-white text-[13px] font-semibold hover:bg-[#2C2368] transition-colors cursor-pointer"
           >
             {program.submittedForReviewAt ? "Resubmit for approval" : "Submit for approval"}
           </button>
-          {program.submittedForReviewAt && (
+          )}
+          {program.submittedForReviewAt && program.status !== "PUBLISHED" && (
             <span className="px-2 py-1 rounded-full bg-[#EEECFF] text-[#6655DF] text-[11px] font-bold">Awaiting approval</span>
           )}
           {enrollments.length > 0 && (

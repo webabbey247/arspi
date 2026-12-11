@@ -2,65 +2,11 @@ import { NextRequest, NextResponse } from "next/server"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
 import { getSession } from "@/lib/session"
 import { getProgramById, getProgramBySlug, updateProgram, slugify } from "@/services/program.service"
-import { z } from "zod"
+import { instructorProgramSchema } from "@/lib/program-edit"
+import { activeLearnerCount } from "@/services/program-revision.service"
 import { resolveFacilitatorSelection } from "@/services/facilitator.service"
 
-const facilitatorSchema = z.object({
-  // Set when picked from the directory; the server refreshes the rest from it.
-  facilitatorId: z.string().max(64).optional(),
-  name:        z.string().min(1),
-  imageUrl:    z.string().nullable().optional(),
-  title:       z.string().min(1),
-  bio:         z.string().min(1),
-  credentials: z.string().nullable().optional(),
-})
-
-const updateSchema = z.object({
-  title:        z.string().min(3).max(255).optional(),
-  slug:         z.string().min(2).max(255)
-    .check(z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase with hyphens only"))
-    .optional(),
-  excerpt:      z.string().min(10).optional(),
-  thumbnail:    z.string().nullable().optional(),
-  pricing:      z.enum(["free", "paid"]).optional(),
-  paymentType:  z.string().nullable().optional(),
-  price:        z.number().min(0).optional(),
-  level:        z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).optional(),
-  featured:     z.boolean().optional(),
-  predefinedAnalytics: z.boolean().optional(),
-  categoryId:   z.string().nullable().optional(),
-  tagline:        z.string().nullable().optional(),
-  duration:       z.string().nullable().optional(),
-  format:         z.string().nullable().optional(),
-  programFormatId: z.string().nullable().optional(),
-  startDate:      z.string().nullable().optional(),
-  endDate:        z.string().nullable().optional(),
-  cohortSize:     z.number().int().positive().nullable().optional(),
-  rating:         z.number().min(0).max(5).nullable().optional(),
-  reviewCount:    z.number().int().min(0).nullable().optional(),
-  enrolledCount:  z.number().int().min(0).nullable().optional(),
-  countriesCount: z.number().int().min(0).nullable().optional(),
-  overview:           z.string().nullable().optional(),
-  outlineIntro:       z.string().max(5000).nullable().optional(),
-  /** Course-home welcome (rich text). The editor suggests 150 to 300 words. */
-  welcomeNote:        z.string().max(20000).nullable().optional(),
-  targetAudience:     z.array(z.string()).nullable().optional(),
-  learningObjectives: z.array(z.string()).nullable().optional(),
-  curriculum:         z.array(z.object({
-    id:    z.string().optional(),
-    title: z.string(),
-    desc:  z.string().nullable().optional(),
-    lessons: z.array(z.object({
-      id:          z.string().optional(),
-      title:       z.string(),
-      description: z.string().nullable().optional(),
-      blocks:      z.array(z.any()).optional(),
-    })).optional(),
-  })).nullable().optional(),
-  whatIsIncluded:     z.array(z.string()).nullable().optional(),
-  faqs:               z.array(z.object({ q: z.string(), a: z.string() })).nullable().optional(),
-  facilitators:       z.array(facilitatorSchema).nullable().optional(),
-})
+const updateSchema = instructorProgramSchema
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -98,6 +44,18 @@ export async function PUT(req: NextRequest, { params }: Context) {
     const { id }  = await params
     const check   = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
+
+    // A live programme is edited through an edit request, which an admin
+    // approves before it replaces what learners and visitors see.
+    if (check.program.status === "PUBLISHED") {
+      const active = await activeLearnerCount(check.program.id)
+      return NextResponse.json({
+        error: active > 0
+          ? "This programme is live with active learners. Use Request edit to propose a minor change."
+          : "This programme is live. Your changes go through an edit request for an administrator to approve.",
+        code: "EDIT_REQUEST_REQUIRED",
+      }, { status: 409 })
+    }
 
     const body   = await req.json()
     const parsed = updateSchema.safeParse(body)

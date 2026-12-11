@@ -87,6 +87,9 @@ export async function submitProgramForReview(programId: string, instructorId: st
   })
   if (!program) return { ok: false as const, status: 404, error: "Program not found." }
   if (program.instructorId !== instructorId) return { ok: false as const, status: 403, error: "Forbidden" }
+  if (program.status === "PUBLISHED") {
+    return { ok: false as const, status: 409, error: "This programme is already live. Use an edit request to change it." }
+  }
 
   const cleanNote = note?.trim().slice(0, 2000) || null
   await db.course.update({

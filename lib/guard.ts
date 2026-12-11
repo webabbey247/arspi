@@ -62,3 +62,23 @@ export async function requireCourseEditor(courseId: string): Promise<GuardResult
   }
   return guard
 }
+
+/** Like requireCourseEditor, for changes to what's graded (quizzes, the
+ *  project, the grading policy). On a published programme an instructor
+ *  can't make these directly: they change learners' marks, so they go
+ *  through an edit request an admin approves. Admins are unaffected. */
+export async function requireCourseStructureEditor(courseId: string): Promise<GuardResult> {
+  const guard = await requireCourseEditor(courseId)
+  if (!guard.ok || guard.session.role === "ADMIN") return guard
+  const course = await db.course.findUnique({ where: { id: courseId }, select: { status: true } })
+  if (course?.status === "PUBLISHED") {
+    return {
+      ok: false,
+      response: NextResponse.json({
+        error: "This programme is live, so graded quizzes, the project and grading can't be changed directly. Ask an administrator, or use Request edit.",
+        code:  "EDIT_REQUEST_REQUIRED",
+      }, { status: 409 }),
+    }
+  }
+  return guard
+}

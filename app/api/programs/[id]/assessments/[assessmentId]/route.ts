@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { requireCourseEditor } from "@/lib/guard"
+import { requireCourseStructureEditor } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { rubricUsableBy } from "@/services/rubric.service"
 
@@ -33,7 +33,7 @@ const updateSchema = z.object({
 export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     const { id, assessmentId } = await params
-    const guard = await requireCourseEditor(id)
+    const guard = await requireCourseStructureEditor(id)
     if (!guard.ok) return guard.response
     const existing = await db.assessment.findUnique({ where: { id: assessmentId } })
     if (!existing || existing.courseId !== id) {
@@ -95,7 +95,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
     const { id, assessmentId } = await params
-    const guard = await requireCourseEditor(id)
+    const guard = await requireCourseStructureEditor(id)
     if (!guard.ok) return guard.response
     const existing = await db.assessment.findUnique({ where: { id: assessmentId } })
     if (!existing || existing.courseId !== id) {

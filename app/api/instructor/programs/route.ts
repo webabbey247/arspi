@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
 import { getProgramList, CourseLevel } from "@/services/program.service"
+import { db } from "@/lib/db"
+import { OPEN_STATUSES, activeLearnerCounts } from "@/services/program-revision.service"
 
 /** GET /api/instructor/programs — list programs belonging to the logged-in instructor */
 export async function GET(req: NextRequest) {
@@ -22,7 +24,24 @@ export async function GET(req: NextRequest) {
       ...(featuredRaw !== null && { featured: featuredRaw === "true" }),
     })
 
-    return NextResponse.json({ programs })
+    // What the row menu needs to choose between Edit and Request edit.
+    const ids = programs.map(p => p.id)
+    const [activeBy, open] = await Promise.all([
+      activeLearnerCounts(ids),
+      ids.length ? db.programRevision.findMany({
+        where:  { courseId: { in: ids }, status: { in: [...OPEN_STATUSES] } },
+        select: { id: true, courseId: true, kind: true, status: true, decisionNote: true, submittedAt: true },
+      }) : [],
+    ])
+    const openBy   = new Map(open.map(r => [r.courseId, r]))
+
+    return NextResponse.json({
+      programs: programs.map(p => ({
+        ...p,
+        activeLearners: activeBy.get(p.id) ?? 0,
+        editRequest:    openBy.get(p.id) ?? null,
+      })),
+    })
   } catch (error) {
     console.error("[GET /api/instructor/programs]", error)
     return NextResponse.json({ error: "Something went wrong." }, { status: 500 })

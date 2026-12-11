@@ -1,4 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
+import { db } from "@/lib/db"
+import { activeLearnerCount } from "@/services/program-revision.service"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
 import { onProgramPublished } from "@/services/program-review.service"
 import { getSession } from "@/lib/session"
@@ -142,6 +144,21 @@ export async function PUT(req: NextRequest, { params }: Context) {
     }
 
     const input = parsed.data
+
+    // A live programme with learners on it can't be taken off the site:
+    // they'd lose access mid-course.
+    if (input.status && input.status !== "PUBLISHED") {
+      const current = await db.course.findUnique({ where: { id }, select: { status: true } })
+      if (current?.status === "PUBLISHED") {
+        const active = await activeLearnerCount(id)
+        if (active > 0) {
+          return NextResponse.json({
+            error: `This programme can't be archived: ${active} active or paid learner${active === 1 ? " is" : "s are"} still taking it.`,
+          }, { status: 409 })
+        }
+      }
+    }
+
     // Directory picks are re-read from the directory, not trusted as sent.
     input.facilitators = await resolveFacilitatorSelection(input.facilitators)
     if (input.title && !input.slug) {

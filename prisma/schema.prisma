@@ -94,6 +94,8 @@ model User {
   userSessions          UserSession[]
   notifications         Notification[]
   submittedPrograms     Course[]               @relation("CourseSubmitter")
+  authoredRevisions     ProgramRevision[]      @relation("RevisionAuthor")
+  reviewedRevisions     ProgramRevision[]      @relation("RevisionReviewer")
 
   @@map("users")
 }
@@ -293,6 +295,8 @@ model Course {
   assignmentSubmissions AssignmentSubmission[]
   /// Rubrics customised for this programme only.
   rubrics               Rubric[]
+  /// Pending and past edit requests on this programme once published.
+  revisions             ProgramRevision[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -300,6 +304,66 @@ model Course {
   @@index([instructorId])
   @@index([status])
   @@map("courses")
+}
+
+// ============================================================
+// PROGRAM EDIT REQUESTS
+// ============================================================
+
+/// MINOR: wording only, the only kind allowed while learners are active.
+/// MAJOR: structural (modules, lessons, quizzes, assignments, grading).
+/// FULL:  a published programme with no active learners, any change.
+enum RevisionKind {
+  MINOR
+  MAJOR
+  FULL
+}
+
+enum RevisionStatus {
+  DRAFT
+  SUBMITTED
+  CHANGES_REQUESTED
+  APPROVED
+  REJECTED
+  WITHDRAWN
+}
+
+/// A proposed edit to a published programme. The live Course row is left
+/// alone until an admin approves; then `content` replaces it in one step.
+/// At most one open (DRAFT / SUBMITTED / CHANGES_REQUESTED) per programme,
+/// enforced by a partial unique index in the manual migration.
+model ProgramRevision {
+  id       String         @id @default(cuid())
+  courseId String
+  course   Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  kind     RevisionKind
+  status   RevisionStatus @default(DRAFT)
+
+  /// The proposed values of every instructor-editable field.
+  content     Json
+  /// The live values when the request was started, so the admin compares
+  /// against what the instructor saw and we can tell if live changed since.
+  baseContent Json
+  /// Course.updatedAt when the request was started.
+  baseUpdatedAt DateTime
+
+  authorId String?
+  author   User?   @relation("RevisionAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  /// The instructor's note to the reviewer.
+  note     String?
+
+  submittedAt  DateTime?
+  reviewerId   String?
+  reviewer     User?     @relation("RevisionReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  decidedAt    DateTime?
+  decisionNote String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([courseId, status])
+  @@index([status, submittedAt])
+  @@map("program_revisions")
 }
 
 // ============================================================

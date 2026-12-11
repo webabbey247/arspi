@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { requireCourseEditor } from "@/lib/guard"
+import { requireCourseEditor, requireCourseStructureEditor } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
 import { rubricUsableBy } from "@/services/rubric.service"
@@ -110,7 +110,7 @@ const policySchema = z.object({
 export async function PATCH(req: NextRequest, { params }: Context) {
   try {
     const { id } = await params
-    const guard = await requireCourseEditor(id)
+    const guard = await requireCourseStructureEditor(id)
     if (!guard.ok) return guard.response
 
     const parsed = policySchema.safeParse(await req.json())
@@ -149,7 +149,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
 export async function POST(req: NextRequest, { params }: Context) {
   try {
     const { id } = await params
-    const guard = await requireCourseEditor(id)
+    const guard = await requireCourseStructureEditor(id)
     if (!guard.ok) return guard.response
     const course = await db.course.findUnique({ where: { id } })
     if (!course) return NextResponse.json({ error: "Program not found." }, { status: 404 })

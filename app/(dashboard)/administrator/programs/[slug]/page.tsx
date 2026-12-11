@@ -644,7 +644,14 @@ export default function ProgramDetailPage() {
         } as DropdownItem]
       : []),
     { type: "separator" as const },
-    live
+    live && active > 0
+      ? {
+          label: "Can't archive",
+          description: `${active} active learner${active === 1 ? "" : "s"} still taking it`,
+          icon: Icon.archive,
+          onSelect: () => toast.error("This programme can't be archived while learners are still taking it."),
+        }
+    : live
       ? {
           label: statusSaving ? "Archiving…" : "Archive programme",
           description: "Back to draft, off the public site",
@@ -978,7 +985,8 @@ export default function ProgramDetailPage() {
                 ) : (
                   <button
                     type="button"
-                    disabled={statusSaving}
+                    disabled={statusSaving || (live && active > 0)}
+                    title={live && active > 0 ? `Can't archive: ${active} active learner${active === 1 ? "" : "s"} still taking it` : undefined}
                     onClick={() => setStatus(live ? "DRAFT" : "PUBLISHED")}
                     className={cn(
                       "shrink-0 inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[12.5px] font-semibold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
