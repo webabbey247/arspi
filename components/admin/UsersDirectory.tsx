@@ -6,13 +6,16 @@ import { useRouter } from "next/navigation"
 import { useForm, type Resolver } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
-import { Check, ShieldCheck, GraduationCap, User as UserIcon, X } from "lucide-react"
+import { ShieldCheck, GraduationCap, User as UserIcon } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { RowActions, RowIcon, copyToClipboard, FilterSelect } from "@/components/admin/AdminKit"
 import { toast } from "sonner"
 import { InviteInstructorDialog, ImportInstructorsDialog } from "@/components/admin/StaffInviteDialogs"
+import { fmtDate } from "@/lib/format"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
+import { newPasswordField } from "@/lib/validators/password"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -93,12 +96,6 @@ function initials(profile: UserRow["profile"], email: string) {
   return fullName(profile, email).slice(0, 2).toUpperCase()
 }
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-  })
-}
-
 function exportCSV(rows: UserRow[], audience: Audience) {
   const header = audience === "staff"
     ? ["Name", "Email", "Role", "Status", "Invite", "Programmes", "Joined"]
@@ -119,14 +116,7 @@ function exportCSV(rows: UserRow[], audience: Audience) {
     String(u._count.enrollments),
     fmtDate(u.createdAt),
   ])
-  const csv  = [header, ...body].map(r => r.map(c => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n")
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-  const url  = URL.createObjectURL(blob)
-  const a    = document.createElement("a")
-  a.href     = url
-  a.download = `${audience}-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsvRows(datedCsvName(audience), header, body)
 }
 
 // ── Validation Schemas ────────────────────────────────────────────────────────
@@ -134,10 +124,7 @@ function exportCSV(rows: UserRow[], audience: Audience) {
 type PasswordValues = { newPassword: string; confirmPassword: string }
 
 const passwordSchema = yup.object({
-  newPassword: yup
-    .string()
-    .min(8, "At least 8 characters")
-    .required("Password is required"),
+  newPassword: newPasswordField(),
   confirmPassword: yup
     .string()
     .oneOf([yup.ref("newPassword")], "Passwords do not match")
@@ -189,7 +176,7 @@ function SetPasswordDialog({
           </p>
           <div>
             <label className={labelCls}>New Password</label>
-            <input type="password" {...register("newPassword")} placeholder="Min. 8 characters" className={inputCls} autoComplete="new-password" />
+            <input type="password" {...register("newPassword")} placeholder="8+ chars, A–Z, 0–9, symbol" className={inputCls} autoComplete="new-password" />
             {errors.newPassword && <p className="text-xs text-red-500 mt-1">{errors.newPassword.message}</p>}
           </div>
           <div>
@@ -270,14 +257,8 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
   const [roleFilter,   setRoleFilter]   = useState<UserRole | "ALL">("ALL")
   const [statusFilter, setStatusFilter] = useState<UserStatus | "ALL">("ALL")
   const [pwdUser,      setPwdUser]      = useState<UserRow | null>(null)
-  const [toast,        setToast]        = useState<{ msg: string; ok: boolean } | null>(null)
   const PAGE_SIZE                       = 20
   const [page,         setPage]         = useState(1)
-
-  function showToast(msg: string, ok = true) {
-    setToast({ msg, ok })
-    setTimeout(() => setToast(null), 3500)
-  }
 
   // Typing in the search box shouldn't fire a request per keystroke: the
   // query used for fetching trails the input by 300ms.
@@ -304,14 +285,14 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
       const res  = await fetch(`/api/admin/users?${p}`, { signal: controller.signal })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
-        showToast(err.error ?? `Error ${res.status}: Failed to load users`, false)
+        toast.error(err.error ?? `Error ${res.status}: Failed to load users`)
         return
       }
       const data = await res.json()
       setUsers(Array.isArray(data) ? data : [])
     } catch (e) {
       if ((e as Error).name === "AbortError") return
-      showToast("Network error — could not reach server", false)
+      toast.error("Network error — could not reach server")
     } finally {
       if (inflight.current === controller) setLoading(false)
     }
@@ -334,19 +315,20 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
       body:    JSON.stringify({ newPassword: data.newPassword }),
     })
     if (res.ok) {
-      showToast("Password updated successfully")
+      toast.success("Password updated successfully")
       setPwdUser(null)
     } else {
       const err = await res.json().catch(() => ({}))
-      showToast(err.error ?? "Failed to update password", false)
+      toast.error(err.error ?? "Failed to update password")
     }
   }
 
   async function resendInvite(user: UserRow) {
     const res = await fetch(`/api/admin/staff/${user.id}/resend-invite`, { method: "POST" })
     const d = await res.json().catch(() => ({}))
-    if (!res.ok) return showToast(d.error ?? "Could not resend the invite.", false)
-    showToast(d.emailSent ? `Invite re-sent to ${user.email}` : "Invite reset, but the email failed to send.", d.emailSent)
+    if (!res.ok) return toast.error(d.error ?? "Could not resend the invite.")
+    if (d.emailSent) toast.success(`Invite re-sent to ${user.email}`)
+    else toast.error("Invite reset, but the email failed to send.")
     fetchUsers()
   }
 
@@ -358,10 +340,10 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
       body:    JSON.stringify({ status: newStatus }),
     })
     if (res.ok) {
-      showToast(newStatus === "ACTIVE" ? "Account approved" : "Account disabled")
+      toast.success(newStatus === "ACTIVE" ? "Account approved" : "Account disabled")
       fetchUsers()
     } else {
-      showToast("Failed to update status", false)
+      toast.error("Failed to update status")
     }
   }
 
@@ -381,18 +363,6 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
 
-      {/* Toast */}
-      {toast && (
-        <div className={cn(
-          "fixed top-4 right-4 left-4 sm:left-auto z-100 px-4 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-150",
-          toast.ok
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "bg-red-50 text-red-600 border border-red-200"
-        )}>
-          {toast.ok ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-          {toast.msg}
-        </div>
-      )}
 
       {/* Page header */}
       <AdminPageHeader

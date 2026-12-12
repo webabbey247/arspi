@@ -1,6 +1,7 @@
 import { db } from "@/lib/db"
-import { slugify, bumpProgramsPublicCache } from "@/services/program.service"
+import { bumpProgramsPublicCache } from "@/services/program.service"
 import type { ProgramServiceResult } from "@/services/program.service"
+import { slugify } from "@/lib/slug"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

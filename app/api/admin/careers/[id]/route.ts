@@ -1,5 +1,4 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import {
   getCareerById,
   updateCareer,
@@ -7,6 +6,7 @@ import {
   toggleCareerStatus,
 } from "@/services/career.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   title:           z.string().min(2).max(255).optional(),
@@ -37,10 +37,8 @@ const updateSchema = z.object({
 /** GET /api/admin/careers/[id] — fetch a single career posting (admin only) */
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await ctx.params
     const career = await getCareerById(id)
@@ -56,10 +54,8 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
 /** PUT /api/admin/careers/[id] — update a career posting (admin only) */
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await ctx.params
     const body   = await req.json()
@@ -96,10 +92,8 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
 /** DELETE /api/admin/careers/[id] — delete a career posting (admin only) */
 export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await ctx.params
     const result = await deleteCareer(id)

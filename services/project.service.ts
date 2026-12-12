@@ -1,6 +1,7 @@
 import { db } from "@/lib/db"
 import { revalidateTag } from "next/cache"
 import { ProjectStatus } from "@prisma/client"
+import { slugify } from "@/lib/slug"
 
 export type { ProjectStatus }
 
@@ -86,15 +87,6 @@ export type ProjectServiceResult<T> =
   | { success: false; error: string }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
 
 const projectInclude = {
   division:   { include: { _count: { select: { projects: true } } } },

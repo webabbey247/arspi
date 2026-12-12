@@ -1,0 +1,14 @@
+import { ogCard, OG_SIZE } from "@/lib/og-card"
+
+export const runtime = "nodejs"
+export const alt = "Research projects at ARPS Institute"
+export const size = OG_SIZE
+export const contentType = "image/png"
+
+export default function Image() {
+  return ogCard({
+    eyebrow:  "Our Research",
+    title:    "Research Projects",
+    subtitle: "Applied research with organisations across divisions, departments and sectors.",
+  })
+}

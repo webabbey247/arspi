@@ -8,20 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import withLayout from "@/hooks/useLayout";
 import { getInsights, type PublicInsight } from "@/services/public-insight.service";
 import PageHero from "@/components/sections/PageHero";
+import { pageWindow } from "@/lib/listing"
 
 const PAGE_SIZE = 9
-
-function pageWindow(current: number, total: number): (number | "…")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  const pages: (number | "…")[] = [1]
-  if (current > 3) pages.push("…")
-  const start = Math.max(2, current - 1)
-  const end   = Math.min(total - 1, current + 1)
-  for (let i = start; i <= end; i++) pages.push(i)
-  if (current < total - 2) pages.push("…")
-  pages.push(total)
-  return pages
-}
 
 function InsightCardSkeleton() {
   return (
@@ -55,7 +44,6 @@ function InsightCardSkeleton() {
 }
 
  const InsightsPage =() => {
-  const [activeCategory, setActiveCategory] = React.useState("All");
   const [insights, setInsights] = React.useState<PublicInsight[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
@@ -80,18 +68,8 @@ function InsightCardSkeleton() {
     loadInsights();
   }, [loadInsights]);
 
-  const categories = React.useMemo(
-    () => ["All", ...Array.from(new Set(insights.map((ins) => ins.category)))],
-    [insights]
-  );
-
   const featured = insights.filter((i) => i.featured);
-  const filtered = insights.filter((ins) => {
-    return activeCategory === "All" || ins.category === activeCategory;
-  });
-  const nonFeaturedFiltered = filtered.filter((ins) => !ins.featured);
-
-  React.useEffect(() => { setPage(1) }, [activeCategory]);
+  const nonFeaturedFiltered = insights.filter((ins) => !ins.featured);
 
   const total       = nonFeaturedFiltered.length;
   const totalPages  = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -114,7 +92,7 @@ function InsightCardSkeleton() {
         
 
       {/* Featured articles */}
-      {activeCategory === "All" && featured.length >= 1 && (
+      {featured.length >= 1 && (
   <section className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 py-10 sm:py-12 md:py-14 lg:py-16 w-full">
     <div className="max-w-350 mx-auto flex flex-col gap-6 sm:gap-7 md:gap-8 w-full">
       <div className="flex flex-col gap-1.5 sm:gap-2">
@@ -201,10 +179,10 @@ function InsightCardSkeleton() {
           {/* Section header */}
           <div className="mb-6 sm:mb-7 md:mb-8">
             <p className="font-body text-[0.6875rem] sm:text-[0.75rem] tracking-[0.07em] uppercase font-medium text-[#637AA3] mb-1.5 sm:mb-2">
-              {activeCategory === "All" ? "All Insights" : activeCategory}
+              All Insights
             </p>
             <h2 className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.625rem] lg:text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#0474C4]">
-              {activeCategory === "All" ? "Latest Articles" : `${activeCategory} Articles`}
+              Latest Articles
             </h2>
           </div>
 
@@ -223,9 +201,7 @@ function InsightCardSkeleton() {
             <div className="text-center py-12 sm:py-16 md:py-20">
               <h3 className="font-serif text-lg sm:text-xl text-ink mb-2">No articles yet</h3>
               <p className="text-slate-400 font-light text-[0.8125rem] sm:text-sm">
-                {activeCategory === "All"
-                  ? "Check back soon — new insights are published regularly."
-                  : `No articles in ${activeCategory} yet.`}
+                Check back soon — new insights are published regularly.
               </p>
             </div>
           ) : (

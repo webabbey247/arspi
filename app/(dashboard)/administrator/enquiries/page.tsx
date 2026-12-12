@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react"
 import type { ContactStatus, ContactSubject } from "@/services/contact.service"
-import { downloadCsv } from "@/lib/csv"
+import { downloadCsv, datedCsvName } from "@/lib/csv"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { RowActions, RowIcon, copyToClipboard, FilterSelect } from "@/components/admin/AdminKit"
 import { toast } from "sonner"
+import { fmtDate } from "@/lib/format"
 
 type EnquiryRow = {
   id: string
@@ -32,12 +33,6 @@ const STATUS_COLORS: Record<ContactStatus, string> = {
   NEW: "bg-amber-50 text-amber-700",
   READ: "bg-blue-50 text-blue-700",
   REPLIED: "bg-emerald-50 text-emerald-700",
-}
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-  })
 }
 
 function fullName(row: EnquiryRow) {
@@ -186,7 +181,7 @@ export default function AdminEnquiriesPage() {
             />
             <button
               onClick={() => downloadCsv(
-                `enquiries-${new Date().toISOString().slice(0, 10)}.csv`,
+                datedCsvName("enquiries"),
                 [
                   { header: "First Name", value: (row: EnquiryRow) => row.firstName },
                   { header: "Last Name",  value: (row: EnquiryRow) => row.lastName },

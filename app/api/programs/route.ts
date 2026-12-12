@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { activeLearnerCounts } from "@/services/program-revision.service"
-import { getSession } from "@/lib/session"
-import { createProgram, slugify, CourseLevel, getProgramList } from "@/services/program.service"
+import { createProgram, CourseLevel, getProgramList } from "@/services/program.service"
 import { z } from "zod"
 import { resolveFacilitatorSelection } from "@/services/facilitator.service"
+import { slugify } from "@/lib/slug"
+import { gradingWeightsError } from "@/lib/grading-weights"
+import { requireApiRole } from "@/lib/guard"
 
 const facilitatorSchema = z.object({
   // Set when picked from the directory; the server refreshes the rest from it.
@@ -102,10 +104,8 @@ const createSchema = z.object({
 /** GET /api/programs — list all programs (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const categoryId  = searchParams.get("categoryId") ?? undefined
@@ -133,10 +133,8 @@ export async function GET(req: NextRequest) {
 /** POST /api/programs — create a new program (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)
@@ -146,6 +144,9 @@ export async function POST(req: NextRequest) {
         { status: 400 }
       )
     }
+
+    const weightsError = gradingWeightsError(parsed.data)
+    if (weightsError) return NextResponse.json({ error: weightsError }, { status: 400 })
 
     const input = parsed.data
     // Directory picks are re-read from the directory, not trusted as sent.

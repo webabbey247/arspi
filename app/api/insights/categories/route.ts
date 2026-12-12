@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getInsightCategories, createInsightCategory } from "@/services/insight.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const createSchema = z.object({
   name: z.string().min(2).max(50),
@@ -10,10 +10,8 @@ const createSchema = z.object({
 /** GET /api/insights/categories — list all categories (admin only) */
 export async function GET() {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const categories = await getInsightCategories()
     return NextResponse.json({ categories })
@@ -26,10 +24,8 @@ export async function GET() {
 /** POST /api/insights/categories — create a category (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

@@ -4,6 +4,7 @@ import { requireCourseEditor, requireCourseStructureEditor } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
 import { rubricUsableBy } from "@/services/rubric.service"
+import { gradingWeightsError } from "@/lib/grading-weights"
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -119,11 +120,8 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     }
     const d = parsed.data
 
-    // The two halves have to add up, or "out of 100" stops being true.
-    if (d.quizWeight !== undefined && d.projectWeight !== undefined
-        && d.quizWeight + d.projectWeight !== 100) {
-      return NextResponse.json({ error: "Coursework and final project weights must add up to 100." }, { status: 400 })
-    }
+    const weightsError = gradingWeightsError(d)
+    if (weightsError) return NextResponse.json({ error: weightsError }, { status: 400 })
 
     const course = await db.course.update({ where: { id }, data: d })
     // Weights, pass marks or what counts may have changed: rebuild every

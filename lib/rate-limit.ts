@@ -50,9 +50,6 @@ export function rateLimit(opts: {
   return { allowed: true, remaining: opts.limit - entry.count, retryAfter: Math.ceil((entry.resetAt - now) / 1000) }
 }
 
-/** Pull the client IP from forwarded headers; fall back to a constant so
- *  unidentifiable callers all share a single bucket (worst case: limit applies
- *  globally to anonymous-source traffic, which is fine). */
 /**
  * The caller's IP for rate limiting, preferring values a client can't forge.
  *
@@ -63,7 +60,12 @@ export function rateLimit(opts: {
  *   3. the RIGHT-most X-Forwarded-For entry — the one our own proxy appended.
  */
 export function getClientIp(req: NextRequest | Request): string {
-  const h = "headers" in req ? req.headers : (req as Request).headers
+  return clientIpFromHeaders(req.headers)
+}
+
+/** Same as getClientIp, for server components, which have headers() but no
+ *  request. Unidentifiable callers share one "unknown" bucket. */
+export function clientIpFromHeaders(h: Headers): string {
   const vercel = h.get("x-vercel-forwarded-for")
   if (vercel) return vercel.split(",")[0]!.trim()
   const real = h.get("x-real-ip")
@@ -76,6 +78,15 @@ export function getClientIp(req: NextRequest | Request): string {
   return "unknown"
 }
 
+export type RateLimitPolicy = { name: string; limit: number; windowMs: number; extraKey?: string }
+
+/** Counts one hit for this caller against a named policy. For pages, where
+ *  there's no response to return: show a "slow down" message instead. */
+export function checkRateLimit(h: Headers, opts: RateLimitPolicy): RateLimitResult {
+  const key = `${opts.name}:${clientIpFromHeaders(h)}${opts.extraKey ? `:${opts.extraKey}` : ""}`
+  return rateLimit({ key, limit: opts.limit, windowMs: opts.windowMs })
+}
+
 /** Returns a 429 response if the caller has exceeded the limit, else null.
  *  Usage at the top of a route handler:
  *    const limited = enforceRateLimit(req, { name: "login", limit: 10, windowMs: 15 * 60_000 })
@@ -83,11 +94,9 @@ export function getClientIp(req: NextRequest | Request): string {
  */
 export function enforceRateLimit(
   req: NextRequest | Request,
-  opts: { name: string; limit: number; windowMs: number; extraKey?: string },
+  opts: RateLimitPolicy,
 ): NextResponse | null {
-  const ip  = getClientIp(req)
-  const key = `${opts.name}:${ip}${opts.extraKey ? `:${opts.extraKey}` : ""}`
-  const r   = rateLimit({ key, limit: opts.limit, windowMs: opts.windowMs })
+  const r = checkRateLimit(req.headers, opts)
   if (r.allowed) return null
 
   return NextResponse.json(

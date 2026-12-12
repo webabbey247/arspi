@@ -1,9 +1,9 @@
-import bcrypt from "bcryptjs"
 import { db } from "@/lib/db"
 import type { Role } from "@prisma/client"
 import type { BasicInfoInput } from "@/lib/validators/onboarding"
 import { notifySafely } from "@/services/notification.service"
 import { notifyNewStudent } from "@/services/notification-events.service"
+import { hashPassword, verifyPassword } from "@/lib/password-hash"
 
 export type CreateUserResult =
   | { success: true; userId: string }
@@ -19,7 +19,7 @@ export async function createUser(input: BasicInfoInput): Promise<CreateUserResul
 
   if (existing) return { success: false, conflict: true }
 
-  const hashedPassword = await bcrypt.hash(password, 12)
+  const hashedPassword = await hashPassword(password)
 
   const user = await db.user.create({
     data: { email, password: hashedPassword, role: "USER" },
@@ -45,7 +45,7 @@ export async function loginUser(email: string, password: string): Promise<LoginU
   if (!user)          return { success: false, reason: "not_found" }
   if (!user.password) return { success: false, reason: "invalid_password" } // OAuth-only account
 
-  const valid = await bcrypt.compare(password, user.password)
+  const valid = await verifyPassword(password, user.password)
   if (!valid) return { success: false, reason: "invalid_password" }
 
   // Checked only after the password is proven correct — an unauthenticated

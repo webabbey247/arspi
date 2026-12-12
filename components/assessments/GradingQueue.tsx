@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import RubricMarker from "@/components/rubrics/RubricMarker"
 import { RubricGrid } from "@/components/rubrics/RubricGrid"
 import type { RubricMarks, RubricVersionView } from "@/lib/rubric"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
 
 type Criterion = { id: string; criterion: string; maxPoints: number }
 type SubFile   = { url: string; name: string; size?: number }
@@ -76,17 +77,6 @@ function fmtBytes(n?: number) {
 function fmtWhen(iso: string | null) {
   if (!iso) return "—"
   return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
-
-function downloadCsv(filename: string, header: string[], rows: (string | number | null | undefined)[][]) {
-  const esc = (v: string | number | null | undefined) => `"${String(v ?? "").replace(/"/g, '""')}"`
-  const csv = [header, ...rows].map(r => r.map(esc).join(",")).join("\n")
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }))
-  const a = document.createElement("a")
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
 }
 
 // ── Shared pieces ────────────────────────────────────────────────────────────
@@ -385,8 +375,7 @@ function ProjectQueue() {
   }
 
   function exportCsv() {
-    downloadCsv(
-      `project-grades-${new Date().toISOString().slice(0, 10)}.csv`,
+    downloadCsvRows(datedCsvName("project-grades"),
       ["Learner", "Email", "Programme", "Project", "Attempt", "Status", "Score", "Out of", "Percent", "Grade band", "Rubric", "Submitted", "Released"],
       rows.map(s => {
         const v = s.rubricVersionId ? rubrics[s.rubricVersionId] : undefined
@@ -551,8 +540,7 @@ function AssignmentQueue() {
   useEffect(() => { load() }, [load])
 
   function exportCsv() {
-    downloadCsv(
-      `assignment-grades-${new Date().toISOString().slice(0, 10)}.csv`,
+    downloadCsvRows(datedCsvName("assignment-grades"),
       ["Learner", "Email", "Programme", "Lesson", "Assignment", "Status", "Score", "Out of", "Grade band", "Rubric", "Submitted", "Released"],
       rows.map(s => {
         const v = s.rubricVersionId ? rubrics[s.rubricVersionId] : undefined

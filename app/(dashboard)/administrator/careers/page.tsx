@@ -8,8 +8,11 @@ import { DatePicker, toISODate } from "@/components/ui/DatePicker"
 import dynamic from "next/dynamic"
 import { isCareerClosed } from "@/lib/career-closing"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
 import { useRouter } from "next/navigation"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { slugify } from "@/lib/slug"
+import { toast } from "sonner"
 
 // The editor (Tiptap + ProseMirror) is only needed once a form opens — load
 // it on demand instead of with the page, as the insights page does.
@@ -74,22 +77,11 @@ const LEVEL_LABELS: Record<ExperienceLevel, string> = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
-
 function asArr(val: unknown): string[] {
   return Array.isArray(val) ? (val as string[]) : []
 }
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
-
-const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors resize-none"
 
 function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
@@ -111,20 +103,6 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
       </span>
       <span className="text-[13px] font-medium text-[#171C35]">{label}</span>
     </button>
-  )
-}
-
-function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Confirm</button>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -509,7 +487,7 @@ function CareerDrawer({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Apply Email">
-              <input type="email" {...register("applyEmail")} className={inputCls} placeholder="careers@arpsinstitute.org" />
+              <input type="email" {...register("applyEmail")} className={inputCls} placeholder="careers@iarps.com" />
             </Field>
             <Field label="Closing Date">
               <Controller
@@ -734,7 +712,7 @@ export default function AdminCareersPage() {
       setCareers(prev => prev.filter(c => c.id !== toDelete.id))
     } else {
       const d = await r.json()
-      alert(d.error ?? "Failed to delete posting.")
+      toast.error(d.error ?? "Failed to delete posting.")
     }
     setToDelete(null)
   }
@@ -757,7 +735,7 @@ export default function AdminCareersPage() {
       setDepartments(prev => prev.filter(d => d.id !== deptToDelete.id))
     } else {
       const d = await r.json()
-      alert(d.error ?? "Failed to delete department.")
+      toast.error(d.error ?? "Failed to delete department.")
     }
     setDeptToDelete(null)
   }
@@ -1136,7 +1114,7 @@ export default function AdminCareersPage() {
       )}
 
       {toDelete && (
-        <ConfirmDialog
+        <ConfirmDialog confirmLabel="Confirm"
           message={`Delete "${toDelete.title}"? This cannot be undone.`}
           onConfirm={handleDelete}
           onCancel={() => setToDelete(null)}
@@ -1152,7 +1130,7 @@ export default function AdminCareersPage() {
       )}
 
       {deptToDelete && (
-        <ConfirmDialog
+        <ConfirmDialog confirmLabel="Confirm"
           message={`Delete "${deptToDelete.name}"? This cannot be undone.`}
           onConfirm={handleDeptDelete}
           onCancel={() => setDeptToDelete(null)}

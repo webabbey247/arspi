@@ -8,14 +8,10 @@ import { Input } from "../ui/input"
 import { Button } from "../ui/button"
 import { ChevronRight, Eye, EyeOff } from "lucide-react"
 import Link from "next/link"
+import { newPasswordField } from "@/lib/validators/password"
 
 const schema = yup.object({
-  password: yup
-    .string()
-    .min(8, "Must be at least 8 characters")
-    .matches(/[A-Z]/, "Must contain an uppercase letter")
-    .matches(/[0-9]/, "Must contain a number")
-    .required("New password is required"),
+  password: newPasswordField("New password is required"),
   confirmPassword: yup
     .string()
     .oneOf([yup.ref("password")], "Passwords do not match")
@@ -82,7 +78,7 @@ const ResetPasswordForm = ({
         </h1>
         <p className="text-[15px] leading-[1.55] text-[#69708A]">
           {invite && "Welcome to ARPS Institute. Choose a password to activate your instructor account. "}
-          Your {invite ? "" : "new "}password must be at least 8 characters and include an uppercase letter and a number.
+          Your {invite ? "" : "new "}password must be at least 8 characters and include an uppercase letter, a number and a special character.
         </p>
       </div>
 

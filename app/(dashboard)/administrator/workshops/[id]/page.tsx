@@ -2,13 +2,18 @@
 
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
-import { Check, X } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import RichText from "@/components/ui/RichText"
-import { computeDurationHours } from "@/lib/workshop-helpers"
+import { computeDurationHours, WORKSHOP_CATEGORY_LABEL, WORKSHOP_CATEGORY_COLOR } from "@/lib/workshop-helpers"
 import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { TickProgress } from "@/components/ui/TickProgress"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { fmtDate } from "@/lib/format"
+import { downloadCsvRows } from "@/lib/csv"
+import { toast } from "sonner"
+import { verifyPath } from "@/lib/certificate-ref"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -49,25 +54,18 @@ type Registration = {
   status:        RegistrationStatus
   fee:           number
   createdAt:     string
+  attendedAt:    string | null
+  certificate:   { number: string } | null
+}
+
+async function fetchRegistrations(workshopId: string): Promise<Registration[]> {
+  const res = await fetch(`/api/workshops/${workshopId}/registrations`)
+  if (!res.ok) return []
+  const data = await res.json()
+  return data.registrations ?? []
 }
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-
-const CATEGORY_LABELS: Record<WorkshopCategory, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
-}
-
-const CATEGORY_COLORS: Record<WorkshopCategory, string> = {
-  SHORT_COURSE: "bg-teal-50 text-teal-700",
-  WEBINAR:      "bg-blue-50 text-blue-700",
-  MASTERCLASS:  "bg-purple-50 text-purple-700",
-  CONFERENCE:   "bg-rose-50 text-rose-700",
-  WORKSHOP:     "bg-amber-50 text-amber-700",
-}
 
 const STATUS_COLORS: Record<RegistrationStatus, string> = {
   CONFIRMED: "bg-emerald-50 text-emerald-700",
@@ -83,13 +81,6 @@ const PAYMENT_LABELS: Record<string, string> = {
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function fmtDate(iso: string | null) {
-  if (!iso) return "TBA"
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-  })
-}
-
 function fmtDateTime(iso: string) {
   return new Date(iso).toLocaleDateString("en-GB", {
     day: "2-digit", month: "short", year: "numeric",
@@ -97,7 +88,7 @@ function fmtDateTime(iso: string) {
 }
 
 function exportCSV(registrations: Registration[], workshopTitle: string) {
-  const headers = ["First Name", "Last Name", "Email", "Organisation", "Payment Method", "Status", "Fee", "Registered At"]
+  const headers = ["First Name", "Last Name", "Email", "Organisation", "Payment Method", "Status", "Fee", "Registered At", "Attended", "Certificate No."]
   const rows = registrations.map(r => [
     r.firstName,
     r.lastName,
@@ -107,15 +98,10 @@ function exportCSV(registrations: Registration[], workshopTitle: string) {
     r.status,
     r.fee.toString(),
     fmtDateTime(r.createdAt),
+    r.attendedAt ? "Yes" : "",
+    r.certificate?.number ?? "",
   ])
-  const csv = [headers, ...rows].map(row => row.map(v => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n")
-  const blob = new Blob([csv], { type: "text/csv" })
-  const url  = URL.createObjectURL(blob)
-  const a    = document.createElement("a")
-  a.href     = url
-  a.download = `${workshopTitle.replace(/\s+/g, "-").toLowerCase()}-registrations.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsvRows(`${workshopTitle.replace(/\s+/g, "-").toLowerCase()}-registrations.csv`, headers, rows)
 }
 
 // ── InfoRow ───────────────────────────────────────────────────────────────────
@@ -133,7 +119,6 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
 
 // ── StatCard ──────────────────────────────────────────────────────────────────
 
-
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function WorkshopDetailPage() {
@@ -144,12 +129,8 @@ export default function WorkshopDetailPage() {
   const [registrations, setRegistrations] = useState<Registration[]>([])
   const [loading,       setLoading]       = useState(true)
   const [regLoading,    setRegLoading]    = useState(true)
-  const [toast,         setToast]         = useState<{ msg: string; ok: boolean } | null>(null)
-
-  function showToast(msg: string, ok = true) {
-    setToast({ msg, ok })
-    setTimeout(() => setToast(null), 3500)
-  }
+  const [attendanceBusy, setAttendanceBusy] = useState(false)
+  const [withdrawTarget, setWithdrawTarget] = useState<Registration | null>(null)
 
   // Fetch workshop + registrations in parallel
   useEffect(() => {
@@ -158,13 +139,13 @@ export default function WorkshopDetailPage() {
         const res = await fetch(`/api/workshops/${id}`)
         if (!res.ok) {
           const err = await res.json().catch(() => ({}))
-          showToast(err.error ?? `Error ${res.status}`, false)
+          toast.error(err.error ?? `Error ${res.status}`)
           return
         }
         const data = await res.json()
         setWorkshop(data.workshop)
       } catch {
-        showToast("Failed to load workshop", false)
+        toast.error("Failed to load workshop")
       } finally {
         setLoading(false)
       }
@@ -172,10 +153,7 @@ export default function WorkshopDetailPage() {
 
     async function loadRegistrations() {
       try {
-        const res = await fetch(`/api/workshops/${id}/registrations`)
-        if (!res.ok) return
-        const data = await res.json()
-        setRegistrations(data.registrations ?? [])
+        setRegistrations(await fetchRegistrations(id))
       } catch {
         // non-critical
       } finally {
@@ -196,6 +174,31 @@ export default function WorkshopDetailPage() {
     .filter(r => r.status === "CONFIRMED")
     .reduce((sum, r) => sum + r.fee, 0)
 
+  /** Marking attended issues and emails each certificate; unmarking
+   *  withdraws it. The server ignores anyone not confirmed. */
+  async function saveAttendance(ids: string[], attended: boolean) {
+    setAttendanceBusy(true)
+    try {
+      const res  = await fetch(`/api/workshops/${id}/attendance`, {
+        method:  "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body:    JSON.stringify({ registrationIds: ids, attended }),
+      })
+      const data = await res.json().catch(() => ({}))
+      if (!res.ok) { toast.error(data.error ?? "Could not update attendance."); return }
+      toast.success(attended
+        ? data.issued > 0
+          ? `${data.issued} certificate${data.issued === 1 ? "" : "s"} issued and emailed.`
+          : "Attendance saved."
+        : data.withdrawn > 0 ? "Attendance removed and certificate withdrawn." : "Attendance removed.")
+      setRegistrations(await fetchRegistrations(id))
+    } catch {
+      toast.error("Could not update attendance.")
+    } finally {
+      setAttendanceBusy(false)
+    }
+  }
+
   // ── Render ──────────────────────────────────────────────────────────────────
 
   if (loading) {
@@ -213,25 +216,53 @@ export default function WorkshopDetailPage() {
   }
 
   const registrationCount = workshop._count?.registrations ?? totalRegistered
+
+  // Attendance opens on the workshop day (dates are stored as midnight).
+  const attendanceOpen   = !workshop.date || new Date(workshop.date).getTime() <= Date.now()
+  const attendedCount    = registrations.filter(r => r.attendedAt).length
+  const awaitingMarking  = registrations.filter(r => r.status === "CONFIRMED" && !r.attendedAt).map(r => r.id)
+
+  function attendanceControl(r: Registration) {
+    if (r.status !== "CONFIRMED") return <span className="text-[#8A90A6]">—</span>
+    const attended = !!r.attendedAt
+    return (
+      <div className="flex flex-col gap-0.5">
+        <label
+          className={cn("inline-flex items-center gap-2 text-[12px] font-medium", attendanceOpen || attended ? "text-[#171C35] cursor-pointer" : "text-[#8A90A6] cursor-not-allowed")}
+          title={attendanceOpen ? undefined : "Available from the workshop date"}
+        >
+          <input
+            type="checkbox"
+            checked={attended}
+            disabled={attendanceBusy || (!attended && !attendanceOpen)}
+            onChange={() => {
+              if (!attended) saveAttendance([r.id], true)
+              else if (r.certificate) setWithdrawTarget(r)
+              else saveAttendance([r.id], false)
+            }}
+            className="h-4 w-4 accent-[#6655DF] cursor-pointer disabled:cursor-not-allowed"
+          />
+          Attended
+        </label>
+        {r.certificate && (
+          <a
+            href={verifyPath(r.certificate.number)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-[11px] font-mono text-[#6655DF] hover:underline"
+          >
+            {r.certificate.number}
+          </a>
+        )}
+      </div>
+    )
+  }
   const fillPct = workshop.capacity !== null && workshop.capacity > 0
     ? Math.min(100, Math.round((registrationCount / workshop.capacity) * 100))
     : 0
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto space-y-5">
-
-      {/* Toast */}
-      {toast && (
-        <div className={cn(
-          "fixed top-4 right-4 left-4 sm:left-auto z-100 px-4 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-150",
-          toast.ok
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "bg-red-50 text-red-600 border border-red-200"
-        )}>
-          {toast.ok ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-          {toast.msg}
-        </div>
-      )}
 
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -247,7 +278,7 @@ export default function WorkshopDetailPage() {
           <div className="min-w-0 flex-1">
             <AdminPageHeader
               title={workshop.title}
-              description={`Created ${fmtDate(workshop.createdAt)}`}
+              description={`Created ${fmtDate(workshop.createdAt, "TBA")}`}
             />
           </div>
         </div>
@@ -316,8 +347,8 @@ export default function WorkshopDetailPage() {
               <InfoRow label="Title"       value={workshop.title} />
               <InfoRow label="Slug"        value={<span className="font-mono text-[12px] text-[#69708A]">{workshop.slug}</span>} />
               <InfoRow label="Category"    value={
-                <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", CATEGORY_COLORS[workshop.category])}>
-                  {CATEGORY_LABELS[workshop.category]}
+                <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", WORKSHOP_CATEGORY_COLOR[workshop.category])}>
+                  {WORKSHOP_CATEGORY_LABEL[workshop.category]}
                 </span>
               } />
               <InfoRow label="Type"        value={
@@ -328,7 +359,7 @@ export default function WorkshopDetailPage() {
                 </span>
               } />
               <InfoRow label="Fee"         value={workshop.fee > 0 ? `$${workshop.fee}` : "Free"} />
-              <InfoRow label="Date"        value={fmtDate(workshop.date)} />
+              <InfoRow label="Date"        value={fmtDate(workshop.date, "TBA")} />
               <InfoRow label="Time"        value={workshop.startTime && workshop.endTime ? `${workshop.startTime} – ${workshop.endTime}` : "—"} />
               <InfoRow label="Duration"    value={(() => {
                 const d = computeDurationHours(workshop.startTime, workshop.endTime)
@@ -354,7 +385,6 @@ export default function WorkshopDetailPage() {
               <RichText value={workshop.description} className="text-[13px] text-[#171C35] leading-relaxed" />
             </div>
           </div>
-
 
           {/* Status card */}
           <div className="rounded-[16px] border border-[#DFE2ED] bg-white overflow-hidden">
@@ -426,16 +456,35 @@ export default function WorkshopDetailPage() {
             {!regLoading && (
               <span className="ml-2 text-[#171C35]">{totalRegistered}</span>
             )}
+            {!regLoading && attendedCount > 0 && (
+              <span className="ml-2 text-[12px] font-medium text-[#69708A]">· {attendedCount} attended</span>
+            )}
           </p>
-          {!regLoading && registrations.length > 0 && (
-            <button
-              onClick={() => exportCSV(registrations, workshop.title)}
-              className="text-[11px] font-semibold text-[#6655DF] hover:text-[#2C2368] transition-colors cursor-pointer"
-            >
-              Export CSV
-            </button>
-          )}
+          <div className="flex items-center gap-4">
+            {!regLoading && attendanceOpen && awaitingMarking.length > 0 && (
+              <button
+                onClick={() => saveAttendance(awaitingMarking, true)}
+                disabled={attendanceBusy}
+                className="text-[11px] font-semibold text-[#6655DF] hover:text-[#2C2368] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Mark all confirmed as attended ({awaitingMarking.length})
+              </button>
+            )}
+            {!regLoading && registrations.length > 0 && (
+              <button
+                onClick={() => exportCSV(registrations, workshop.title)}
+                className="text-[11px] font-semibold text-[#6655DF] hover:text-[#2C2368] transition-colors cursor-pointer"
+              >
+                Export CSV
+              </button>
+            )}
+          </div>
         </div>
+        {!regLoading && !attendanceOpen && registrations.some(r => r.status === "CONFIRMED") && (
+          <p className="px-5 py-2.5 border-b border-[#F0EFFA] bg-[#FAFAFF] text-[12px] text-[#69708A]">
+            Attendance can be marked from the workshop date. Marking someone as attended issues and emails their certificate of participation.
+          </p>
+        )}
 
         {regLoading ? (
           <InlineSkeleton rows={3} />
@@ -449,7 +498,7 @@ export default function WorkshopDetailPage() {
               <table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-b border-[#F0EFFA]">
-                    {["Name", "Email", "Organisation", "Payment", "Status", "Fee", "Registered"].map(h => (
+                    {["Name", "Email", "Organisation", "Payment", "Status", "Fee", "Registered", "Attendance"].map(h => (
                       <th key={h} className="px-4 py-3 text-left text-[11px] font-bold text-[#8A90A6] uppercase tracking-wide whitespace-nowrap">
                         {h}
                       </th>
@@ -479,6 +528,7 @@ export default function WorkshopDetailPage() {
                         {r.fee > 0 ? `$${r.fee}` : <span className="text-emerald-700 font-medium">Free</span>}
                       </td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDateTime(r.createdAt)}</td>
+                      <td className="px-4 py-3 whitespace-nowrap">{attendanceControl(r)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -519,6 +569,10 @@ export default function WorkshopDetailPage() {
                       <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Registered</dt>
                       <dd className="text-[#171C35] font-medium">{fmtDateTime(r.createdAt)}</dd>
                     </div>
+                    <div className="col-span-2">
+                      <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold mb-1">Attendance</dt>
+                      <dd>{attendanceControl(r)}</dd>
+                    </div>
                   </dl>
                 </div>
               ))}
@@ -527,6 +581,14 @@ export default function WorkshopDetailPage() {
         )}
       </div>
 
+      {withdrawTarget && (
+        <ConfirmDialog
+          confirmLabel="Withdraw"
+          message={`Remove ${withdrawTarget.firstName} ${withdrawTarget.lastName}'s attendance? Their certificate ${withdrawTarget.certificate?.number ?? ""} will be withdrawn and its verification link will stop working.`}
+          onConfirm={() => { const r = withdrawTarget; setWithdrawTarget(null); saveAttendance([r.id], false) }}
+          onCancel={() => setWithdrawTarget(null)}
+        />
+      )}
     </div>
   )
 }

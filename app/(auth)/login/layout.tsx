@@ -1,17 +1,12 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
+import { ROLE_HOME } from "@/lib/roles"
 
 export const metadata: Metadata = {
   title: "Sign In",
   description:
     "Sign in to access your programmes, certificates, and dashboard.",
-};
-
-const ROLE_DASHBOARD: Record<string, string> = {
-  ADMIN:      "/administrator",
-  INSTRUCTOR: "/instructor",
-  USER:       "/student",
 };
 
 export default async function LoginLayout({
@@ -21,7 +16,7 @@ export default async function LoginLayout({
 }) {
   const session = await getSession();
   if (session) {
-    redirect(ROLE_DASHBOARD[session.role] ?? "/student");
+    redirect(ROLE_HOME[session.role] ?? "/student");
   }
 
   return <>{children}</>;

@@ -7,6 +7,7 @@ import { Search, Inbox } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { FilterSelect } from "@/components/admin/AdminKit"
+import { fmtDate } from "@/lib/format"
 
 type Row = {
   enrollmentId: string
@@ -29,10 +30,6 @@ const STATUS_PILL: Record<Row["status"], string> = {
 }
 
 const PAGE_SIZE = 20
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 function Avatar({ s }: { s: Row["student"] }) {
   return s.avatar

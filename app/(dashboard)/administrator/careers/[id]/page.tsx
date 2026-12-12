@@ -7,6 +7,7 @@ import { sanitizeHtml } from "@/lib/sanitize"
 import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import { StatTile, Pill, EmptyState, DOTS, AURORA, metaCls } from "@/components/admin/AdminKit"
 import { cn } from "@/lib/utils"
+import { fmtDate } from "@/lib/format"
 
 type Applicant = {
   id:             string
@@ -55,11 +56,6 @@ const TYPE_LABELS: Record<CareerType, string> = {
 }
 const LEVEL_LABELS: Record<ExperienceLevel, string> = {
   ENTRY: "Entry", JUNIOR: "Junior", MID: "Mid-Level", SENIOR: "Senior", LEAD: "Lead", EXECUTIVE: "Executive",
-}
-
-function fmtDate(iso: string | null) {
-  if (!iso) return "—"
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
 function asArr(val: unknown): string[] {

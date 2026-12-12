@@ -4,10 +4,11 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, X, ChevronDown, Settings, Bell } from "lucide-react";
 import { DropdownMenu } from "@/components/ui/DropdownMenu";
-import { BrandMark } from "./DashboardHeader";
+import { BrandMark } from "@/components/brand/Logo";
 import NotificationBell from "./NotificationBell";
 import { cn } from "@/lib/utils";
 import type { SessionPayload } from "@/types/session";
+import { ROLE_HOME } from "@/lib/roles"
 
 // ─── Nav structure ────────────────────────────────────────────────────────────
 
@@ -391,12 +392,6 @@ function navItemClass(isActive: boolean) {
     ? `${base} bg-[#EEECFF] text-[#6655DF]`
     : `${base} text-[#60677E] hover:bg-[#EEECFF] hover:text-[#6655DF]`;
 }
-
-const ROLE_HOME: Record<Role, string> = {
-  ADMIN:      "/administrator",
-  INSTRUCTOR: "/instructor",
-  USER:       "/student",
-};
 
 const ROLE_LABEL: Record<Role, string> = {
   ADMIN:      "Administrator",

@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { ContactStatus, ContactSubject, getContactMessages } from "@/services/contact.service"
+import { requireApiRole } from "@/lib/guard"
 
 /** GET /api/admin/enquiries — list all contact enquiries (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const status = searchParams.get("status") as ContactStatus | null

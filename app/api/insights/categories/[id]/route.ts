@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { updateInsightCategory, deleteInsightCategory } from "@/services/insight.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   name: z.string().min(2).max(50),
@@ -12,10 +12,8 @@ type Context = { params: Promise<{ id: string }> }
 /** PUT /api/insights/categories/[id] — rename a category (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()
@@ -43,10 +41,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/insights/categories/[id] — delete a category (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result = await deleteInsightCategory(id)

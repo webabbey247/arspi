@@ -30,20 +30,19 @@ const BrandIcon = {
 import { cn } from "@/lib/utils"
 import { DropdownMenu } from "@/components/ui/DropdownMenu"
 import { MyCertificatesSkeleton } from "@/components/ui/skeleton"
+import { fmtDate } from "@/lib/format"
+import { verifyPath } from "@/lib/certificate-ref"
 
 type Certificate = {
   id:         string
   verifyCode: string
+  number:     string
   issuedAt:   string
   expiresAt:  string | null
   course:     { id: string; title: string; slug: string }
 }
 
 const metaCls = "text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]"
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 /** Guilloché-ish engraving, built from layered conic and radial gradients so
  *  the certificate reads as a document rather than a card — no image asset,
@@ -70,7 +69,7 @@ const ENGRAVING =
 function ShareMenu({ cert }: { cert: Certificate }) {
   const [copied, setCopied] = useState(false)
 
-  const url = typeof window === "undefined" ? "" : `${window.location.origin}/verify/${cert.verifyCode}`
+  const url = typeof window === "undefined" ? "" : `${window.location.origin}${verifyPath(cert.number)}`
   const issued = new Date(cert.issuedAt)
   const text = `I've completed ${cert.course.title} at ARPS Institute.`
 
@@ -99,7 +98,7 @@ function ShareMenu({ cert }: { cert: Certificate }) {
       issueYear:        String(issued.getFullYear()),
       issueMonth:       String(issued.getMonth() + 1),
       certUrl:          url,
-      certId:           cert.verifyCode,
+      certId:           cert.number,
       ...(cert.expiresAt ? {
         expirationYear:  String(new Date(cert.expiresAt).getFullYear()),
         expirationMonth: String(new Date(cert.expiresAt).getMonth() + 1),
@@ -229,19 +228,19 @@ function CertificateCard({ cert, index }: { cert: Certificate; index: number }) 
       {/* Actions */}
       <div className="px-4 py-3.5 flex items-center gap-2 mt-auto">
         <p className="min-w-0 flex-1">
-          <span className={cn(metaCls, "block")}>Certificate ID</span>
-          <span className="block text-[12px] font-mono text-[#69708A] truncate mt-0.5">{cert.verifyCode}</span>
+          <span className={cn(metaCls, "block")}>Certificate No.</span>
+          <span className="block text-[12px] font-mono text-[#69708A] truncate mt-0.5">{cert.number}</span>
         </p>
         <ShareMenu cert={cert} />
         <Link
-          href={`/verify/${cert.verifyCode}`} target="_blank" rel="noopener noreferrer"
+          href={verifyPath(cert.number)} target="_blank" rel="noopener noreferrer"
           aria-label="View certificate"
           className="w-9 h-9 flex items-center justify-center rounded-[10px] border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] transition-colors shrink-0 no-underline"
         >
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
         <a
-          href={`/api/certificates/verify/${cert.verifyCode}/download`}
+          href={`/api/certificates${verifyPath(cert.verifyCode)}/download`}
           target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[14px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors shrink-0 no-underline"
         >

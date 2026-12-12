@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
-import { getWorkshopById, updateWorkshop, deleteWorkshop, slugify } from "@/services/workshop.service"
+import { getWorkshopById, updateWorkshop, deleteWorkshop } from "@/services/workshop.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   title:       z.string().min(2).max(255).optional(),
@@ -45,10 +46,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/workshops/[id] — fetch a single workshop (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const workshop = await getWorkshopById(id)
@@ -66,10 +65,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/workshops/[id] — update a workshop (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()
@@ -102,10 +99,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/workshops/[id] — delete a workshop (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result = await deleteWorkshop(id)

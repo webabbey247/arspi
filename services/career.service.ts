@@ -1,6 +1,7 @@
 import { db } from "@/lib/db"
 import { CareerType, ExperienceLevel, CareerStatus } from "@prisma/client"
 import { bumpCareersPublicCache } from "@/lib/public-cache"
+import { slugify } from "@/lib/slug"
 
 export type { CareerType, ExperienceLevel, CareerStatus }
 
@@ -19,10 +20,13 @@ type ServiceResult<T> = { success: true; data: T } | { success: false; error: st
 // ── Department CRUD ───────────────────────────────────────────────────────────
 
 export async function getCareerDepartments(): Promise<DepartmentRow[]> {
-  const rows = await db.careerDepartment.findMany({
-    orderBy: { name: "asc" },
-  })
-  return rows.map(r => ({ ...r, _count: { careers: 0 } }))
+  // Career.department holds the department's name, not an id.
+  const [rows, counts] = await Promise.all([
+    db.careerDepartment.findMany({ orderBy: { name: "asc" } }),
+    db.career.groupBy({ by: ["department"], _count: { _all: true } }),
+  ])
+  const byName = new Map(counts.map(c => [c.department, c._count._all]))
+  return rows.map(r => ({ ...r, _count: { careers: byName.get(r.name) ?? 0 } }))
 }
 
 export async function createCareerDepartment(
@@ -46,8 +50,12 @@ export async function updateCareerDepartment(
   const conflict = await db.careerDepartment.findFirst({ where: { name, NOT: { id } } })
   if (conflict) return { success: false, error: "A department with this name already exists." }
 
-  const row = await db.careerDepartment.update({ where: { id }, data: { name } })
-  const careersCount = await db.career.count({ where: { department: name } })
+  // Postings reference the department by name, so they move with it.
+  const [row, moved] = await db.$transaction([
+    db.careerDepartment.update({ where: { id }, data: { name } }),
+    db.career.updateMany({ where: { department: existing.name }, data: { department: name } }),
+  ])
+  const careersCount = moved.count
   bumpCareersPublicCache()
   return { success: true, data: { ...row, _count: { careers: careersCount } } }
 }
@@ -116,15 +124,6 @@ export type CareerInput = {
 export type CareerServiceResult<T> =
   | { success: true; data: T }
   | { success: false; error: string }
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
 
 export async function getCareers(filters?: {
   status?:          CareerStatus

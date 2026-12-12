@@ -4,18 +4,17 @@ import { notFound } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
 import { Calendar, Clock, GraduationCap, MapPin, Monitor, Users } from "lucide-react"
-import {
-  getWorkshopBySlug,
-  getWorkshops,
-  computeDurationHours,
-  normalizeFacilitators,
-} from "@/services/workshop.service"
-import { initialsOf } from "@/lib/workshop-helpers"
+import { getWorkshopBySlug, getWorkshops } from "@/services/workshop.service"
+import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
+import { initialsOf, WORKSHOP_CATEGORY_LABEL } from "@/lib/workshop-helpers"
 import withLayout from "@/hooks/useLayout"
 import OrganizationsStrip from "@/components/sections/OrganizationsStrip"
 import ProjectShareCard from "@/components/sections/ProjectShareCard"
 import { sanitizeHtml } from "@/lib/sanitize"
 import RegisterCTA from "./RegisterCTA"
+import { absoluteUrl } from "@/lib/seo"
+import { fmtWorkshopDate, fmtWorkshopTime } from "@/lib/workshop-format"
+import { WORKSHOP_LEVEL_LABELS } from "@/lib/levels"
 
 // Cached for 5 minutes and cleared immediately on any workshop edit
 // (bumpWorkshopsPublicCache). The "past event" check works at day level, so a
@@ -31,42 +30,10 @@ export async function generateStaticParams() {
 /** generateMetadata and the page both need the workshop: look it up once. */
 const loadWorkshop = cache((slug: string) => getWorkshopBySlug(slug))
 
-const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "")
-
-const CATEGORY_LABEL: Record<string, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
-}
-
-const LEVEL_LABEL: Record<string, string> = {
-  ALL:          "General",
-  BEGINNER:     "Beginner",
-  INTERMEDIATE: "Intermediate",
-  ADVANCED:     "Advanced",
-}
 
 const TYPE_COLORS: Record<"FREE" | "PAID", string> = {
   FREE: "bg-emerald-50 text-emerald-700",
   PAID: "bg-amber-50 text-amber-700",
-}
-
-function fmtDate(d: Date | null) {
-  if (!d) return "TBA"
-  return d.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-}
-
-function fmtTime(startTime: string, endTime: string, tz: string) {
-  if (!startTime) return "Time TBA"
-  const tzAbbr = (() => {
-    try {
-      return new Intl.DateTimeFormat("en-US", { timeZone: tz || "UTC", timeZoneName: "short" })
-        .formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value ?? tz
-    } catch { return tz || "UTC" }
-  })()
-  return endTime ? `${startTime} – ${endTime} · ${tzAbbr}` : `${startTime} · ${tzAbbr}`
 }
 
 function fmtDelivery(medium: string, platform: string | null, city: string | null) {
@@ -112,7 +79,7 @@ const WorkshopDetailPage = async ({
     return eventDay.getTime() < today.getTime()
   })()
   const excerpt      = htmlToExcerpt(workshop.description)
-  const workshopUrl  = `${APP_URL}/workshop/${workshop.slug}`
+  const workshopUrl  = absoluteUrl(`/workshop/${workshop.slug}`)
 
   // Five newest covers four others even when this one is among them.
   const related = (await getWorkshops({ category: workshop.category, published: true, take: 5 }))
@@ -143,12 +110,12 @@ const WorkshopDetailPage = async ({
                   {isPaid ? "Paid" : "Free"}
                 </span>
                 <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-white/10 text-white/80 text-[10px] sm:text-[11px] font-semibold">
-                  {CATEGORY_LABEL[workshop.category] ?? workshop.category}
+                  {WORKSHOP_CATEGORY_LABEL[workshop.category] ?? workshop.category}
                 </span>
                 {workshop.level && (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/10 text-white/80 text-[10px] sm:text-[11px] font-semibold">
                     <GraduationCap className="h-3 w-3" />
-                    {LEVEL_LABEL[workshop.level] ?? workshop.level}
+                    {WORKSHOP_LEVEL_LABELS[workshop.level] ?? workshop.level}
                   </span>
                 )}
               </div>
@@ -216,11 +183,11 @@ const WorkshopDetailPage = async ({
               </p>
               <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
                 {[
-                  { icon: Calendar, label: "Date",     value: fmtDate(workshop.date) },
-                  { icon: Clock,    label: "Time",     value: fmtTime(workshop.startTime, workshop.endTime, workshop.timezone) },
+                  { icon: Calendar, label: "Date",     value: fmtWorkshopDate(workshop.date) },
+                  { icon: Clock,    label: "Time",     value: fmtWorkshopTime(workshop.startTime, workshop.endTime, workshop.timezone) },
                   { icon: workshop.medium === "IN_PERSON" ? MapPin : Monitor,
                                     label: "Delivery", value: fmtDelivery(workshop.medium, workshop.onlinePlatform, workshop.venueCity) },
-                  { icon: GraduationCap, label: "Level", value: LEVEL_LABEL[workshop.level] ?? workshop.level },
+                  { icon: GraduationCap, label: "Level", value: WORKSHOP_LEVEL_LABELS[workshop.level] ?? workshop.level },
                   { icon: Clock,    label: "Duration", value: duration !== null ? `${duration} hrs` : "TBA" },
                   { icon: Users,    label: "Fee",      value: isPaid ? `$${workshop.fee.toLocaleString()}` : "Free" },
                 ].map(({ icon: Icon, label, value }) => (
@@ -263,8 +230,8 @@ const WorkshopDetailPage = async ({
               workshop={{
                 id:    workshop.id,
                 title: workshop.title,
-                date:  fmtDate(workshop.date),
-                time:  fmtTime(workshop.startTime, workshop.endTime, workshop.timezone),
+                date:  fmtWorkshopDate(workshop.date),
+                time:  fmtWorkshopTime(workshop.startTime, workshop.endTime, workshop.timezone),
                 fee:   workshop.fee,
               }}
               isPast={isPast}
@@ -324,7 +291,7 @@ const WorkshopDetailPage = async ({
                     </div>
                     <div className="px-4 sm:px-5 pt-4 sm:pt-[1.3rem] pb-4 sm:pb-[1.5rem]">
                       <p className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[#A8A39C] mb-1.5">
-                        {CATEGORY_LABEL[r.category] ?? r.category}
+                        {WORKSHOP_CATEGORY_LABEL[r.category] ?? r.category}
                       </p>
                       <h3 className="font-heading text-[0.9375rem] sm:text-[1.02rem] font-normal text-[#071639] leading-[1.35] line-clamp-2">
                         {r.title}

@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getProgramList, CourseLevel } from "@/services/program.service"
 import { db } from "@/lib/db"
 import { OPEN_STATUSES, activeLearnerCounts } from "@/services/program-revision.service"
+import { requireApiRole } from "@/lib/guard"
 
 /** GET /api/instructor/programs — list programs belonging to the logged-in instructor */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const { searchParams } = req.nextUrl
     const levelRaw    = searchParams.get("level")    ?? undefined

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getProgramById, getProgramBySlug, getProgramEnrollments } from "@/services/program.service"
+import { requireApiRole } from "@/lib/guard"
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -9,10 +9,9 @@ type Context = { params: Promise<{ id: string }> }
  */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const { id } = await params
 

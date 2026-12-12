@@ -4,8 +4,8 @@ import { useState } from "react"
 import { toast } from "sonner"
 import { X, Upload, CheckCircle2, AlertTriangle, MailWarning } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { inputCls } from "@/components/admin/AdminKit"
 
-const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors"
 const labelCls = "block text-[11px] font-bold text-[#69708A] uppercase tracking-[0.4px] mb-1"
 
 function Shell({ title, subtitle, onClose, children, footer, wide }: {

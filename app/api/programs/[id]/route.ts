@@ -3,10 +3,12 @@ import { db } from "@/lib/db"
 import { activeLearnerCount } from "@/services/program-revision.service"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
 import { onProgramPublished } from "@/services/program-review.service"
-import { getSession } from "@/lib/session"
-import { getProgramById, getProgramBySlug, updateProgram, deleteProgram, slugify } from "@/services/program.service"
+import { getProgramById, getProgramBySlug, updateProgram, deleteProgram } from "@/services/program.service"
 import { z } from "zod"
 import { resolveFacilitatorSelection } from "@/services/facilitator.service"
+import { slugify } from "@/lib/slug"
+import { gradingWeightsError } from "@/lib/grading-weights"
+import { requireApiRole } from "@/lib/guard"
 
 const facilitatorSchema = z.object({
   // Set when picked from the directory; the server refreshes the rest from it.
@@ -107,10 +109,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/programs/[id] — fetch a single program (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const program = await getProgramBySlug(id) ?? await getProgramById(id)
@@ -128,10 +128,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/programs/[id] — update a program (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }  = await params
     const body    = await req.json()
@@ -142,6 +140,9 @@ export async function PUT(req: NextRequest, { params }: Context) {
         { status: 400 }
       )
     }
+
+    const weightsError = gradingWeightsError(parsed.data)
+    if (weightsError) return NextResponse.json({ error: weightsError }, { status: 400 })
 
     const input = parsed.data
 
@@ -193,10 +194,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/programs/[id] — delete a program (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }  = await params
     const result  = await deleteProgram(id)

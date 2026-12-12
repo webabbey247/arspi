@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { requireApiSession } from "@/lib/guard"
+import { requireStaff } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { getCurrentVersions, getVersionsById } from "@/services/rubric.service"
+import { personName } from "@/lib/person"
 
 /** GET /api/instructor/submissions — the project grading queue.
  *
@@ -10,12 +11,9 @@ import { getCurrentVersions, getVersionsById } from "@/services/rubric.service"
  *  their own programmes; an admin sees everything. */
 export async function GET(req: NextRequest) {
   try {
-    const guard = await requireApiSession()
+    const guard = await requireStaff()
     if (!guard.ok) return guard.response
     const { session } = guard
-    if (session.role !== "INSTRUCTOR" && session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
 
     const status = req.nextUrl.searchParams.get("status")
     const statuses = status === "all"
@@ -65,7 +63,7 @@ export async function GET(req: NextRequest) {
         assessment:  s.assessment,
         student: {
           id: s.user.id,
-          name: [s.user.profile?.firstName, s.user.profile?.lastName].filter(Boolean).join(" ") || s.user.email,
+          name: personName(s.user),
           email: s.user.email,
         },
       })),

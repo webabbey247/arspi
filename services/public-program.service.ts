@@ -28,14 +28,6 @@ export type PublicProgram = {
   programPricing: { id: string; name: string; slug: string } | null
 }
 
-export type ProgramLookup = { id: string; name: string; slug: string }
-
-export async function getProgramLookups(kind: "levels" | "formats" | "pricing"): Promise<ProgramLookup[]> {
-  const response = await fetch(`/api/programs/public/lookups?kind=${kind}`)
-  if (!response.ok) return []
-  const payload = await response.json()
-  return payload?.items ?? []
-}
 
 type GetProgramsOptions = {
   featured?: boolean

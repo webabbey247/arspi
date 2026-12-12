@@ -1,9 +1,10 @@
 import { db } from "@/lib/db"
 import { revalidateTag } from "next/cache"
+import { slugify } from "@/lib/slug"
 
-/** Tag for the /api/insights/public listing cache. Bumped by createInsight /
- *  updateInsight / deleteInsight below; otherwise a 60s revalidate covers
- *  rarer changes like category renames. */
+/** Tag for the /api/insights/public listing cache. Bumped by every write
+ *  below that changes what the public listing shows, including category
+ *  renames (published insights carry the category name). */
 export const INSIGHTS_PUBLIC_TAG = "insights:public"
 
 function bumpInsightsPublicCache() {
@@ -53,16 +54,6 @@ export type ServiceResult<T> =
   | { success: false; error: string }
 
 // ── Utility ──────────────────────────────────────────────────────────────────
-
-/** Convert a title or name to a URL-safe slug. */
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
 
 // ── Shared include ────────────────────────────────────────────────────────────
 
@@ -121,6 +112,7 @@ export async function updateInsightCategory(
     include: { _count: { select: { insights: true } } },
   })
 
+  bumpInsightsPublicCache()
   return { success: true, data: category }
 }
 

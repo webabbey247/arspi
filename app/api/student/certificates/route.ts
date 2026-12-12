@@ -13,6 +13,7 @@ export async function GET() {
       certificates: certificates.map(c => ({
         id:         c.id,
         verifyCode: c.verifyCode,
+        number:     c.number,
         issuedAt:   c.issuedAt.toISOString(),
         expiresAt:  c.expiresAt?.toISOString() ?? null,
         course:     { id: c.course.id, title: c.course.title, slug: c.course.slug },

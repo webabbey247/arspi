@@ -2,6 +2,7 @@ import "server-only"
 import { db } from "@/lib/db"
 import { collectLessonIds, collectQuizBlocksByLesson } from "@/services/lesson-progress.service"
 import { collectAssignments } from "@/services/assignment.service"
+import { personName } from "@/lib/person"
 
 export type LearnerProgress = {
   userId: string
@@ -88,7 +89,7 @@ export async function getProgramProgress(courseId: string): Promise<ProgramProgr
 
     return {
       userId: e.userId,
-      name:   [e.user.profile?.firstName, e.user.profile?.lastName].filter(Boolean).join(" ") || e.user.email,
+      name:   personName(e.user),
       email:  e.user.email,
       status: e.status,
       enrolledAt:  e.enrolledAt.toISOString(),

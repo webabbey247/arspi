@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { updateProgramFormat, deleteProgramFormat } from "@/services/program-lookup.service"
+import { requireApiRole } from "@/lib/guard"
 
 type Context = { params: Promise<{ id: string }> }
 
 /** PUT /api/programs/formats/[id] — update a format (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }   = await params
     const { name } = await req.json()
@@ -34,10 +32,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/programs/formats/[id] — delete a format (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result = await deleteProgramFormat(id)

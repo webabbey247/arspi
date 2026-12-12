@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getGlobalOfficeById, updateGlobalOffice, deleteGlobalOffice } from "@/services/global-office.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   city:         z.string().min(1).max(100).optional(),
@@ -23,10 +23,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/global-offices/[id] (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }  = await params
     const office  = await getGlobalOfficeById(id)
@@ -42,10 +40,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/global-offices/[id] (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()
@@ -73,10 +69,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/global-offices/[id] (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }  = await params
     const result  = await deleteGlobalOffice(id)

@@ -11,6 +11,17 @@ const nextConfig: NextConfig = {
   // build, so this only applies "standalone" for other hosts.
   ...(process.env.VERCEL ? {} : { output: "standalone" as const }),
 
+  // Files read from disk at request time, which tracing can't see: the
+  // certificate PDF (fonts, logo, signatures) and the social cards (logo).
+  outputFileTracingIncludes: {
+    "/api/certificates/verify/\\[token\\]/download": [
+      "./assets/fonts/**/*",
+      "./public/brand/**/*",
+      "./public/images/signatures/**/*",
+    ],
+    "/**": ["./public/brand/arps-logo-white.png"],
+  },
+
   // Don't advertise the framework/version via the X-Powered-By response header.
   poweredByHeader: false,
 
@@ -22,6 +33,15 @@ const nextConfig: NextConfig = {
       { protocol: "https", hostname: "utfs.io" },
       { protocol: "https", hostname: "**.ufs.sh" },
     ],
+  },
+
+  // Certificates issued before the move print /verify/<number> on the PDF and
+  // in the QR code, and people have shared those links. Keep them working.
+  async redirects() {
+    return [
+      { source: "/verify",        destination: "/certificates/verify",        permanent: true },
+      { source: "/verify/:token", destination: "/certificates/verify/:token", permanent: true },
+    ]
   },
 
   // Baseline security headers on every response (see the CSP and HSTS notes below).

@@ -9,16 +9,11 @@ import { Button } from "../ui/button";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { useRegister } from "@/hooks/useRegister";
+import { newPasswordField } from "@/lib/validators/password"
 
 const schema = yup.object({
   email: yup.string().email("Enter a valid email").required("Email is required"),
-  password: yup
-    .string()
-    .min(8, "Must be at least 8 characters")
-    .matches(/[A-Z]/, "Must contain an uppercase letter")
-    .matches(/[0-9]/, "Must contain a number")
-    .matches(/[^A-Za-z0-9]/, "Must contain a special character")
-    .required("Password is required"),
+  password: newPasswordField("Password is required"),
   confirmPassword: yup
     .string()
     .oneOf([yup.ref("password")], "Passwords do not match")

@@ -1,23 +1,19 @@
 import { db } from "@/lib/db"
 import { notifySafely } from "@/services/notification.service"
 import { notifyCertificate } from "@/services/notification-events.service"
+import type { CertificateRef } from "@/lib/certificate-ref"
+import { fullName, personName } from "@/lib/person"
 
-/** Formats a name from an optional first/last name pair, falling back to email. */
 /** For public pages: a person's name, never their email — "ARPS Institute"
  *  when there's no name to show. */
 export function publicName(person: { profile: { firstName: string | null; lastName: string | null } | null } | null): string {
-  const name = [person?.profile?.firstName, person?.profile?.lastName].filter(Boolean).join(" ")
-  return name || "ARPS Institute"
+  return fullName(person?.profile) || "ARPS Institute"
 }
 
 /** A person's name, else their email. No person (e.g. a programme with no
  *  assigned instructor) reads as the institute itself. */
 export function displayName(person: { email: string; profile: { firstName: string | null; lastName: string | null } | null } | null): string {
-  if (!person) return "ARPS Institute"
-  const profile = person.profile
-  return profile?.firstName || profile?.lastName
-    ? [profile.firstName, profile.lastName].filter(Boolean).join(" ")
-    : person.email
+  return person ? personName(person) : "ARPS Institute"
 }
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -27,6 +23,7 @@ export type CertificateRow = {
   userId:      string
   courseId:    string
   verifyCode:  string
+  number:      string
   pdfUrl:      string | null
   issuedAt:    Date
   expiresAt:   Date | null
@@ -109,11 +106,12 @@ export async function revokeCertificate(
 
 // ── Lookups ───────────────────────────────────────────────────────────────────
 
-export async function getCertificateByToken(
-  verifyCode: string
+/** By printed number, or by the long code in links issued before numbers. */
+export async function getCertificateByRef(
+  ref: CertificateRef
 ): Promise<CertificateRow | null> {
   const cert = await db.certificate.findUnique({
-    where:   { verifyCode },
+    where:   ref.kind === "number" ? { number: ref.value } : { verifyCode: ref.value },
     include: certInclude,
   })
   return cert as unknown as CertificateRow | null

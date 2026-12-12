@@ -6,6 +6,7 @@ import Placeholder from "@tiptap/extension-placeholder"
 import Link from "@tiptap/extension-link"
 import { LINK_EXTENSION_OPTIONS, promptForLink } from "@/lib/editor-link"
 import { useEffect } from "react"
+import { toast } from "sonner"
 
 // ── Toolbar button ────────────────────────────────────────────────────────────
 
@@ -177,7 +178,7 @@ export default function RichTextEditor({
         {/* Link — the extension was configured but nothing could invoke it,
             so a hyperlink could only ever arrive by pasting one. */}
         <ToolbarBtn
-          onClick={() => { if (promptForLink(editor) === "invalid") alert("That does not look like a web address.") }}
+          onClick={() => { if (promptForLink(editor) === "invalid") toast.error("That does not look like a web address.") }}
           active={editor.isActive("link")}
           title="Add or edit link"
         >

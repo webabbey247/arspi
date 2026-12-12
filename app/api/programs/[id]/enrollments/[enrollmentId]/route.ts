@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { db } from "@/lib/db"
 import { issueCertificate } from "@/services/certificate.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const patchSchema = z.object({
   status: z.enum(["ACTIVE", "COMPLETED", "DROPPED"]),
@@ -15,10 +15,8 @@ type Context = { params: Promise<{ id: string; enrollmentId: string }> }
  */
 export async function PATCH(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { enrollmentId } = await params
     const body   = await req.json()

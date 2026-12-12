@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getCareerApplications } from "@/services/career.application.service"
+import { requireApiRole } from "@/lib/guard"
 
 /** GET /api/admin/careers/[id]/applications?page=1&limit=20 — list applicants (admin only) */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await ctx.params
 

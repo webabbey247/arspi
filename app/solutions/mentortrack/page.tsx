@@ -8,7 +8,7 @@ import {
   AccordionContent,
 } from "@/components/ui/accordion";
 import withLayout from "@/hooks/useLayout";
-import { resolveriteFAQs, resolveriteSteps } from "@/lib/data";
+import { mentortrackFaqs, mentortrackSteps } from "./content";
 
 export const metadata: Metadata = {
   title: "MentorTrack — Mentorship & Learning Management",
@@ -361,7 +361,7 @@ const MentorTrackPage = () => {
           </div>
 
           <div className="flex flex-col">
-            {resolveriteSteps.map(({ n, title, desc }) => (
+            {mentortrackSteps.map(({ n, title, desc }) => (
               <div
                 key={n}
                 className="grid grid-cols-[44px_1fr] gap-[1.2rem] py-[1.4rem] border-b border-blue-600/15 items-start first:pt-0"
@@ -461,7 +461,7 @@ const MentorTrackPage = () => {
           </div>
 
           <Accordion type="single" collapsible className="flex flex-col">
-            {resolveriteFAQs.map(({ q, a }) => (
+            {mentortrackFaqs.map(({ q, a }) => (
               <AccordionItem
                 key={q}
                 value={q}

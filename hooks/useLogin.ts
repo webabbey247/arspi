@@ -3,6 +3,7 @@
 import { useState } from "react"
 import { useRouter } from "next/navigation"
 import { safeInternalPath } from "@/lib/safe-redirect"
+import { roleHome } from "@/lib/roles"
 
 type LoginPayload = {
   email:      string
@@ -62,12 +63,7 @@ export function useLogin() {
         return { success: true }
       }
 
-      const roleRoutes: Record<string, string> = {
-        ADMIN:      "/administrator",
-        INSTRUCTOR: "/instructor",
-        USER:       "/student",
-      }
-      router.push(roleRoutes[role] ?? "/")
+      router.push(roleHome(role))
       router.refresh()
       return { success: true }
     } catch {

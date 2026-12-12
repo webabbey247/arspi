@@ -6,6 +6,8 @@ import Link from "next/link"
 import { MyWorkshopsSkeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 import { TickProgress, TickSegments } from "@/components/ui/TickProgress"
+import { WORKSHOP_CATEGORY_LABEL, WORKSHOP_CATEGORY_COLOR } from "@/lib/workshop-helpers"
+import { fmtDate, fmtPrice } from "@/lib/format"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -56,22 +58,6 @@ type Registration = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const CATEGORY_LABELS: Record<WorkshopCategory, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
-}
-
-const CATEGORY_COLORS: Record<WorkshopCategory, string> = {
-  SHORT_COURSE: "bg-teal-50 text-teal-700",
-  WEBINAR:      "bg-purple-50 text-purple-700",
-  MASTERCLASS:  "bg-amber-50 text-amber-700",
-  CONFERENCE:   "bg-rose-50 text-rose-700",
-  WORKSHOP:     "bg-blue-50 text-blue-700",
-}
-
 const STATUS_COLORS: Record<RegistrationStatus, string> = {
   CONFIRMED: "bg-emerald-50 text-emerald-700",
   PENDING:   "bg-amber-50 text-amber-700",
@@ -82,15 +68,6 @@ const ALL_STATUSES  = ["All", "Confirmed", "Pending", "Cancelled"]
 const ALL_CATEGORIES = ["All", "Short Course", "Webinar", "Masterclass", "Conference", "Workshop"]
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function fmtDate(iso: string | null) {
-  if (!iso) return "—"
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
-
-function fmtFee(fee: number) {
-  return fee === 0 ? "Free" : `$${fee.toLocaleString()}`
-}
 
 /** Facilitators are stored as objects — { fullName, jobTitle, company, image } —
  *  not strings. The previous cast to `string[]` was a lie the type system
@@ -175,10 +152,10 @@ export default function StudentWorkshopsPage() {
     const q = search.trim().toLowerCase()
     const matchSearch = !q ||
       r.workshopTitle.toLowerCase().includes(q) ||
-      (r.workshop?.category && CATEGORY_LABELS[r.workshop.category].toLowerCase().includes(q)) ||
+      (r.workshop?.category && WORKSHOP_CATEGORY_LABEL[r.workshop.category].toLowerCase().includes(q)) ||
       (r.workshop ? facilitatorsList(r.workshop).join(" ").toLowerCase().includes(q) : false)
     const matchStatus = statusFilter === "All" || r.status === statusFilter.toUpperCase()
-    const matchCat    = catFilter === "All" || (r.workshop && CATEGORY_LABELS[r.workshop.category] === catFilter)
+    const matchCat    = catFilter === "All" || (r.workshop && WORKSHOP_CATEGORY_LABEL[r.workshop.category] === catFilter)
     return matchSearch && matchStatus && matchCat
   })
 
@@ -476,9 +453,9 @@ export default function StudentWorkshopsPage() {
                   {w && (
                     <span className={cn(
                       "absolute bottom-2.5 left-2.5 inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-[0.08em] backdrop-blur-sm",
-                      CATEGORY_COLORS[w.category],
+                      WORKSHOP_CATEGORY_COLOR[w.category],
                     )}>
-                      {CATEGORY_LABELS[w.category]}
+                      {WORKSHOP_CATEGORY_LABEL[w.category]}
                     </span>
                   )}
                 </Link>
@@ -505,7 +482,7 @@ export default function StudentWorkshopsPage() {
                     </div>
                     <div>
                       <dt className={metaCls}>Fee</dt>
-                      <dd className="font-bold text-[#171C35] mt-0.5">{fmtFee(w?.fee ?? reg.fee)}</dd>
+                      <dd className="font-bold text-[#171C35] mt-0.5">{fmtPrice(w?.fee ?? reg.fee)}</dd>
                     </div>
                   </dl>
 

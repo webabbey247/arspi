@@ -1,15 +1,12 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { adminSetPassword } from "@/services/user.service"
 import { z } from "zod"
+import { newPasswordSchema } from "@/lib/validators/password"
+import { requireApiRole } from "@/lib/guard"
 
 // Match the self-service rules in /api/account/password — no weaker admin path.
 const schema = z.object({
-  newPassword: z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Must contain at least one uppercase letter")
-    .regex(/[0-9]/, "Must contain at least one number"),
+  newPassword: newPasswordSchema,
 })
 
 type Context = { params: Promise<{ id: string }> }
@@ -17,10 +14,8 @@ type Context = { params: Promise<{ id: string }> }
 /** POST /api/admin/users/[id]/password — set a new password for a user (admin only) */
 export async function POST(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()

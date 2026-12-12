@@ -1,5 +1,7 @@
 import "server-only"
 import nodemailer from "nodemailer"
+import { WORKSHOP_CATEGORY_LABEL } from "@/lib/workshop-helpers"
+import { LEVEL_LABELS } from "@/lib/levels"
 
 const transport = nodemailer.createTransport({
   host:   process.env.SMTP_HOST,
@@ -114,20 +116,6 @@ export type WorkshopConfirmationData = {
   venueCountry?:   string | null
 }
 
-const CATEGORY_LABEL: Record<string, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
-}
-
-const LEVEL_LABEL: Record<string, string> = {
-  BEGINNER:     "Beginner",
-  INTERMEDIATE: "Intermediate",
-  ADVANCED:     "Advanced",
-}
-
 export async function sendWorkshopConfirmationEmail(to: string, data: WorkshopConfirmationData): Promise<void> {
   // Every text value is HTML-escaped before it goes into the HTML body —
   // names and titles can contain anything. The plain-text body uses `data`.
@@ -215,8 +203,8 @@ export async function sendWorkshopConfirmationEmail(to: string, data: WorkshopCo
               </p>
               ${category || level ? `
               <div style="margin-top:14px;display:flex;gap:6px;flex-wrap:wrap;">
-                ${category ? `<span style="display:inline-block;padding:3px 10px;background:rgba(255,255,255,0.15);border-radius:100px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.85);letter-spacing:0.05em;">${CATEGORY_LABEL[category] ?? category}</span>` : ""}
-                ${level ? `<span style="display:inline-block;padding:3px 10px;background:rgba(255,255,255,0.15);border-radius:100px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.85);letter-spacing:0.05em;">${LEVEL_LABEL[level] ?? level}</span>` : ""}
+                ${category ? `<span style="display:inline-block;padding:3px 10px;background:rgba(255,255,255,0.15);border-radius:100px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.85);letter-spacing:0.05em;">${WORKSHOP_CATEGORY_LABEL[category] ?? category}</span>` : ""}
+                ${level ? `<span style="display:inline-block;padding:3px 10px;background:rgba(255,255,255,0.15);border-radius:100px;font-size:11px;font-weight:500;color:rgba(255,255,255,0.85);letter-spacing:0.05em;">${LEVEL_LABELS[level] ?? level}</span>` : ""}
                 <span style="display:inline-block;padding:3px 10px;background:${fee === 0 ? "rgba(52,211,153,0.25)" : "rgba(255,255,255,0.15)"};border-radius:100px;font-size:11px;font-weight:500;color:${fee === 0 ? "rgb(110,231,183)" : "rgba(255,255,255,0.85)"};letter-spacing:0.05em;">${feeLabel}</span>
               </div>` : ""}
             </td>

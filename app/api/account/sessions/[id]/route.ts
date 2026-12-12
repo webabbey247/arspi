@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { revokeSession, sessionsAvailable } from "@/services/session.service"
+import { requireApiSession } from "@/lib/guard"
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -10,8 +10,9 @@ type Context = { params: Promise<{ id: string }> }
  *  not enough to end someone else's session. A device loses access at its
  *  next token refresh, within the access token's 15-minute life. */
 export async function DELETE(_req: NextRequest, { params }: Context) {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const guard = await requireApiSession()
+  if (!guard.ok) return guard.response
+  const session = guard.session
 
   if (!sessionsAvailable()) {
     return NextResponse.json({ error: "Session tracking is not set up yet." }, { status: 503 })

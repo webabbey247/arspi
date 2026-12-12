@@ -4,9 +4,11 @@ import type { WorkshopRegistrationPayload } from "@/lib/validators/workshop"
 import { notifySafely } from "@/services/notification.service"
 import { notifyWorkshopRegistration } from "@/services/notification-events.service"
 import { bumpWorkshopsPublicCache } from "@/lib/public-cache"
+import { slugify } from "@/lib/slug"
+import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
+import { sendWorkshopConfirmationEmail } from "@/lib/email"
 
 export type { WorkshopType, WorkshopCategory, WorkshopRegistrationStatus }
-export { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
 export type { Facilitator } from "@/lib/workshop-helpers"
 
 // ── Registration (existing) ───────────────────────────────────────────────────
@@ -115,15 +117,6 @@ export type WorkshopInput = {
 export type WorkshopServiceResult<T> =
   | { success: true; data: T }
   | { success: false; error: string }
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
 
 export async function getWorkshops(filters?: {
   type?: WorkshopType
@@ -271,6 +264,8 @@ export type RegistrationRow = {
   status:        WorkshopRegistrationStatus
   fee:           number
   createdAt:     Date
+  attendedAt:    Date | null
+  certificate:   { number: string } | null
 }
 
 export async function getWorkshopRegistrations(workshopId: string): Promise<RegistrationRow[]> {
@@ -286,6 +281,8 @@ export async function getWorkshopRegistrations(workshopId: string): Promise<Regi
       status:        true,
       fee:           true,
       createdAt:     true,
+      attendedAt:    true,
+      certificate:   { select: { number: true } },
     },
     orderBy: { createdAt: "desc" },
   })
@@ -307,4 +304,40 @@ export async function deleteWorkshop(id: string): Promise<WorkshopServiceResult<
   await db.workshop.delete({ where: { id } })
   bumpWorkshopsPublicCache()
   return { success: true, data: null }
+}
+
+// ── Confirmation email ────────────────────────────────────────────────────────
+
+/** Email a registrant their booking details. Fire-and-forget: a mail failure
+ *  is logged and never fails the registration. `isConfirmed` is false while a
+ *  paid seat still waits for payment. */
+type WorkshopEmailDetails = {
+  category: string; level: string; startTime: string; endTime: string; facilitators: unknown; medium: string
+  onlinePlatform: string | null; onlineLink: string | null
+  venueAddress: string | null; venueCity: string | null; venueCountry: string | null
+}
+
+export function sendWorkshopConfirmation(
+  registration: { email: string; firstName: string; workshopTitle: string; workshopDate: string; workshopTime: string; fee: number },
+  workshop: WorkshopEmailDetails | null,
+  isConfirmed: boolean,
+): void {
+  sendWorkshopConfirmationEmail(registration.email, {
+    firstName:      registration.firstName,
+    workshopTitle:  registration.workshopTitle,
+    workshopDate:   registration.workshopDate,
+    workshopTime:   registration.workshopTime,
+    fee:            registration.fee,
+    isConfirmed,
+    category:       workshop?.category,
+    level:          workshop?.level,
+    duration:       computeDurationHours(workshop?.startTime, workshop?.endTime) ?? undefined,
+    facilitators:   normalizeFacilitators(workshop?.facilitators).map(f => f.fullName),
+    medium:         workshop?.medium,
+    onlinePlatform: workshop?.onlinePlatform,
+    onlineLink:     workshop?.onlineLink,
+    venueAddress:   workshop?.venueAddress,
+    venueCity:      workshop?.venueCity,
+    venueCountry:   workshop?.venueCountry,
+  }).catch(err => console.error("[workshop confirmation email]", err))
 }

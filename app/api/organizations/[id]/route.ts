@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getOrganizationById, updateOrganization, deleteOrganization } from "@/services/organization.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   name:         z.string().min(1).max(255).optional(),
@@ -16,10 +16,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/organizations/[id] (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }       = await params
     const organization = await getOrganizationById(id)
@@ -37,10 +35,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/organizations/[id] (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()
@@ -68,10 +64,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/organizations/[id] (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }  = await params
     const result  = await deleteOrganization(id)

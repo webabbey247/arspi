@@ -5,6 +5,25 @@ export type Facilitator = {
   image?:   string | null
 }
 
+/** Display names for Workshop.category. The one copy every page uses. */
+export const WORKSHOP_CATEGORY_LABEL: Readonly<Record<string, string>> = {
+  SHORT_COURSE: "Short Course",
+  WEBINAR:      "Webinar",
+  MASTERCLASS:  "Masterclass",
+  CONFERENCE:   "Conference",
+  WORKSHOP:     "Workshop",
+} satisfies Record<"SHORT_COURSE" | "WEBINAR" | "MASTERCLASS" | "CONFERENCE" | "WORKSHOP", string>
+
+/** Badge colours for Workshop.category, so a category looks the same on
+ *  every dashboard. */
+export const WORKSHOP_CATEGORY_COLOR: Readonly<Record<string, string>> = {
+  SHORT_COURSE: "bg-teal-50 text-teal-700",
+  WEBINAR:      "bg-purple-50 text-purple-700",
+  MASTERCLASS:  "bg-amber-50 text-amber-700",
+  CONFERENCE:   "bg-rose-50 text-rose-700",
+  WORKSHOP:     "bg-blue-50 text-blue-700",
+}
+
 /** Hours between two "HH:mm" strings, rounded to 1 decimal. Returns null if unparseable. */
 export function computeDurationHours(start?: string | null, end?: string | null): number | null {
   if (!start || !end) return null

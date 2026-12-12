@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getSession } from "@/lib/session"
 import { getAccountProfile, updateAccountProfile } from "@/services/profile.service"
+import { requireApiSession } from "@/lib/guard"
 
 const nullableTrimmed = z
   .string()
@@ -41,8 +41,9 @@ const updateSchema = z.object({
 })
 
 export async function GET() {
-  const session = await getSession()
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  const guard = await requireApiSession()
+  if (!guard.ok) return guard.response
+  const session = guard.session
 
   const profile = await getAccountProfile(session.sub)
   if (!profile) return NextResponse.json({ error: "Profile not found" }, { status: 404 })
@@ -52,8 +53,9 @@ export async function GET() {
 
 export async function PATCH(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const guard = await requireApiSession()
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const body   = await req.json()
     const parsed = updateSchema.safeParse(body)

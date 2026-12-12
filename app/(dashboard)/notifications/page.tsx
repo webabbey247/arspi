@@ -12,23 +12,17 @@ import {
   NOTIFICATION_TYPES, TypePill, TypeTile, fetchNotifications, fmtReceived, markNotificationsRead, relatedTo, typeMeta,
   type NotificationItem,
 } from "@/components/notifications/meta"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
 
 const PAGE_SIZE = 20
 
 function exportCsv(rows: NotificationItem[]) {
-  const esc = (v: string) => `"${v.replace(/"/g, '""')}"`
   const header = ["Notification", "Message", "Type", "Related to", "Status", "Received"]
   const body = rows.map(n => [
     n.title, n.body ?? "", typeMeta(n.type).label, relatedTo(n)?.label ?? "",
     n.read ? "Read" : "Unread", fmtReceived(n.createdAt),
   ])
-  const csv = [header, ...body].map(r => r.map(esc).join(",")).join("\n")
-  const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }))
-  const a = document.createElement("a")
-  a.href = url
-  a.download = `notifications-${new Date().toISOString().slice(0, 10)}.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsvRows(datedCsvName("notifications"), header, body)
 }
 
 // ── Details drawer ───────────────────────────────────────────────────────────

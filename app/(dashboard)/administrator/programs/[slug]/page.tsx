@@ -20,6 +20,10 @@ import { DropdownMenu, type DropdownItem } from "@/components/ui/DropdownMenu"
 import PreviewAsSwitch from "@/components/programs/PreviewAsSwitch"
 import AssignReviewModal from "@/components/admin/AssignReviewModal"
 import { publicPreviewHref, studentPreviewHref } from "@/lib/program-preview-links"
+import { fmtDate } from "@/lib/format"
+import { downloadCsvRows } from "@/lib/csv"
+import { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
+import { verifyPath } from "@/lib/certificate-ref"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -133,16 +137,6 @@ type LessonKind = "video" | "quiz" | "assignment" | "resource" | "reading"
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const LEVEL_LABELS: Record<CourseLevel, string> = {
-  BEGINNER: "Beginner", INTERMEDIATE: "Intermediate", ADVANCED: "Advanced",
-}
-
-const LEVEL_COLORS: Record<CourseLevel, string> = {
-  BEGINNER:     "bg-emerald-50 text-emerald-700",
-  INTERMEDIATE: "bg-amber-50 text-amber-700",
-  ADVANCED:     "bg-rose-50 text-rose-700",
-}
-
 const STATUS_COLORS: Record<EnrollStatus, string> = {
   ACTIVE:    "bg-blue-50 text-blue-700",
   COMPLETED: "bg-emerald-50 text-emerald-700",
@@ -190,17 +184,6 @@ const proseCls =
   "text-[14px] text-[#171C35] leading-relaxed [&_ul]:list-disc [&_ul]:ml-5 [&_ol]:list-decimal [&_ol]:ml-5 [&_p]:mb-2.5 last:[&_p]:mb-0 [&_h2]:font-bold [&_h2]:text-[15px] [&_h2]:mt-4 [&_h2]:mb-1.5 [&_h3]:font-bold [&_h3]:text-[14px] [&_h3]:mt-3 [&_h3]:mb-1 [&_a]:text-[#6655DF] [&_a]:underline"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-/** `startDate` and `endDate` are `String?` in the schema, not DateTime, so they
- *  can hold free text like "Q1 2026". Parsing that yields an Invalid Date, and
- *  printing "Invalid Date" at a learner-facing figure is worse than printing
- *  what the author actually typed — so fall back to the raw value. */
-function fmtDate(value: string | null) {
-  if (!value) return "—"
-  const d = new Date(value)
-  if (Number.isNaN(d.getTime())) return value
-  return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 function asStringArray(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.trim() !== "") : []
@@ -264,14 +247,7 @@ function exportCSV(enrollments: Enrollment[], programTitle: string) {
     fmtDate(e.enrolledAt),
     fmtDate(e.completedAt),
   ])
-  const csv  = [headers, ...rows].map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n")
-  const blob = new Blob([csv], { type: "text/csv" })
-  const url  = URL.createObjectURL(blob)
-  const a    = document.createElement("a")
-  a.href     = url
-  a.download = `${programTitle.replace(/\s+/g, "-").toLowerCase()}-enrollments.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsvRows(`${programTitle.replace(/\s+/g, "-").toLowerCase()}-enrollments.csv`, headers, rows)
 }
 
 // ── Small presentational pieces ───────────────────────────────────────────────
@@ -1363,7 +1339,7 @@ export default function ProgramDetailPage() {
                                   <div className="flex items-center gap-2">
                                     <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Issued</span>
                                     <a
-                                      href={`/verify/${e.certificate.verifyCode}`}
+                                      href={verifyPath(e.certificate.verifyCode)}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="text-[11px] text-[#6655DF] hover:underline"
@@ -1453,7 +1429,7 @@ export default function ProgramDetailPage() {
                                   <div className="flex flex-wrap items-center gap-2">
                                     <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700">Issued</span>
                                     <a
-                                      href={`/verify/${e.certificate.verifyCode}`}
+                                      href={verifyPath(e.certificate.verifyCode)}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="text-[11px] text-[#6655DF] hover:underline"

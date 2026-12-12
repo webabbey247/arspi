@@ -1,13 +1,13 @@
 import "server-only"
 import { unstable_cache } from "next/cache"
 import { parseDuration } from "@/lib/program-duration"
-import { curriculumMinutes } from "@/lib/lesson-duration"
+import { curriculumMinutes, hoursFromMinutes } from "@/lib/lesson-duration"
 import { getProgramsForListing, PROGRAMS_PUBLIC_TAG, type CourseLevel } from "@/services/program.service"
-import { getWorkshops, computeDurationHours, normalizeFacilitators } from "@/services/workshop.service"
+import { getWorkshops } from "@/services/workshop.service"
+import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
 import { getInsightsForListing, INSIGHTS_PUBLIC_TAG, type InsightListingRow } from "@/services/insight.service"
 import { PUBLIC_REVALIDATE_SECONDS, WORKSHOPS_PUBLIC_TAG } from "@/lib/public-cache"
 import { sanitizeHtml } from "@/lib/sanitize"
-import { getProgramLevels, getProgramFormats, getProgramPricings } from "@/services/program-lookup.service"
 
 /**
  * The cached payloads behind the public listing APIs, shared by the routes
@@ -21,7 +21,6 @@ import { getProgramLevels, getProgramFormats, getProgramPricings } from "@/servi
 export type ProgramListingFilters = { level?: CourseLevel; featured?: boolean; categoryId?: string }
 
 /** Whole hours, at least 1; null when there is no curriculum to measure. */
-const hoursFromMinutes = (mins: number) => (mins > 0 ? Math.max(1, Math.round(mins / 60)) : null)
 
 /** 60s revalidate; invalidated on programme, category or lookup changes. */
 export const getPublicProgramsPayload = unstable_cache(
@@ -159,14 +158,3 @@ export const getPublicInsightsPayload = unstable_cache(
 )
 
 // ── Programme lookups ────────────────────────────────────────────────────────
-
-/** Lookup options (levels / formats / pricing). They rarely change; lookup and
- *  programme writes clear PROGRAMS_PUBLIC_TAG. Null for an unknown kind. */
-export const getPublicLookupItems = unstable_cache(async (kind: string) => {
-  const rows =
-    kind === "levels"  ? await getProgramLevels()  :
-    kind === "formats" ? await getProgramFormats() :
-    kind === "pricing" ? await getProgramPricings() :
-    null
-  return rows ? rows.map(r => ({ id: r.id, name: r.name, slug: r.slug })) : null
-}, ["programs-public-lookups"], { tags: [PROGRAMS_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })

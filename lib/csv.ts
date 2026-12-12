@@ -5,16 +5,11 @@ function escapeCell(value: unknown): string {
   return str
 }
 
-export function downloadCsv<T>(
-  filename: string,
-  columns: Array<{ header: string; value: (row: T) => unknown }>,
-  rows: T[],
-) {
-  const headerLine = columns.map((column) => escapeCell(column.header)).join(",")
-  const bodyLines = rows.map((row) =>
-    columns.map((column) => escapeCell(column.value(row))).join(","),
-  )
-  const csv = "﻿" + [headerLine, ...bodyLines].join("\r\n")
+/** Download a table as CSV: escaped cells, CRLF lines and a BOM so Excel
+ *  reads UTF-8 names correctly. */
+export function downloadCsvRows(filename: string, header: string[], rows: unknown[][]) {
+  const lines = [header, ...rows].map((row) => row.map(escapeCell).join(","))
+  const csv = "﻿" + lines.join("\r\n")
 
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
   const url = URL.createObjectURL(blob)
@@ -25,4 +20,22 @@ export function downloadCsv<T>(
   link.click()
   document.body.removeChild(link)
   URL.revokeObjectURL(url)
+}
+
+/** Column-described variant: one `{ header, value }` per column. */
+export function downloadCsv<T>(
+  filename: string,
+  columns: Array<{ header: string; value: (row: T) => unknown }>,
+  rows: T[],
+) {
+  downloadCsvRows(
+    filename,
+    columns.map((column) => column.header),
+    rows.map((row) => columns.map((column) => column.value(row))),
+  )
+}
+
+/** "programs-2026-12-12.csv" */
+export function datedCsvName(prefix: string): string {
+  return `${prefix}-${new Date().toISOString().slice(0, 10)}.csv`
 }

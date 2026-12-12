@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
-import { createInsight, getInsights, slugify } from "@/services/insight.service"
+import { createInsight, getInsights } from "@/services/insight.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const createSchema = z.object({
   title:      z.string().min(3).max(255),
@@ -24,10 +25,8 @@ const createSchema = z.object({
 /** GET /api/insights — list all insights (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const categoryId   = searchParams.get("categoryId") ?? undefined
@@ -48,10 +47,9 @@ export async function GET(req: NextRequest) {
 /** POST /api/insights — create a new insight (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

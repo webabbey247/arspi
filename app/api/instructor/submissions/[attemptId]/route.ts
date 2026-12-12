@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { requireApiSession } from "@/lib/guard"
+import { requireStaff } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { gradeProjectAttempt, grantExtraAttempt } from "@/services/assessment.service"
 import { syncCourseCompletion } from "@/services/course-completion.service"
@@ -15,12 +15,9 @@ const gradeSchema = z.object({
 
 /** Instructors may only touch attempts on programmes they teach. */
 async function authorise(attemptId: string) {
-  const guard = await requireApiSession()
+  const guard = await requireStaff()
   if (!guard.ok) return { ok: false as const, response: guard.response }
   const { session } = guard
-  if (session.role !== "INSTRUCTOR" && session.role !== "ADMIN") {
-    return { ok: false as const, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) }
-  }
 
   const attempt = await db.assessmentAttempt.findUnique({
     where:   { id: attemptId },

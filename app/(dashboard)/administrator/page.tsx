@@ -9,6 +9,7 @@ import {
   type StatBreakdown, type PillTone,
 } from "@/components/admin/AdminKit"
 import { cn } from "@/lib/utils"
+import { fmtDate } from "@/lib/format"
 
 // ── Types ────────────────────────────────────────────────────────────────────
 // Lean shapes matching what each admin GET route already returns —
@@ -79,10 +80,6 @@ function untilLabel(iso: string): string {
   if (days < 7)   return `in ${days}d`
   const weeks = Math.round(days / 7)
   return `in ${weeks}w`
-}
-
-function fmtDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
 // ── UI pieces ────────────────────────────────────────────────────────────────

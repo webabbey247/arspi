@@ -4,12 +4,15 @@ import { fmtWorkshopDate, fmtWorkshopTime } from "@/lib/workshop-format"
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ChevronDown, ChevronRight, Clock, GraduationCap, MapPin, Monitor, SlidersHorizontal, Users } from "lucide-react";
-import { initialsOf } from "@/lib/workshop-helpers";
+import { Calendar, ChevronRight, Clock, GraduationCap, MapPin, Monitor, SlidersHorizontal, Users } from "lucide-react";
+import { initialsOf, WORKSHOP_CATEGORY_LABEL } from "@/lib/workshop-helpers";
 import { Badge } from "@/components/ui/badge";
 import withLayout from "@/hooks/useLayout";
 import type { Facilitator } from "@/lib/workshop-helpers";
 import PageHero from "@/components/sections/PageHero";
+import FilterAccordion from "@/components/listing/FilterAccordion"
+import { pageWindow } from "@/lib/listing"
+import { WORKSHOP_LEVEL_LABELS } from "@/lib/levels"
 
 type PublicWorkshop = {
   id:             string
@@ -39,19 +42,10 @@ type PublicWorkshop = {
   featured:       boolean
 }
 
-const fmtDate = fmtWorkshopDate
-const fmtTime = fmtWorkshopTime
 
 function fmtDelivery(medium: string, platform: string | null, city: string | null) {
   if (medium === "IN_PERSON") return city ? `In Person · ${city}` : "In Person"
   return platform ? `${platform} · Online` : "Live Online"
-}
-
-const LEVEL_LABEL: Record<string, string> = {
-  ALL:          "General",
-  BEGINNER:     "Beginner",
-  INTERMEDIATE: "Intermediate",
-  ADVANCED:     "Advanced",
 }
 
 const LEVEL_COLOR: Record<string, string> = {
@@ -60,95 +54,9 @@ const LEVEL_COLOR: Record<string, string> = {
   ADVANCED:     "bg-red-600/10 text-red-700",
 }
 
-const CATEGORY_LABEL: Record<string, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
-}
-
 // ── Filter checkbox group (sidebar) ──────────────────────────────────────────
 
-function FilterAccordion({
-  title,
-  options,
-  selected,
-  onToggle,
-  defaultOpen = false,
-}: {
-  title:        string
-  options:      { id: string; label: string; count?: number }[]
-  selected:     string[]
-  onToggle:     (id: string) => void
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = React.useState(defaultOpen)
-
-  return (
-    <div className="border-b border-[#0474C4]/12 last:border-b-0">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between py-3.5 cursor-pointer group"
-      >
-        <span className="font-body text-[0.875rem] capitalize font-semibold text-ink group-hover:text-[#0474C4] transition-colors">
-          {title}
-          {selected.length > 0 && (
-            <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#0474C4]/10 text-[0.6875rem] font-semibold text-[#0474C4]">
-              {selected.length}
-            </span>
-          )}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {open && (
-        <ul className="flex flex-col gap-1.5 pb-4">
-          {options.length === 0 ? (
-            <li className="font-body text-[0.75rem] text-slate-400">No options available</li>
-          ) : options.map(opt => {
-            const checked = selected.includes(opt.id)
-            return (
-              <li key={opt.id}>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggle(opt.id)}
-                    className="h-3.5 w-3.5 accent-[#0474C4] cursor-pointer"
-                  />
-                  <span className={`font-body text-[0.855rem] ${checked ? "text-ink font-medium" : "text-slate-500 group-hover:text-ink"}`}>
-                    {opt.label}
-                    {typeof opt.count === "number" && (
-                      <span className="ml-1 text-slate-400 font-normal">({opt.count})</span>
-                    )}
-                  </span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
 // ── Pagination helper ───────────────────────────────────────────────────────
-
-/** Build a windowed page list with ellipses around the current page */
-function pageWindow(current: number, total: number): (number | "…")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  const pages: (number | "…")[] = [1]
-  if (current > 3) pages.push("…")
-  const start = Math.max(2, current - 1)
-  const end   = Math.min(total - 1, current + 1)
-  for (let i = start; i <= end; i++) pages.push(i)
-  if (current < total - 2) pages.push("…")
-  pages.push(total)
-  return pages
-}
 
 // ── Skeleton placeholders ───────────────────────────────────────────────────
 
@@ -468,12 +376,12 @@ const WorkshopPage = () => {
                     Next Up
                   </Badge>
                   <Badge className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium bg-[#FEF3C7] text-[#B45309] border-0 p-1.5 sm:p-2">
-                    {CATEGORY_LABEL[nearest.category] ?? nearest.category}
+                    {WORKSHOP_CATEGORY_LABEL[nearest.category] ?? nearest.category}
                   </Badge>
                   {nearest.level && (
                     <Badge className={`font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium border-0 p-1.5 sm:p-2 ${LEVEL_COLOR[nearest.level] ?? "bg-slate-100 text-slate-600"}`}>
                       <GraduationCap className="h-3 w-3 mr-1 inline-block" />
-                      {LEVEL_LABEL[nearest.level] ?? nearest.level}
+                      {WORKSHOP_LEVEL_LABELS[nearest.level] ?? nearest.level}
                     </Badge>
                   )}
                 </div>
@@ -521,8 +429,8 @@ const WorkshopPage = () => {
 
                 <div className="flex gap-x-4 sm:gap-x-5 md:gap-x-6 gap-y-2 sm:gap-y-3 flex-wrap mb-5 sm:mb-6">
                   {[
-                    { icon: Calendar, val: fmtDate(nearest.date) },
-                    { icon: Clock,    val: fmtTime(nearest.startTime, nearest.endTime, nearest.timezone) },
+                    { icon: Calendar, val: fmtWorkshopDate(nearest.date) },
+                    { icon: Clock,    val: fmtWorkshopTime(nearest.startTime, nearest.endTime, nearest.timezone) },
                     { icon: nearest.medium === "IN_PERSON" ? MapPin : Monitor, val: fmtDelivery(nearest.medium, nearest.onlinePlatform, nearest.venueCity) },
                     ...(nearest.capacity !== null
                       ? [{ icon: Users, val: `${Math.max(0, nearest.capacity - nearest.registered)} of ${nearest.capacity} seats available` }]
@@ -630,7 +538,7 @@ const WorkshopPage = () => {
                   />
 
                   <FilterAccordion
-                    title="Date range"
+                    title="Date Range"
                     options={dateOptions as { id: string; label: string; count: number }[]}
                     selected={dateFilter}
                     onToggle={(id) => setDateFilter(toggleIn(dateFilter, id as DateBucket))}
@@ -665,11 +573,11 @@ const WorkshopPage = () => {
                           {w.type === "FREE" ? "Free" : "Paid"}
                         </Badge>
                         <Badge className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium bg-[#FEF3C7] text-[#B45309] border-0 p-1.5 sm:p-2">
-                          {CATEGORY_LABEL[w.category] ?? w.category}
+                          {WORKSHOP_CATEGORY_LABEL[w.category] ?? w.category}
                         </Badge>
                         {w.level && (
                           <Badge className={`font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium border-0 p-1.5 sm:p-2 ${LEVEL_COLOR[w.level] ?? "bg-slate-100 text-slate-600"}`}>
-                            {LEVEL_LABEL[w.level] ?? w.level}
+                            {WORKSHOP_LEVEL_LABELS[w.level] ?? w.level}
                           </Badge>
                         )}
                       </div>
@@ -680,8 +588,8 @@ const WorkshopPage = () => {
 
                       <div className="flex flex-col gap-1.5 mt-auto pt-3">
                         {[
-                          { icon: Calendar, val: fmtDate(w.date) },
-                          { icon: Clock,    val: fmtTime(w.startTime, w.endTime, w.timezone) },
+                          { icon: Calendar, val: fmtWorkshopDate(w.date) },
+                          { icon: Clock,    val: fmtWorkshopTime(w.startTime, w.endTime, w.timezone) },
                           { icon: w.medium === "IN_PERSON" ? MapPin : Monitor, val: fmtDelivery(w.medium, w.onlinePlatform, w.venueCity) },
                           ...(w.capacity !== null
                             ? [{ icon: Users, val: `${w.capacity} seats · ${Math.max(0, w.capacity - w.registered)} remaining` }]
@@ -793,13 +701,13 @@ const WorkshopPage = () => {
                   className="bg-white border border-[#0474C4]/22 rounded p-4 sm:p-4 opacity-70 hover:opacity-100 transition-opacity"
                 >
                   <div className="font-body text-[0.6875rem] sm:text-[0.75rem] tracking-[0.05em] font-medium text-slate-400 mb-1.5">
-                    {fmtDate(p.date)}
+                    {fmtWorkshopDate(p.date)}
                   </div>
                   <div className="font-body text-[0.8125rem] sm:text-[0.875rem] tracking-[0em] leading-[1.6] font-normal text-ink mb-2 line-clamp-2">
                     {p.title}
                   </div>
                   <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-slate-400">
-                    {p.type === "FREE" ? "Free" : "Paid"} · {CATEGORY_LABEL[p.category] ?? p.category}{p.duration !== null ? ` · ${p.duration} hrs` : ""}
+                    {p.type === "FREE" ? "Free" : "Paid"} · {WORKSHOP_CATEGORY_LABEL[p.category] ?? p.category}{p.duration !== null ? ` · ${p.duration} hrs` : ""}
                   </div>
                 </Link>
               ))}

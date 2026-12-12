@@ -17,10 +17,12 @@ export type GuardResult =
   | { ok: true; session: SessionPayload }
   | { ok: false; response: NextResponse }
 
+/** Any signed-in user. Signed out is 401 (not 403): there's no identity yet,
+ *  as opposed to the role guards below, which reject a known identity. */
 export async function requireApiSession(): Promise<GuardResult> {
   const session = await getSessionAndRefresh()
   if (!session) {
-    return { ok: false, response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) }
+    return { ok: false, response: NextResponse.json({ error: "Unauthorized" }, { status: 401 }) }
   }
   return { ok: true, session }
 }

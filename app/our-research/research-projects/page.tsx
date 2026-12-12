@@ -4,7 +4,7 @@ import * as React from "react";
 import withLayout from "@/hooks/useLayout";
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import {
   getProjects,
   type PublicProject,
@@ -12,6 +12,8 @@ import {
 } from "@/services/public-project.service";
 import PageHero from "@/components/sections/PageHero";
 import OrganizationsStrip from "@/components/sections/OrganizationsStrip";
+import FilterAccordion from "@/components/listing/FilterAccordion"
+import { pageWindow, toggleIn } from "@/lib/listing"
 
 const PAGE_SIZE = 20;
 
@@ -27,83 +29,7 @@ const STATUS_COLORS: Record<"ACTIVE" | "COMPLETE", string> = {
 
 // ── Filter accordion (matches programs/workshops pattern) ─────────────────────
 
-function FilterAccordion({
-  title,
-  options,
-  selected,
-  onToggle,
-  defaultOpen = false,
-}: {
-  title:        string
-  options:      { id: string; label: string }[]
-  selected:     string[]
-  onToggle:     (id: string) => void
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = React.useState(defaultOpen)
-
-  return (
-    <div className="border-b border-[#0474C4]/12 last:border-b-0">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between py-3.5 cursor-pointer group"
-      >
-        <span className="font-body text-[0.875rem] font-semibold text-ink group-hover:text-[#0474C4] transition-colors">
-          {title}
-          {selected.length > 0 && (
-            <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#0474C4]/10 text-[0.6875rem] font-semibold text-[#0474C4]">
-              {selected.length}
-            </span>
-          )}
-        </span>
-        <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <ul className="flex flex-col gap-1.5 pb-4">
-          {options.length === 0 ? (
-            <li className="font-body text-[0.75rem] text-slate-400">No options available</li>
-          ) : options.map(opt => {
-            const checked = selected.includes(opt.id)
-            return (
-              <li key={opt.id}>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggle(opt.id)}
-                    className="h-3.5 w-3.5 accent-[#0474C4] cursor-pointer"
-                  />
-                  <span className={`font-body text-[0.855rem] ${checked ? "text-ink font-medium" : "text-slate-500 group-hover:text-ink"}`}>
-                    {opt.label}
-                  </span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
 // ── Pagination helper ─────────────────────────────────────────────────────────
-
-function pageWindow(current: number, total: number): (number | "…")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  const pages: (number | "…")[] = [1]
-  if (current > 3) pages.push("…")
-  const start = Math.max(2, current - 1)
-  const end   = Math.min(total - 1, current + 1)
-  for (let i = start; i <= end; i++) pages.push(i)
-  if (current < total - 2) pages.push("…")
-  pages.push(total)
-  return pages
-}
-
-function toggleIn<T extends string>(arr: T[], value: T): T[] {
-  return arr.includes(value) ? arr.filter(v => v !== value) : [...arr, value]
-}
 
 function fmtRange(start: string | null, end: string | null): string | null {
   if (!start && !end) return null

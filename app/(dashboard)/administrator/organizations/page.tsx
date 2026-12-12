@@ -1,13 +1,16 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
-import { useUploadThing } from "@/lib/uploadthing-client"
 import { useForm, Controller } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { fmtDate } from "@/lib/format"
+import { toast } from "sonner"
+import { useImageUpload } from "@/hooks/useImageUpload"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -42,8 +45,6 @@ const orgSchema = yup.object({
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
 
-const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors resize-none"
-
 function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
@@ -61,37 +62,8 @@ function FieldError({ msg }: { msg?: string }) {
   return <p className="text-[11px] text-red-600 mt-0.5">{msg}</p>
 }
 
-function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Delete</button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 function LogoUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const [uploading, setUploading] = useState(false)
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
+  const { uploading, pick, input } = useImageUpload(onChange)
 
   return (
     <div className="flex items-center gap-3">
@@ -107,10 +79,10 @@ function LogoUpload({ value, onChange }: { value: string; onChange: (url: string
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
         </div>
       )}
-      <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="px-3 py-1.5 text-[12px] font-semibold border border-[#DFE2ED] rounded-[8px] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer">
+      <button type="button" onClick={pick} disabled={uploading} className="px-3 py-1.5 text-[12px] font-semibold border border-[#DFE2ED] rounded-[8px] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer">
         {uploading ? "Uploading…" : value ? "Replace logo" : "Upload logo"}
       </button>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      {input}
     </div>
   )
 }
@@ -201,10 +173,6 @@ function OrgDrawer({
 
 // ── Main ──────────────────────────────────────────────────────────────────────
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
-
 export default function AdminOrganizationsPage() {
   const [orgs, setOrgs]         = useState<Organization[]>([])
   const [loading, setLoading]   = useState(true)
@@ -253,7 +221,7 @@ export default function AdminOrganizationsPage() {
     const res = await fetch(`/api/organizations/${toDelete.id}`, { method: "DELETE" })
     if (!res.ok && res.status !== 204) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete.")
+      toast.error(d.error ?? "Failed to delete.")
       return
     }
     setToDelete(null)

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { createGlobalOffice, getGlobalOffices, OfficeRegion } from "@/services/global-office.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const createSchema = z.object({
   city:         z.string().min(1).max(100),
@@ -21,10 +21,8 @@ const createSchema = z.object({
 /** GET /api/global-offices — list (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const regionRaw = searchParams.get("region") ?? undefined
@@ -43,10 +41,8 @@ export async function GET(req: NextRequest) {
 /** POST /api/global-offices (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

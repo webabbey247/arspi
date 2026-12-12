@@ -19,10 +19,8 @@ import { TickSegments } from "@/components/ui/TickProgress"
 
 // ── Tokens ───────────────────────────────────────────────────────────────────
 
-export const ink    = "#171C35"
-export const muted  = "#69708A"
-export const faint  = "#8A90A6"
-export const brand  = "#6655DF"
+/** Text input, select and textarea styling for every admin form. */
+export const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors resize-none"
 
 /** Uppercase micro-label, used for every field label and meta line. */
 export const metaCls = "text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]"
@@ -340,16 +338,6 @@ export function Pill({ tone = "slate", children }: { tone?: PillTone; children: 
   )
 }
 
-// ── Toolbar ──────────────────────────────────────────────────────────────────
-
-/** Search + filters + actions, in one row above a table. Filters go on the
- *  left and actions on the right, so the eye lands on the data between them. */
-export function Toolbar({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <div className={cn("flex flex-col lg:flex-row lg:items-center gap-3 mb-5", className)}>{children}</div>
-  )
-}
-
 export function SearchInput({
   value, onChange, placeholder = "Search…", className,
 }: {
@@ -376,7 +364,7 @@ export function SearchInput({
 /** Filter chips with counts — the pattern used across the learner workspace. */
 /** The filter glyph: three rules of decreasing width. Used on every filter
  *  trigger so a filter is recognisable before its label is read. */
-export const filterGlyph = (
+const filterGlyph = (
   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
        strokeWidth="2.2" strokeLinecap="round" aria-hidden>
     <line x1="3" y1="6" x2="21" y2="6" />

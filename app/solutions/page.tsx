@@ -18,41 +18,6 @@ const SolutionsPage = () => {
             pageType="solutions"
             imageUrl="/images/about-arps.webp"
           />
-{/* <section className="bg-[#071639] px-8 md:px-16 lg:px-20 pt-16 md:pt-24 pb-12 md:pb-20 relative overflow-hidden w-full">
-        <div className="absolute inset-0 bg-grid-ink pointer-events-none" />
-        <div className="absolute -top-24 right-0 w-125 h-125 rounded-full bg-[#0474C4]/8 blur-[100px] pointer-events-none" />
-
-  <div className="relative z-2 max-w-175 flex flex-col w-full gap-12">
-     <div className="flex flex-col gap-6">
-<p className="font-body text-[0.75rem] tracking-[0.07em] uppercase font-medium text-blue-300 flex items-center gap-3 before:content-[''] before:block before:w-8 before:h-px before:bg-blue-300 before:shrink-0">
-      Our Software Solutions
-    </p>
-      <h1 className="font-heading text-[2.25rem] md:text-[3rem] tracking-[-0.015em] md:tracking-[-0.02em] leading-[1.2] md:leading-[1.1] font-bold text-white">
-      Digital Tools Built for<br/><em className="italic text-[#0474C4]">Research &amp; Learning</em>
-    </h1>
-      <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] max-w-lg">
-      ARPS Institute develops and commercialises specialised software platforms designed to support researchers, institutions, and learning professionals with smarter digital tools — purpose-built for the modern knowledge environment.
-    </p>
-     </div>
-      
-    <div className="flex gap-3.5 flex-wrap">
-      <a href="#resolverite" className="flex items-center gap-2.5 border border-[rgba(200,169,110,0.2)] rounded-[40px] px-5 py-2.5 no-underline transition-all duration-250 bg-[rgba(247,243,237,0.04)] hover:border-[#C8A96E] hover:bg-[rgba(200,169,110,0.08)]">
-        <span className="w-2 h-2 rounded-full shrink-0 bg-[#2563EB]" />
-        <div>
-          <span className="font-heading text-[0.95rem] text-[#EBF3FC] font-normal">ResolveRite</span>
-          <div className="text-[0.68rem] text-[#EBF3FC] tracking-[0.08em] uppercase">Dispute &amp; Case Management</div>
-        </div>
-      </a>
-      <a href="#mentortrack" className="flex items-center gap-2.5 border border-[rgba(200,169,110,0.2)] rounded-[40px] px-5 py-2.5 no-underline transition-all duration-250 bg-[rgba(247,243,237,0.04)] hover:border-[#C8A96E] hover:bg-[rgba(200,169,110,0.08)]">
-        <span className="w-2 h-2 rounded-full shrink-0 bg-[#0D9488]" />
-        <div>
-          <span className="font-heading text-[0.95rem] text-[#EBF3FC] font-normal">MentorTrack</span>
-          <div className="text-[0.68rem] text-[#EBF3FC] tracking-[0.08em] uppercase">Mentorship &amp; Learning Platform</div>
-        </div>
-      </a>
-    </div>
-  </div>
-</section> */}
 
 <section id="uppms" className="py-12 sm:py-16 md:py-20 lg:py-28 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 bg-[#F9F9FB] grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-8 md:gap-10 lg:gap-24 items-center">
   <div>

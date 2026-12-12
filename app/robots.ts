@@ -7,7 +7,7 @@ import { SITE_URL } from "@/lib/seo"
  *  crawl budget being spent on them and keeps thin auth/success pages out of
  *  the index if anything ever links to one. */
 export default function robots(): MetadataRoute.Robots {
-  // Link-preview crawlers are allowed onto /verify/ even though search engines
+  // Link-preview crawlers are allowed onto /certificates/verify/ even though search engines
   // are not. A shared certificate should render a proper card on LinkedIn or X,
   // and these bots obey robots.txt — without this they would be served a bare
   // URL. The page itself still sends `robots: noindex`, so a named individual's
@@ -19,7 +19,7 @@ export default function robots(): MetadataRoute.Robots {
 
   return {
     rules: [
-      ...previewBots.map(userAgent => ({ userAgent, allow: ["/verify/", "/"] })),
+      ...previewBots.map(userAgent => ({ userAgent, allow: ["/certificates/verify/", "/"] })),
       {
         userAgent: "*",
         allow: "/",
@@ -34,7 +34,7 @@ export default function robots(): MetadataRoute.Robots {
           "/reset-password",
           "/email-verification",
           "/unauthorized",
-          "/verify/",           // per-certificate verification pages
+          "/certificates/verify/",           // per-certificate verification pages
           "/programs/success",
           "/workshop/success",
         ],

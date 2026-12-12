@@ -9,6 +9,7 @@ import { resolveFacilitatorSelection } from "@/services/facilitator.service"
 import { activeAdmins, notifyUsers } from "@/services/notification.service"
 import { sendNoticeEmail } from "@/lib/email"
 import { absoluteAppUrl } from "@/lib/app-url"
+import { personName } from "@/lib/person"
 
 export const KIND_LABEL: Record<RevisionKind, string> = {
   MINOR: "Minor edit", MAJOR: "Major edit", FULL: "Major edit",
@@ -209,7 +210,7 @@ export async function submitRevision(courseId: string, revisionId: string, note?
   })
 
   const who = revision.author
-    ? [revision.author.profile?.firstName, revision.author.profile?.lastName].filter(Boolean).join(" ") || revision.author.email
+    ? personName(revision.author)
     : "An instructor"
   const title = revision.course.title
   const kind = KIND_LABEL[revision.kind].toLowerCase()
@@ -255,7 +256,7 @@ export async function withdrawRevision(courseId: string, revisionId: string, dis
 
 const personSelect = { select: { email: true, profile: { select: { firstName: true, lastName: true } } } } as const
 type Person = { email: string; profile: { firstName: string | null; lastName: string | null } | null } | null
-const nameOf = (u: Person) => !u ? "An instructor" : [u.profile?.firstName, u.profile?.lastName].filter(Boolean).join(" ") || u.email
+const nameOf = (u: Person) => !u ? "An instructor" : personName(u)
 
 /** Requests for the admin list. Defaults to those awaiting a decision. */
 export async function listRevisions(status?: string) {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getUserDetail, updateUser } from "@/services/user.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 /** Status only. Changing a user's role from the dashboard is switched off: an
  *  admin could demote their own account (or the last admin) and lock
@@ -16,10 +16,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/admin/users/[id] — fetch full user detail (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const user   = await getUserDetail(id)
@@ -37,10 +35,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PATCH /api/admin/users/[id] — update status (admin only). Role changes are disabled. */
 export async function PATCH(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()

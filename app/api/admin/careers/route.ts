@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import {
   createCareer,
   getCareers,
-  slugify,
   CareerType,
   ExperienceLevel,
   CareerStatus,
 } from "@/services/career.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const createSchema = z.object({
   title:           z.string().min(2).max(255),
@@ -38,10 +38,8 @@ const createSchema = z.object({
 /** GET /api/admin/careers — list careers (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const status          = searchParams.get("status")
@@ -68,10 +66,8 @@ export async function GET(req: NextRequest) {
 /** POST /api/admin/careers — create a new career posting (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

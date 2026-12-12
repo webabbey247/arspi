@@ -8,18 +8,18 @@ import {
 import { cn } from "@/lib/utils"
 import { RowActions, RowIcon, copyToClipboard } from "@/components/admin/AdminKit"
 import { toast } from "sonner"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { fmtDate } from "@/lib/format"
+import { verifyPath } from "@/lib/certificate-ref"
 
 type Certificate = {
   id:         string
   verifyCode: string
+  number:     string
   issuedAt:   string
   expiresAt:  string | null
   user:       { id: string; email: string; name: string }
   course:     { id: string; title: string; slug: string }
-}
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
 /** The actions available on a certificate, as one menu shared by the table
@@ -27,23 +27,23 @@ function fmtDate(iso: string) {
 function CertificateActions({ cert, onRevoke }: { cert: Certificate; onRevoke: () => void }) {
   return (
     <RowActions
-      label={`Actions for ${cert.verifyCode}`}
+      label={`Actions for ${cert.number}`}
       items={[
         {
           label: "View certificate",
           icon: RowIcon.view,
-          onSelect: () => window.open(`/verify/${cert.verifyCode}`, "_blank", "noopener,noreferrer"),
+          onSelect: () => window.open(verifyPath(cert.number), "_blank", "noopener,noreferrer"),
         },
         {
           label: "Download PDF",
           icon: RowIcon.download,
-          onSelect: () => window.open(`/api/certificates/verify/${cert.verifyCode}/download`, "_blank", "noopener,noreferrer"),
+          onSelect: () => window.open(`/api/certificates${verifyPath(cert.verifyCode)}/download`, "_blank", "noopener,noreferrer"),
         },
         {
           label: "Copy verify link",
           icon: RowIcon.copy,
           onSelect: () => copyToClipboard(
-            `${window.location.origin}/verify/${cert.verifyCode}`,
+            `${window.location.origin}${verifyPath(cert.number)}`,
             () => toast.success("Verify link copied."),
             () => toast.error("Could not copy the link."),
           ),
@@ -52,20 +52,6 @@ function CertificateActions({ cert, onRevoke }: { cert: Certificate; onRevoke: (
         { label: "Revoke certificate", icon: RowIcon.trash, danger: true, onSelect: onRevoke },
       ]}
     />
-  )
-}
-
-function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Revoke</button>
-        </div>
-      </div>
-    </div>
   )
 }
 
@@ -97,7 +83,7 @@ const AdminCertificatesPage = () => {
     const res = await fetch(`/api/certificates/${revokeTarget.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to revoke certificate.")
+      toast.error(d.error ?? "Failed to revoke certificate.")
       return
     }
     setRevokeTarget(null)
@@ -109,7 +95,8 @@ const AdminCertificatesPage = () => {
     !q ||
     c.user.name.toLowerCase().includes(q) ||
     c.user.email.toLowerCase().includes(q) ||
-    c.course.title.toLowerCase().includes(q)
+    c.course.title.toLowerCase().includes(q) ||
+    c.number.toLowerCase().includes(q)
   )
   // Derived here rather than server-side: the full list is already loaded,
   // so another round trip to count it would be wasted.
@@ -168,7 +155,7 @@ const AdminCertificatesPage = () => {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search by student or programme…"
+            placeholder="Search by student, programme or number…"
             className="sm:w-72"
           />
           <span className={cn(metaCls, "sm:ml-auto")}>
@@ -181,7 +168,7 @@ const AdminCertificatesPage = () => {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                {["Student", "Programme", "Issued", "Certificate ID", ""].map((col, i) => (
+                {["Student", "Programme", "Issued", "Certificate No.", ""].map((col, i) => (
                   <th key={i} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{col}</th>
                 ))}
               </tr>
@@ -201,7 +188,7 @@ const AdminCertificatesPage = () => {
                   </td>
                   <td className="px-4 py-3 text-[#171C35]">{c.course.title}</td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(c.issuedAt)}</td>
-                  <td className="px-4 py-3 text-[#69708A] font-mono text-[11px] whitespace-nowrap">{c.verifyCode.slice(0, 12)}…</td>
+                  <td className="px-4 py-3 text-[#69708A] font-mono text-[11px] whitespace-nowrap">{c.number}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <CertificateActions cert={c} onRevoke={() => setRevokeTarget(c)} />
                   </td>
@@ -267,7 +254,7 @@ const AdminCertificatesPage = () => {
       </div>
 
       {revokeTarget && (
-        <ConfirmDialog
+        <ConfirmDialog confirmLabel="Revoke"
           message={`Revoke the certificate for "${revokeTarget.user.name}" — ${revokeTarget.course.title}? This can't be undone.`}
           onConfirm={handleRevoke}
           onCancel={() => setRevokeTarget(null)}

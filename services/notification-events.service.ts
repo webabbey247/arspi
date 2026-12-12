@@ -3,6 +3,7 @@ import { db } from "@/lib/db"
 import { notifyAdmins, notifyProgrammeStaff, notifyUsers } from "@/services/notification.service"
 import { sendNoticeEmail } from "@/lib/email"
 import { absoluteAppUrl } from "@/lib/app-url"
+import { verifyPath } from "@/lib/certificate-ref"
 
 /**
  * One function per event that raises an in-app alert, so the wording lives in
@@ -135,11 +136,32 @@ export async function notifyMarked(m: {
   })
 }
 
+/** Emails each new certificate of participation with its download and
+ *  verify links. One failed send doesn't stop the rest. */
+export async function notifyWorkshopCertificates(
+  certs: { number: string; recipientName: string; email: string; workshopTitle: string }[],
+) {
+  const results = await Promise.allSettled(certs.map(c => sendNoticeEmail({
+    to:      c.email,
+    subject: `Your certificate of participation: ${c.workshopTitle}`,
+    heading: `Thank you for attending${c.recipientName ? `, ${c.recipientName.split(" ")[0]}` : ""}!`,
+    paragraphs: [
+      `Your certificate of participation for ${c.workshopTitle} has been issued.`,
+      `Certificate No. ${c.number}.`,
+    ],
+    cta:      { label: "Download your certificate", url: absoluteAppUrl(`/api/certificates${verifyPath(c.number)}/download`) },
+    footnote: `Anyone can check it is genuine at ${absoluteAppUrl(verifyPath(c.number))}`,
+  })))
+  results.forEach((r, i) => {
+    if (r.status === "rejected") console.error("[notifyWorkshopCertificates] email failed", certs[i].number, r.reason)
+  })
+}
+
 export async function notifyCertificate(c: { userId: string; courseId: string }) {
   const [course, user, cert] = await Promise.all([
     db.course.findUnique({ where: { id: c.courseId }, select: { title: true } }),
     db.user.findUnique({ where: { id: c.userId }, select: { email: true, profile: { select: { firstName: true } } } }),
-    db.certificate.findUnique({ where: { userId_courseId: { userId: c.userId, courseId: c.courseId } }, select: { verifyCode: true } }),
+    db.certificate.findUnique({ where: { userId_courseId: { userId: c.userId, courseId: c.courseId } }, select: { number: true } }),
   ])
   const title = course?.title ?? "your programme"
   await notifyUsers([c.userId], {
@@ -163,7 +185,7 @@ export async function notifyCertificate(c: { userId: string; courseId: string })
         "You can download it and share its verification link from the Certificates page of your dashboard.",
       ],
       cta: { label: "View your certificate", url: absoluteAppUrl("/student/certificates") },
-      footnote: cert ? `Anyone can check it is genuine at ${absoluteAppUrl(`/verify/${cert.verifyCode}`)}` : undefined,
+      footnote: cert ? `Certificate No. ${cert.number}. Anyone can check it is genuine at ${absoluteAppUrl(verifyPath(cert.number))}` : undefined,
     })
   } catch (err) {
     console.error("[notifyCertificate] email failed", err)

@@ -7,15 +7,14 @@ import {
   CSRF_COOKIE, CSRF_HEADER, SAFE_METHODS,
   isCsrfExempt, issueCsrfToken, isValidCsrfToken, verifyDoubleSubmit,
 } from "@/lib/csrf"
+import { ROLE_HOME } from "@/lib/roles"
 
 // Maps route prefix → roles that are allowed in. Each role is confined to its
 // own dashboard — an ADMIN cannot browse /instructor or /student, etc. Kept
 // in lockstep with the exact-match checks in requireRole() (lib/session.ts).
-const ROLE_ROUTES: Record<string, string[]> = {
-  "/administrator": ["ADMIN"],
-  "/instructor":    ["INSTRUCTOR"],
-  "/student":       ["USER"],
-}
+const ROLE_ROUTES: Record<string, string[]> = Object.fromEntries(
+  Object.entries(ROLE_HOME).map(([role, home]) => [home, [role]]),
+)
 
 /** This is a fast, cheap pre-filter — not the sole security boundary. It only
  *  ever verifies JWT signatures (Edge-safe via `jose`, no DB access); the

@@ -3,11 +3,15 @@
 import * as React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Calendar, ChevronDown, ChevronRight, Clock, MapPin, Monitor, SlidersHorizontal } from "lucide-react";
+import { Calendar, ChevronRight, Clock, MapPin, Monitor, SlidersHorizontal } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import withLayout from "@/hooks/useLayout";
-import type { Facilitator } from "@/lib/workshop-helpers";
+import { WORKSHOP_CATEGORY_LABEL, type Facilitator } from "@/lib/workshop-helpers";
 import PageHero from "@/components/sections/PageHero";
+import FilterAccordion from "@/components/listing/FilterAccordion"
+import { pageWindow } from "@/lib/listing"
+import { fmtWorkshopDate, fmtWorkshopTime } from "@/lib/workshop-format"
+import { WORKSHOP_LEVEL_LABELS } from "@/lib/levels"
 
 type PublicWorkshop = {
   id:             string
@@ -37,46 +41,15 @@ type PublicWorkshop = {
   featured:       boolean
 }
 
-function fmtDate(iso: string | null) {
-  if (!iso) return "TBA"
-  return new Date(iso).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })
-}
-
-function fmtTime(startTime: string, endTime: string, tz: string) {
-  if (!startTime) return "Time TBA"
-  const tzAbbr = (() => {
-    try {
-      return new Intl.DateTimeFormat("en-US", { timeZone: tz || "UTC", timeZoneName: "short" })
-        .formatToParts(new Date()).find(p => p.type === "timeZoneName")?.value ?? tz
-    } catch { return tz || "UTC" }
-  })()
-  return endTime ? `${startTime} – ${endTime} · ${tzAbbr}` : `${startTime} · ${tzAbbr}`
-}
-
 function fmtDelivery(medium: string, platform: string | null, city: string | null) {
   if (medium === "IN_PERSON") return city ? `In Person · ${city}` : "In Person"
   return platform ? `${platform} · Online` : "Live Online"
-}
-
-const LEVEL_LABEL: Record<string, string> = {
-  ALL:          "General",
-  BEGINNER:     "Beginner",
-  INTERMEDIATE: "Intermediate",
-  ADVANCED:     "Advanced",
 }
 
 const LEVEL_COLOR: Record<string, string> = {
   BEGINNER:     "bg-emerald-600/10 text-emerald-700",
   INTERMEDIATE: "bg-amber-500/10 text-amber-700",
   ADVANCED:     "bg-red-600/10 text-red-700",
-}
-
-const CATEGORY_LABEL: Record<string, string> = {
-  SHORT_COURSE: "Short Course",
-  WEBINAR:      "Webinar",
-  MASTERCLASS:  "Masterclass",
-  CONFERENCE:   "Conference",
-  WORKSHOP:     "Workshop",
 }
 
 type DurationBucket = "LT1" | "1to3" | "3to5" | "GT5"
@@ -87,81 +60,6 @@ const RECENCY_LABEL: Record<RecencyBucket, string> = {
   PAST_30_180:    "1–6 months ago",
   PAST_180_365:   "6–12 months ago",
   PAST_365_PLUS:  "Over a year ago",
-}
-
-function FilterAccordion({
-  title,
-  options,
-  selected,
-  onToggle,
-  defaultOpen = false,
-}: {
-  title:        string
-  options:      { id: string; label: string; count?: number }[]
-  selected:     string[]
-  onToggle:     (id: string) => void
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = React.useState(defaultOpen)
-
-  return (
-    <div className="border-b border-[#0474C4]/12 last:border-b-0">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between py-3.5 cursor-pointer group"
-      >
-        <span className="font-body text-[0.875rem] capitalize font-semibold text-ink group-hover:text-[#0474C4] transition-colors">
-          {title}
-          {selected.length > 0 && (
-            <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#0474C4]/10 text-[0.6875rem] font-semibold text-[#0474C4]">
-              {selected.length}
-            </span>
-          )}
-        </span>
-        <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`} />
-      </button>
-      {open && (
-        <ul className="flex flex-col gap-1.5 pb-4">
-          {options.length === 0 ? (
-            <li className="font-body text-[0.75rem] text-slate-400">No options available</li>
-          ) : options.map(opt => {
-            const checked = selected.includes(opt.id)
-            return (
-              <li key={opt.id}>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggle(opt.id)}
-                    className="h-3.5 w-3.5 accent-[#0474C4] cursor-pointer"
-                  />
-                  <span className={`font-body text-[0.855rem] ${checked ? "text-ink font-medium" : "text-slate-500 group-hover:text-ink"}`}>
-                    {opt.label}
-                    {typeof opt.count === "number" && (
-                      <span className="ml-1 text-slate-400 font-normal">({opt.count})</span>
-                    )}
-                  </span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
-function pageWindow(current: number, total: number): (number | "…")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  const pages: (number | "…")[] = [1]
-  if (current > 3) pages.push("…")
-  const start = Math.max(2, current - 1)
-  const end   = Math.min(total - 1, current + 1)
-  for (let i = start; i <= end; i++) pages.push(i)
-  if (current < total - 2) pages.push("…")
-  pages.push(total)
-  return pages
 }
 
 const PAGE_SIZE = 12
@@ -460,11 +358,11 @@ const WorkshopArchivePage = () => {
                             {w.type === "FREE" ? "Free" : "Paid"}
                           </Badge>
                           <Badge className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium bg-[#FEF3C7] text-[#B45309] border-0 p-1.5 sm:p-2">
-                            {CATEGORY_LABEL[w.category] ?? w.category}
+                            {WORKSHOP_CATEGORY_LABEL[w.category] ?? w.category}
                           </Badge>
                           {w.level && (
                             <Badge className={`font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.05em] font-medium border-0 p-1.5 sm:p-2 ${LEVEL_COLOR[w.level] ?? "bg-slate-100 text-slate-600"}`}>
-                              {LEVEL_LABEL[w.level] ?? w.level}
+                              {WORKSHOP_LEVEL_LABELS[w.level] ?? w.level}
                             </Badge>
                           )}
                         </div>
@@ -475,8 +373,8 @@ const WorkshopArchivePage = () => {
 
                         <div className="flex flex-col gap-1.5 mt-auto pt-3">
                           {[
-                            { icon: Calendar, val: fmtDate(w.date) },
-                            { icon: Clock,    val: fmtTime(w.startTime, w.endTime, w.timezone) },
+                            { icon: Calendar, val: fmtWorkshopDate(w.date) },
+                            { icon: Clock,    val: fmtWorkshopTime(w.startTime, w.endTime, w.timezone) },
                             { icon: w.medium === "IN_PERSON" ? MapPin : Monitor, val: fmtDelivery(w.medium, w.onlinePlatform, w.venueCity) },
                           ].map(({ icon: Icon, val }) => (
                             <div key={val} className="flex items-center gap-2 min-w-0">

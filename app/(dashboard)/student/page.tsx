@@ -12,6 +12,7 @@ import { StudentHomeSkeleton } from "@/components/ui/skeleton"
 import { TickProgress } from "@/components/ui/TickProgress"
 import NotificationBanner from "@/components/notifications/NotificationBanner"
 import { finishView, type FinishInfo } from "@/lib/finish-state"
+import { fmtDate } from "@/lib/format"
 
 // ── Types (mirrors /api/student/dashboard) ──────────────────────────────────
 
@@ -51,10 +52,6 @@ type DashboardData = {
 }
 
 // ── Formatting ───────────────────────────────────────────────────────────────
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 /** Compact relative time for the activity feed — "3d ago" reads faster than a
  *  date when the whole column is timestamps. */

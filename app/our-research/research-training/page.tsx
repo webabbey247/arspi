@@ -1,4 +1,3 @@
-/* eslint-disable react/no-unescaped-entities */
 import type { Metadata } from "next";
 import Link from "next/link";
 import withLayout from "@/hooks/useLayout";
@@ -22,57 +21,6 @@ research."
         imageUrl="/images/about-arps.webp"
       />
 
-      {/* <section className="py-28 px-20 bg-[#faf8f4] grid grid-cols-[1.3fr_1fr] gap-24 items-center">
-  <div className="relative">
-    <Image
-      src="/images/about-arps.webp"
-      width={700}
-      height={530}
-      alt="Research training session"
-      className="w-full aspect-3/2 object-cover rounded-xs block"
-    />
-    <div className="absolute -inset-3.5 border border-border rounded-xs pointer-events-none" />
-
-    <div className="absolute -bottom-4 -left-4 bg-[#071639] text-[#E8D5A8] py-4.5 px-5.5">
-      <span className="font-heading text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold block">
-        30+
-      </span>
-      <span className="font-body text-[0.6875rem] tracking-[0.05em] font-normal italic text-[rgba(232,213,168,0.55)] block mt-0.75">
-        Training Modules
-      </span>
-    </div>
-  </div>
-
-  <div>
-    <p className="font-body text-[0.75rem] tracking-[0.07em] uppercase font-medium text-[#637AA3] mb-4">
-      What We Offer
-    </p>
-
-    <h2 className="font-heading text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#071639] mb-5">
-      Advanced Research Training for Scholars &amp; Professionals
-    </h2>
-
-    <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600 max-w-150">
-      The Research Methods and Academic Writing Division provides advanced
-      training programs for scholars, researchers, and professionals seeking
-      to strengthen their research design, analytical skills, and scholarly
-      communication.
-      <br /><br />
-      Our programmes cover the full research cycle — from designing a study
-      and collecting data to analysing findings and publishing results — with
-      a strong focus on practical, applied learning that participants can use
-      immediately in their work.
-    </p>
-
-    <div className="mt-8">      
-       <Link href="#focus"
-        className="btn-dark no-underline inline-block py-3.5 px-8 font-body text-[0.8125rem] tracking-[0.07em] uppercase font-medium rounded-xs cursor-pointer transition-all duration-250"
-      >
-        View Focus Areas
-      </Link>
-    </div>
-  </div>
-</section> */}
       <section className="py-12 sm:py-16 md:py-20 lg:py-28 px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 bg-[#F9F9FB]">
         <div className="mb-10 sm:mb-12 md:mb-16 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 md:gap-16 md:items-end">
           <div>

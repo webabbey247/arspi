@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import {
   createProject,
   getProjects,
   getProjectDivisions,
   getProjectDepartments,
   getProjectServiceList,
-  slugify,
   ProjectStatus,
 } from "@/services/project.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const personSchema = z.object({
   imageUrl: z.string().nullable().optional(),
@@ -53,10 +53,8 @@ function toDate(v: string | null | undefined): Date | null | undefined {
  */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const statusRaw = searchParams.get("status") ?? undefined
@@ -80,10 +78,8 @@ export async function GET(req: NextRequest) {
 /** POST /api/projects — create a project (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

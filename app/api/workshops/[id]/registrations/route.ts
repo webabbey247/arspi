@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getWorkshopRegistrations } from "@/services/workshop.service"
+import { requireApiRole } from "@/lib/guard"
 
 type Context = { params: Promise<{ id: string }> }
 
 /** GET /api/workshops/[id]/registrations — list registrations for a workshop (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id }      = await params
     const registrations = await getWorkshopRegistrations(id)

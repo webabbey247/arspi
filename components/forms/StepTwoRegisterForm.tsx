@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { roleOptions } from "@/lib/data";
+import { roleOptions } from "@/components/forms/register-options";
 import { useProfile } from "@/hooks/useProfile";
 
 const schema = yup.object({

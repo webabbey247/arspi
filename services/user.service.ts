@@ -1,7 +1,7 @@
 import { db } from "@/lib/db"
-import bcrypt from "bcryptjs"
 import { Role, UserStatus } from "@prisma/client"
 import { revokeOtherSessions } from "@/services/session.service"
+import { hashPassword } from "@/lib/password-hash"
 
 export type { Role, UserStatus }
 
@@ -116,31 +116,6 @@ export async function getUsers(filters?: {
   return rows.map(({ password, ...u }) => ({ ...u, invitePending: !!u.invitedAt && !password }))
 }
 
-export async function getUserById(id: string): Promise<UserRow | null> {
-  return db.user.findUnique({
-    where: { id },
-    select: {
-      id:            true,
-      email:         true,
-      role:          true,
-      status:        true,
-      emailVerified: true,
-      hasProfile:    true,
-      createdAt:     true,
-      profile: {
-        select: {
-          firstName:    true,
-          lastName:     true,
-          avatar:       true,
-          organisation: true,
-          jobTitle:     true,
-        },
-      },
-      _count: { select: { enrollments: true } },
-    },
-  })
-}
-
 export async function getUserDetail(id: string): Promise<UserDetail | null> {
   return db.user.findUnique({
     where: { id },
@@ -226,7 +201,7 @@ export async function adminSetPassword(
   const existing = await db.user.findUnique({ where: { id }, select: { id: true } })
   if (!existing) return { success: false, error: "User not found." }
 
-  const hashed = await bcrypt.hash(newPassword, 12)
+  const hashed = await hashPassword(newPassword)
   await db.user.update({ where: { id }, data: { password: hashed } })
   // An admin resetting someone's password (usually because the account may be
   // compromised) signs that user out everywhere.

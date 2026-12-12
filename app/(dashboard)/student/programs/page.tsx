@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils"
 import { MyLearningSkeleton } from "@/components/ui/skeleton"
 import { TickProgress } from "@/components/ui/TickProgress"
 import { finishView, type FinishInfo } from "@/lib/finish-state"
+import { LEVEL_LABELS } from "@/lib/levels"
+import { verifyPath } from "@/lib/certificate-ref"
 
 type ProgramSummary = {
   enrollmentId: string
@@ -35,10 +37,6 @@ type ProgramSummary = {
 type Filter = "all" | "progress" | "completed" | "favorites" | "archived"
 type Sort   = "recent" | "progress" | "title"
 type View   = "grid" | "list"
-
-const LEVEL_LABELS: Record<string, string> = {
-  BEGINNER: "Beginner", INTERMEDIATE: "Intermediate", ADVANCED: "Advanced",
-}
 
 const SORTS: { id: Sort; label: string }[] = [
   { id: "recent",   label: "Recently enrolled" },
@@ -128,7 +126,7 @@ function CardMenu({
             <Play className="w-3.5 h-3.5 text-[#8A90A6]" /> Continue
           </Link>
           {certificateCode && (
-            <a href={`/verify/${certificateCode}`} target="_blank" rel="noopener noreferrer" className={itemCls} onClick={() => setOpen(false)}>
+            <a href={verifyPath(certificateCode)} target="_blank" rel="noopener noreferrer" className={itemCls} onClick={() => setOpen(false)}>
               <Award className="w-3.5 h-3.5 text-[#8A90A6]" /> View certificate
             </a>
           )}
@@ -309,7 +307,7 @@ function ProgramCard({
 
         {p.certificateCode && (
           <a
-            href={`/verify/${p.certificateCode}`}
+            href={verifyPath(p.certificateCode)}
             target="_blank" rel="noopener noreferrer"
             className="mt-3 w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-[10px] text-[14px] font-bold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 transition-colors no-underline"
           >

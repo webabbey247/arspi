@@ -2,6 +2,7 @@ import "server-only"
 import crypto from "crypto"
 import { db } from "@/lib/db"
 import { sendEmailVerificationEmail } from "@/lib/email"
+import { absoluteAppUrl } from "@/lib/app-url"
 
 const EXPIRES_IN_HOURS = 24
 
@@ -26,7 +27,7 @@ export async function sendVerificationEmail(userId: string): Promise<void> {
     data:  { emailVerificationToken: hashToken(rawToken), emailVerificationExpires: expires },
   })
 
-  const verifyLink = `${process.env.NEXTAUTH_URL}/email-verification?token=${rawToken}`
+  const verifyLink = absoluteAppUrl(`/email-verification?token=${rawToken}`)
   await sendEmailVerificationEmail(user.email, verifyLink)
 }
 

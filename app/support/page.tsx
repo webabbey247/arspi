@@ -67,7 +67,7 @@ const faqSections = [
     faqs: [
       { q: "What payment methods do you accept?", a: "We accept Visa, Mastercard, American Express, and PayPal for individual enrolments. Bank transfer is available for institutional invoicing. All payments are processed securely via Stripe." },
       { q: "How do I get a receipt or invoice?", a: "A receipt is automatically emailed after payment. You can also download receipts from Account → Billing → Purchase History at any time." },
-      { q: "Do you offer reduced pricing for low-income countries?", a: "Yes. We offer purchasing power parity (PPP) pricing for participants from low- and middle-income countries. Discounts of 30–60% are available. Contact billing@arpsinstitute.org to apply." },
+      { q: "Do you offer reduced pricing for low-income countries?", a: "Yes. We offer purchasing power parity (PPP) pricing for participants from low- and middle-income countries. Discounts of 30–60% are available. Contact billing@iarps.com to apply." },
     ],
   },
 ];
@@ -209,7 +209,7 @@ export default function SupportPage() {
           {/* Contact */}
           <div className="border-t border-sapphire/20 pt-5">
             <div className="font-serif text-sm text-ink mb-2">Contact Support</div>
-            <a href="mailto:support@arpsinstitute.org" className="text-sapphire text-sm hover:text-ink transition-colors">support@iarps.com</a>
+            <a href="mailto:support@iarps.com" className="text-sapphire text-sm hover:text-ink transition-colors">support@iarps.com</a>
             <p className="text-[0.74rem] text-slate-400 font-light mt-1 leading-relaxed">Mon–Fri · 8:00 AM – 6:00 PM UTC<br />Response within 24–48 hours</p>
           </div>
         </div>

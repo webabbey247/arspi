@@ -2,10 +2,12 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { ChevronDown, ChevronRight, MapPin, Search, SlidersHorizontal } from "lucide-react"
+import { ChevronRight, SlidersHorizontal } from "lucide-react"
 import withLayout from "@/hooks/useLayout"
 import PageHero from "@/components/sections/PageHero"
 import ShareJob from "@/components/careers/ShareJob"
+import FilterAccordion from "@/components/listing/FilterAccordion"
+import { pageWindow } from "@/lib/listing"
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -50,83 +52,7 @@ const LEVEL_LABEL: Record<ExperienceLevel, string> = {
 
 // ── Accordion ────────────────────────────────────────────────────────────────
 
-function FilterAccordion({
-  title,
-  options,
-  selected,
-  onToggle,
-  defaultOpen = false,
-}: {
-  title:       string
-  options:     { id: string; label: string }[]
-  selected:    string[]
-  onToggle:    (id: string) => void
-  defaultOpen?: boolean
-}) {
-  const [open, setOpen] = React.useState(defaultOpen)
-
-  return (
-    <div className="border-b border-[#0474C4]/12 last:border-b-0">
-      <button
-        type="button"
-        onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between py-3.5 cursor-pointer group"
-      >
-        <span className="font-body text-[0.875rem] font-semibold text-ink group-hover:text-[#0474C4] transition-colors">
-          {title}
-          {selected.length > 0 && (
-            <span className="ml-2 inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-[#0474C4]/10 text-[0.6875rem] font-semibold text-[#0474C4]">
-              {selected.length}
-            </span>
-          )}
-        </span>
-        <ChevronDown
-          className={`h-4 w-4 text-slate-400 transition-transform ${open ? "rotate-180" : ""}`}
-        />
-      </button>
-      {open && (
-        <ul className="flex flex-col gap-1.5 pb-4">
-          {options.length === 0 ? (
-            <li className="font-body text-[0.75rem] text-slate-400">No options available</li>
-          ) : options.map(opt => {
-            const checked = selected.includes(opt.id)
-            return (
-              <li key={opt.id}>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => onToggle(opt.id)}
-                    className="h-3.5 w-3.5 accent-[#0474C4] cursor-pointer"
-                  />
-                  
-                  <span className={`font-body text-[0.855rem] ${checked ? "text-ink font-medium" : "text-slate-500 group-hover:text-ink"}`}>
-                    {opt.label}
-                  </span>
-                </label>
-              </li>
-            )
-          })}
-        </ul>
-      )}
-    </div>
-  )
-}
-
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-/** Build a windowed page list with ellipses around the current page */
-function pageWindow(current: number, total: number): (number | "…")[] {
-  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1)
-  const pages: (number | "…")[] = [1]
-  if (current > 3) pages.push("…")
-  const start = Math.max(2, current - 1)
-  const end   = Math.min(total - 1, current + 1)
-  for (let i = start; i <= end; i++) pages.push(i)
-  if (current < total - 2) pages.push("…")
-  pages.push(total)
-  return pages
-}
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -135,10 +61,6 @@ const PAGE_SIZE = 20
 const CareersPage = () => {
   const [careers, setCareers] = React.useState<PublicCareer[]>([])
   const [loading, setLoading] = React.useState(true)
-
-  // Search inputs
-  const [keywordQuery,  setKeywordQuery]  = React.useState("")
-  const [locationQuery, setLocationQuery] = React.useState("")
 
   // Accordion checkbox filters
   const [departmentFilter, setDepartmentFilter] = React.useState<string[]>([])
@@ -172,18 +94,7 @@ const CareersPage = () => {
   )
 
   function passesFilters(c: PublicCareer): boolean {
-    const kw = keywordQuery.trim().toLowerCase()
-    const lq = locationQuery.trim().toLowerCase()
-    const matchesKeyword = !kw
-      || c.title.toLowerCase().includes(kw)
-      || c.department.toLowerCase().includes(kw)
-      || TYPE_LABEL[c.type].toLowerCase().includes(kw)
-      || LEVEL_LABEL[c.experienceLevel].toLowerCase().includes(kw)
-    const matchesLocationQuery = !lq || c.location.toLowerCase().includes(lq)
-
-    return matchesKeyword
-      && matchesLocationQuery
-      && (departmentFilter.length === 0 || departmentFilter.includes(c.department))
+    return (departmentFilter.length === 0 || departmentFilter.includes(c.department))
       && (experienceFilter.length === 0 || experienceFilter.includes(c.experienceLevel))
       && (typeFilter.length === 0       || typeFilter.includes(c.type))
       && (locationFilter.length === 0   || locationFilter.includes(c.location))
@@ -198,7 +109,6 @@ const CareersPage = () => {
 
   // Reset to page 1 when any filter changes
   React.useEffect(() => { setPage(1) }, [
-    keywordQuery, locationQuery,
     departmentFilter, experienceFilter, typeFilter, locationFilter,
   ])
 
@@ -218,52 +128,6 @@ const CareersPage = () => {
                            />
                  
       
-      {/* <section className="bg-[#071639] relative overflow-hidden px-8 md:px-16 py-24 w-full">
-        <div className="absolute inset-0 bg-grid-ink pointer-events-none" />
-        <div className="absolute -top-24 right-0 w-125 h-125 rounded-full bg-[#0474C4]/8 blur-[100px] pointer-events-none" />
-        <div className="relative z-10 max-w-190">
-          <p className="font-body text-[0.75rem] tracking-[0.07em] uppercase font-medium text-[#EBF3FC] inline-flex items-center gap-2">
-            <span className="block w-8 h-px bg-[#EBF3FC]" />
-            Join the team
-          </p>
-          <h1 className="font-heading text-[2.25rem] md:text-[3rem] tracking-[-0.015em] md:tracking-[-0.02em] leading-[1.2] md:leading-[1.1] font-bold text-white">
-            Open <em className="italic text-[#0474C4]">Roles</em>
-            <br />at ARPS Institute
-          </h1>
-          <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] max-w-lg mt-3">
-            Help us build the future of research and learning. Browse current openings and apply directly.
-          </p>
-        </div>
-      </section> */}
-
-      {/* Search container */}
-      {/* <section className="relative w-full -mt-10">
-        <div className="max-w-240 mx-auto p-[2.4rem] bg-[#0474C4]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <label className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                value={keywordQuery}
-                onChange={e => setKeywordQuery(e.target.value)}
-                placeholder="Type to Search: e.g Team Member"
-                className="w-full h-11 pl-9 pr-3 rounded border border-[#0474C4]/20 bg-white font-body text-[0.875rem] text-ink outline-none focus:border-[#0474C4] placeholder:text-slate-400"
-              />
-            </label>
-            <label className="relative">
-              <MapPin className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400 pointer-events-none" />
-              <input
-                type="text"
-                value={locationQuery}
-                onChange={e => setLocationQuery(e.target.value)}
-                placeholder="Zip Code or City, State"
-                className="w-full h-11 pl-9 pr-3 rounded border border-[#0474C4]/20 bg-white font-body text-[0.875rem] text-ink outline-none focus:border-[#0474C4] placeholder:text-slate-400"
-              />
-            </label>
-          </div>
-        </div>
-      </section> */}
-
       {/* Body — sidebar + cards */}
       <section className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 pb-12 sm:pb-14 md:pb-16 w-full mt-8 sm:mt-10">
         <div className="max-w-350 mx-auto flex flex-col lg:flex-row gap-6 sm:gap-7 md:gap-8">

@@ -8,17 +8,14 @@ import { RowActions, RowIcon } from "@/components/admin/AdminKit"
 import type { DropdownItem } from "@/components/ui/DropdownMenu"
 import { useRouter } from "next/navigation"
 import { toast } from "sonner"
-import { facilitatorsPayload as toFacilitatorsPayload } from "@/components/facilitators/types"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import dynamic from "next/dynamic"
-import { type CourseLevel, type Category, type Program, LEVEL_LABELS, LEVEL_COLORS, slugify, fmtDate, fmtPrice, facilitatorSummary } from "./program-shared"
-import { type ProgramFormValues, pickLessonExtras } from "./ProgramEditor"
+import { type Program } from "./program-shared"
 
-/** An empty rich-text editor still holds "<p></p>"; store that as no note. */
-function richOrNull(html: string | undefined): string | null {
-  const text = (html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()
-  return text ? (html ?? "").trim() : null
-}
+import { fmtDate, fmtPrice } from "@/lib/format"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
+import { Category, CourseLevel, LEVEL_COLORS, LEVEL_LABELS, ProgramFormValues, facilitatorSummary } from "@/components/programs/editor/parts"
+import { programPayload } from "@/components/programs/editor/payload"
 
 // The editor is heavy (rich-text editors, form + validation libraries) and
 // only needed once a modal opens, so it loads on demand.
@@ -92,86 +89,24 @@ export default function InstructorProgramsPage() {
   function exportCSV() {
     const headers = ["Title", "Slug", "Category", "Level", "Pricing", "Price", "Facilitators", "Enrolled", "Featured", "Created"]
     const rows = filteredPrograms.map(p => [
-      `"${p.title.replace(/"/g, '""')}"`,
+      p.title,
       p.slug,
       p.category?.name ?? "",
       LEVEL_LABELS[p.level],
       p.pricing,
       fmtPrice(p.price, p.pricing),
-      `"${facilitatorSummary(p).replace(/"/g, '""')}"`,
+      facilitatorSummary(p),
       String(p._count.enrollments),
       p.featured ? "Yes" : "No",
       fmtDate(p.createdAt),
     ])
-    const csv  = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-    const url  = URL.createObjectURL(blob)
-    const a    = document.createElement("a")
-    a.href = url; a.download = `my-programs-${new Date().toISOString().slice(0, 10)}.csv`; a.click()
-    URL.revokeObjectURL(url)
-  }
-
-  function filterArr(arr: string[]): string[] | null {
-    const f = arr.filter(s => s.trim())
-    return f.length > 0 ? f : null
+    downloadCsvRows(datedCsvName("my-programs"), headers, rows)
   }
 
   async function handleSaveProgram(values: ProgramFormValues) {
     const editing = programModal !== "create" ? programModal : null
 
-    const curriculumPayload = values.curriculum
-      .filter(m => m.title.trim())
-      .map(m => ({
-        id:    m.id || crypto.randomUUID(),
-        title: m.title,
-        desc:  m.desc || null,
-        lessons: m.lessons
-          .filter(l => l.title.trim())
-          .map(l => ({
-            id:          l.id || crypto.randomUUID(),
-            title:       l.title,
-            description: l.description || null,
-            orientation: l.orientation || null,
-            blocks:      l.blocks ?? [],
-            ...pickLessonExtras(l as unknown as Record<string, unknown>),
-          })),
-      }))
-
-    // Directory picks carry facilitatorId; the server re-reads them from the directory.
-    const facilitatorsPayload = toFacilitatorsPayload(values.facilitators)
-
-    const faqsPayload = values.faqs.filter(f => f.q.trim())
-
-    const payload = {
-      title:       values.title,
-      slug:        values.slug || slugify(values.title),
-      excerpt:     values.excerpt,
-      thumbnail:   values.thumbnail || null,
-      pricing:     values.pricing,
-      paymentType: values.pricing === "paid" ? (values.paymentType || null) : null,
-      price:       values.pricing === "paid" ? (parseFloat(values.price) || 0) : 0,
-      level:       values.level,
-      categoryId:  values.categoryId || null,
-      featured:    values.featured,
-
-      tagline:    values.tagline    || null,
-      duration:   values.duration   || null,
-      format:     values.format     || null,
-      programFormatId: values.programFormatId || null,
-      startDate:  values.startDate  || null,
-      endDate:    values.endDate    || null,
-      cohortSize: values.cohortSize  ? parseInt(values.cohortSize) : null,
-
-      overview:           values.overview || null,
-      outlineIntro:       values.outlineIntro?.trim() || null,
-      welcomeNote:        richOrNull(values.welcomeNote),
-      targetAudience:     filterArr(values.targetAudience),
-      learningObjectives: filterArr(values.learningObjectives),
-      whatIsIncluded:     filterArr(values.whatIsIncluded),
-      curriculum:         curriculumPayload.length   > 0 ? curriculumPayload   : null,
-      facilitators:       facilitatorsPayload.length > 0 ? facilitatorsPayload : null,
-      faqs:               faqsPayload.length         > 0 ? faqsPayload         : null,
-    }
+    const payload = programPayload(values)
     // A live programme: save to its pending copy, not the programme itself.
     if (editing && editingRevision) {
       const res = await fetch(`/api/instructor/programs/${editing.id}/revision`, {

@@ -9,7 +9,7 @@ import { db } from "@/lib/db"
 import { openSession, isSessionLive, touchSession, revokeSession } from "@/services/session.service"
 import { getAuthEnv } from "@/lib/env"
 import { getSessionSecret } from "@/lib/auth-secret"
-import { signSessionCookie, verifySessionCookie } from "@/lib/session-cookie"
+import { signSessionCookie } from "@/lib/session-cookie"
 import { sessionPayloadSchema } from "@/types/session"
 
 export type { SessionPayload } from "@/types/session"
@@ -273,16 +273,6 @@ export async function getSessionAndRefresh(): Promise<SessionPayload | null> {
   jar.set(env.sessionCookieName, newSessionCookie, { ...cookieOptions, path: "/", maxAge })
 
   return payload
-}
-
-/** Reads the session cookie directly — the cheapest possible check, for
- *  rendering only (e.g. a header that just shows a name). Never falls back to
- *  the access/refresh tokens, so prefer `getSession()` for anything that
- *  gates a route. */
-export async function readDisplaySession(): Promise<SessionPayload | null> {
-  const env = getAuthEnv()
-  const jar = await cookies()
-  return verifySessionCookie(jar.get(env.sessionCookieName)?.value, env.sessionSecret)
 }
 
 /** The refresh cookie's claims, or null. Read-only. */

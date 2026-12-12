@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { db } from "@/lib/db"
-import { computeDurationHours } from "@/services/workshop.service"
+import { computeDurationHours } from "@/lib/workshop-helpers"
+import { requireApiRole } from "@/lib/guard"
 
 /** GET /api/student/workshops — list workshop registrations for the logged-in student */
 export async function GET() {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "USER") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("USER")
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const registrations = await db.workshopRegistration.findMany({
       where: {

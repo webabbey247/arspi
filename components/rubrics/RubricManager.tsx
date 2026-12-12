@@ -10,6 +10,7 @@ import RubricBuilder, { type BuilderTarget } from "@/components/rubrics/RubricBu
 import { RubricPreviewButton, loadRubricLibrary } from "@/components/rubrics/RubricPicker"
 import type { RubricListItem } from "@/services/rubric.service"
 import { contentOf, type RubricStatus, type RubricVersionView } from "@/lib/rubric"
+import { fmtDate } from "@/lib/format"
 
 const STATUS_PILL: Record<RubricStatus, string> = {
   ACTIVE:   "bg-emerald-50 text-emerald-700",
@@ -18,10 +19,6 @@ const STATUS_PILL: Record<RubricStatus, string> = {
 }
 
 type Filter = "all" | "ACTIVE" | "DRAFT" | "ARCHIVED"
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 /**
  * Programs → Rubrics. The library of reusable marking rubrics: create, edit,

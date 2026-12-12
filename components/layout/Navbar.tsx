@@ -5,18 +5,15 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, X, ChevronDown, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { navLinks, type NavItem } from "@/lib/data";
+import { navLinks, type NavItem } from "@/lib/site-nav";
+import Logo from "@/components/brand/Logo"
+import { roleHome } from "@/lib/roles"
+import { logout } from "@/lib/auth-client"
 
 type SessionInfo = {
   role:      "ADMIN" | "INSTRUCTOR" | "USER"
   firstName: string | null
   email:     string
-}
-
-const DASHBOARD_HREF: Record<string, string> = {
-  ADMIN:      "/administrator",
-  INSTRUCTOR: "/instructor",
-  USER:       "/student",
 }
 
 function getInitials(session: SessionInfo) {
@@ -38,11 +35,6 @@ function NavAvatarDropdown({ session }: { session: SessionInfo }) {
     document.addEventListener("mousedown", h)
     return () => document.removeEventListener("mousedown", h)
   }, [])
-
-  async function logout() {
-    const resp = await fetch("/api/auth/logout", { method: "POST" })
-    window.location.href = resp.redirected ? resp.url : "/login"
-  }
 
   return (
     <div ref={ref} className="relative">
@@ -76,7 +68,7 @@ function NavAvatarDropdown({ session }: { session: SessionInfo }) {
             </p>
           </div>
           <Link
-            href={DASHBOARD_HREF[session.role] ?? "/"}
+            href={roleHome(session.role)}
             onClick={() => setOpen(false)}
             className="w-full flex items-center gap-2.5 px-3.5 py-2 font-body text-[0.8125rem] tracking-[0em] font-normal text-[#6B6560] hover:bg-[#FAFAF9] hover:text-[#1A1916] transition-colors no-underline"
           >
@@ -176,12 +168,7 @@ export function Navbar() {
       <div className="w-full flex items-center justify-between gap-3 px-4 sm:px-6 md:px-8 lg:px-16">
 
         <Link href="/" className="flex items-center gap-2.5 shrink-0 no-underline min-w-0">
-          <div className="w-8 h-8 border-[1.5px] border-[#0474C4] rounded-full flex items-center justify-center font-heading text-lg font-medium text-[#0474C4] shrink-0">
-            A
-          </div>
-          <span className="font-heading text-base sm:text-lg lg:text-xl tracking-[-0.005em] leading-[1.3] font-medium text-[#0474C4] truncate">
-            ARPS Institute
-          </span>
+          <Logo priority className="h-9 sm:h-10 w-auto" />
         </Link>
 
         {/* Desktop nav */}
@@ -293,7 +280,7 @@ export function Navbar() {
             <div className="flex flex-col sm:flex-row gap-2 pt-4 mt-2 border-t border-[#5379AE]/15">
               {session ? (
                 <Link
-                  href={DASHBOARD_HREF[session.role] ?? "/"}
+                  href={roleHome(session.role)}
                   className="flex-1 text-center py-2.5 rounded bg-[#0474C4] hover:bg-[#06457F] text-white text-[0.875rem] font-medium no-underline transition-colors"
                   onClick={() => setMobileOpen(false)}
                 >

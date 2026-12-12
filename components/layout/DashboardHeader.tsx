@@ -4,28 +4,15 @@ import React, { useState, useRef, useEffect } from 'react'
 import Link from 'next/link'
 import { Menu } from 'lucide-react'
 import NotificationBell from './NotificationBell'
+import { BrandMark } from "@/components/brand/Logo"
 import type { SessionPayload } from "@/types/session"
-
-async function logout() {
-  ['staff_name', 'staff_role'].forEach(k => localStorage.removeItem(k))
-  const resp = await fetch('/api/auth/logout', { method: 'POST' })
-  window.location.href = resp.redirected ? resp.url : '/login'
-}
+import { logout } from "@/lib/auth-client"
 
 export function userInitials(user: SessionPayload) {
   return [user?.firstName, user?.lastName]
     .filter(Boolean)
     .map((n) => n![0].toUpperCase())
     .join("") || user.email[0].toUpperCase()
-}
-
-/** LMS brand mark — gradient tile with the institute initials. */
-export function BrandMark({ className = "w-[42px] h-[42px] text-[15px]" }: { className?: string }) {
-  return (
-    <span className={`grid place-items-center rounded-[12px] bg-[linear-gradient(145deg,#2C2368,#6655DF)] text-white font-extrabold shrink-0 ${className}`}>
-      AI
-    </span>
-  )
 }
 
 /** Logout confirmation — shared by the sidebar role card and the mobile header. */
@@ -96,7 +83,7 @@ const DashboardHeader = ({
         >
           <Menu className="w-5 h-5" />
         </button>
-        <BrandMark className="w-8 h-8 text-[12px] rounded-[10px]" />
+        <BrandMark className="w-8 h-8 rounded-[10px]" />
         <b className="text-[16px] leading-[1.1] text-[#171C35] truncate">ARPS Institute</b>
       </div>
 

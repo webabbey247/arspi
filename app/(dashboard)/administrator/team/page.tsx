@@ -1,10 +1,13 @@
 "use client"
 
-import { useState, useEffect, useCallback, useRef } from "react"
+import { useState, useEffect, useCallback } from "react"
 import Image from "next/image"
-import { useUploadThing } from "@/lib/uploadthing-client"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { AdminPageHeader, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { fmtDate } from "@/lib/format"
+import { toast } from "sonner"
+import { useImageUpload } from "@/hooks/useImageUpload"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -34,24 +37,6 @@ const CATEGORY_OPTIONS: { id: TeamCategory; label: string }[] = [
 
 // ── Confirm dialog ────────────────────────────────────────────────────────────
 
-function ConfirmDialog({
-  message, onConfirm, onCancel,
-}: {
-  message: string; onConfirm: () => void; onCancel: () => void
-}) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Delete</button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
 // ── Cover image upload ───────────────────────────────────────────────────────
 
 function CoverUpload({
@@ -59,22 +44,7 @@ function CoverUpload({
 }: {
   value: string; onChange: (url: string) => void
 }) {
-  const [uploading, setUploading] = useState(false)
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
+  const { uploading, pick, input } = useImageUpload(onChange)
 
   return (
     <div className="flex flex-col gap-2">
@@ -100,13 +70,13 @@ function CoverUpload({
       )}
       <button
         type="button"
-        onClick={() => inputRef.current?.click()}
+        onClick={pick}
         disabled={uploading}
         className="px-3 py-1.5 rounded text-[12px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer w-fit"
       >
         {uploading ? "Uploading…" : value ? "Replace cover" : "Upload cover"}
       </button>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      {input}
     </div>
   )
 }
@@ -272,10 +242,6 @@ function MemberDrawer({
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
-
 export default function AdminTeamPage() {
   const [members, setMembers]   = useState<TeamMember[]>([])
   const [total, setTotal]       = useState(0)
@@ -331,7 +297,7 @@ export default function AdminTeamPage() {
     const res = await fetch(`/api/admin/team/${toDelete.id}`, { method: "DELETE" })
     if (!res.ok && res.status !== 204) {
       const data = await res.json()
-      alert(data.error ?? "Failed to delete.")
+      toast.error(data.error ?? "Failed to delete.")
     }
     setToDelete(null)
     await fetchMembers()

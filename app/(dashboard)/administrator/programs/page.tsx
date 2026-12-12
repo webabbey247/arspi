@@ -5,7 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { toast } from "sonner"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, EmptyState, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { AdminPageHeader, EmptyState, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
 import type { DropdownItem } from "@/components/ui/DropdownMenu"
 import { useRouter } from "next/navigation"
 import RubricManager from "@/components/rubrics/RubricManager"
@@ -13,14 +13,13 @@ import FacilitatorsManager from "@/components/facilitators/FacilitatorsManager"
 import { DEFAULT_PROGRAMME_FACILITATOR, facilitatorsPayload as toFacilitatorsPayload } from "@/components/facilitators/types"
 import AssignReviewModal from "@/components/admin/AssignReviewModal"
 import dynamic from "next/dynamic"
-import { type CourseLevel, type CourseStatus, type Category, type Program, type Tab, type Lookup, type LookupKind, LOOKUP_LABEL, LOOKUP_ENDPOINT, LOOKUP_RESPONSE_KEY, LEVEL_LABELS, LEVEL_COLORS, slugify, fmtDate, fmtPrice, instructorName, facilitatorSummary, inputCls, ConfirmDialog, intOr } from "./program-shared"
-import { type ProgramFormValues } from "./ProgramEditor"
+import { type CourseStatus, type Program, type Tab, type Lookup, type LookupKind, LOOKUP_LABEL, LOOKUP_ENDPOINT, LOOKUP_RESPONSE_KEY, instructorName, intOr } from "./program-shared"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 
-/** An empty rich-text editor still holds "<p></p>"; store that as no note. */
-function richOrNull(html: string | undefined): string | null {
-  const text = (html ?? "").replace(/<[^>]*>/g, "").replace(/&nbsp;/g, " ").trim()
-  return text ? (html ?? "").trim() : null
-}
+import { fmtDate, fmtPrice } from "@/lib/format"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
+import { Category, CourseLevel, LEVEL_COLORS, LEVEL_LABELS, ProgramFormValues, facilitatorSummary } from "@/components/programs/editor/parts"
+import { programPayload } from "@/components/programs/editor/payload"
 
 // The editor is heavy (rich-text editors, form + validation libraries) and
 // only needed once a modal opens, so it loads on demand.
@@ -409,102 +408,40 @@ export default function AdminProgramsPage() {
   function exportCSV() {
     const headers = ["Title", "Slug", "Category", "Level", "Pricing", "Price", "Instructor", "Facilitators", "Enrolled", "Featured", "Created"]
     const rows = filteredPrograms.map(p => [
-      `"${p.title.replace(/"/g, '""')}"`,
+      p.title,
       p.slug,
       p.category?.name ?? "",
       LEVEL_LABELS[p.level],
       p.pricing,
       fmtPrice(p.price, p.pricing),
       instructorName(p),
-      `"${facilitatorSummary(p).replace(/"/g, '""')}"`,
+      facilitatorSummary(p),
       String(p._count.enrollments),
       p.featured ? "Yes" : "No",
       fmtDate(p.createdAt),
     ])
-    const csv  = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-    const url  = URL.createObjectURL(blob)
-    const a    = document.createElement("a")
-    a.href = url; a.download = `programs-${new Date().toISOString().slice(0, 10)}.csv`; a.click()
-    URL.revokeObjectURL(url)
+    downloadCsvRows(datedCsvName("programs"), headers, rows)
   }
 
   // ── Program CRUD ──────────────────────────────────────────────────────────
 
-  function filterArr(arr: string[]): string[] | null {
-    const f = arr.filter(s => s.trim())
-    return f.length > 0 ? f : null
-  }
-
   async function handleSaveProgram(values: ProgramFormValues) {
     const editing = programModal !== "create" && programModal !== "ai" ? programModal : null
 
-    const curriculumPayload = values.curriculum
-      .filter(m => m.title.trim())
-      .map(m => ({
-        id:    m.id || crypto.randomUUID(),
-        title: m.title,
-        desc:  m.desc || null,
-        lessons: m.lessons
-          .filter(l => l.title.trim())
-          .map(l => ({
-            id:          l.id || crypto.randomUUID(),
-            title:       l.title,
-            description: l.description || null,
-            orientation: l.orientation || null,
-            blocks:      l.blocks ?? [],
-            // Was omitted here, so an authored duration was discarded on every
-            // save and the player silently fell back to its estimate.
-            estimatedMinutes: l.estimatedMinutes ?? null,
-            ...(l.focus        && { focus:        l.focus }),
-            ...(l.brief        && { brief:        l.brief }),
-            ...(l.mustCover?.length    && { mustCover:    l.mustCover }),
-            ...(l.mustNotCover?.length && { mustNotCover: l.mustNotCover }),
-          })),
-      }))
-
-    // Directory picks carry facilitatorId; the server re-reads them from the directory.
-    const facilitatorsPayload = toFacilitatorsPayload(values.facilitators)
-
-    const faqsPayload = values.faqs.filter(f => f.q.trim())
-
+    const base = programPayload(values)
+    const analytics = values.predefinedAnalytics
     const payload = {
-      title:       values.title,
-      slug:        values.slug || slugify(values.title),
-      excerpt:     values.excerpt,
-      thumbnail:   values.thumbnail || null,
-      pricing:     values.pricing,
-      paymentType: values.pricing === "paid" ? (values.paymentType || null) : null,
-      price:       values.pricing === "paid" ? (parseFloat(values.price) || 0) : 0,
-      level:       values.level,
-      categoryId:  values.categoryId || null,
-      featured:    values.featured,
-      predefinedAnalytics: values.predefinedAnalytics,
-      ...(programModal === "ai" && !editing && { status: "DRAFT" as const }),
-
-      programFormatId:  values.programFormatId  || null,
-
-      tagline:        values.tagline       || null,
-      duration:       values.duration      || null,
-      format:         values.format        || null,
-      startDate:      values.startDate     || null,
-      endDate:        values.endDate       || null,
-      cohortSize:     values.cohortSize     ? parseInt(values.cohortSize)    : null,
-      rating:         values.predefinedAnalytics && values.rating         ? parseFloat(values.rating)       : null,
-      reviewCount:    values.predefinedAnalytics && values.reviewCount    ? parseInt(values.reviewCount)    : null,
-      enrolledCount:  values.predefinedAnalytics && values.enrolledCount  ? parseInt(values.enrolledCount)  : null,
-      countriesCount: values.predefinedAnalytics && values.countriesCount ? parseInt(values.countriesCount) : null,
-
-      overview:           values.overview || null,
-      outlineIntro:       values.outlineIntro?.trim() || null,
-      welcomeNote:        richOrNull(values.welcomeNote),
-      targetAudience:     filterArr(values.targetAudience),
-      learningObjectives: filterArr(values.learningObjectives),
-      whatIsIncluded:     filterArr(values.whatIsIncluded),
-      curriculum:         curriculumPayload.length   > 0 ? curriculumPayload   : null,
+      ...base,
       // Never null: a programme without authored facilitators is credited to
       // the institute rather than showing nobody.
-      facilitators:       facilitatorsPayload.length > 0 ? facilitatorsPayload : toFacilitatorsPayload([DEFAULT_PROGRAMME_FACILITATOR]),
+      facilitators: base.facilitators ?? toFacilitatorsPayload([DEFAULT_PROGRAMME_FACILITATOR]),
+      ...(programModal === "ai" && !editing && { status: "DRAFT" as const }),
+
+      predefinedAnalytics: analytics,
+      rating:         analytics && values.rating         ? parseFloat(values.rating)       : null,
+      reviewCount:    analytics && values.reviewCount    ? parseInt(values.reviewCount)    : null,
+      enrolledCount:  analytics && values.enrolledCount  ? parseInt(values.enrolledCount)  : null,
+      countriesCount: analytics && values.countriesCount ? parseInt(values.countriesCount) : null,
 
       gradingEnabled:          values.gradingEnabled,
       quizWeight:              intOr(values.quizWeight, 50),
@@ -514,7 +451,6 @@ export default function AdminProgramsPage() {
       maxQuizAttempts:         intOr(values.maxQuizAttempts, 3),
       attemptCooldownHours:    intOr(values.attemptCooldownHours, 24),
       maxProjectResubmissions: intOr(values.maxProjectResubmissions, 2),
-      faqs:               faqsPayload.length         > 0 ? faqsPayload         : null,
     }
     const res  = await fetch(editing ? `/api/programs/${editing.id}` : "/api/programs", {
       method:  editing ? "PUT" : "POST",
@@ -533,7 +469,7 @@ export default function AdminProgramsPage() {
     const res = await fetch(`/api/programs/${deleteProgram.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete program.")
+      toast.error(d.error ?? "Failed to delete program.")
       return
     }
     setDeleteProgram(null)
@@ -654,7 +590,7 @@ export default function AdminProgramsPage() {
     const res = await fetch(`/api/programs/categories/${deleteCategory.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json()
-      alert(d.error ?? "Failed to delete.")
+      toast.error(d.error ?? "Failed to delete.")
       return
     }
     setDeleteCategory(null)
@@ -716,7 +652,7 @@ export default function AdminProgramsPage() {
     const res = await fetch(`${LOOKUP_ENDPOINT[kind]}/${ctx.toDelete.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete.")
+      toast.error(d.error ?? "Failed to delete.")
       return
     }
     ctx.setToDelete(null)
@@ -1353,9 +1289,7 @@ export default function AdminProgramsPage() {
           initialValues={programModal === "ai" ? aiDraft ?? undefined : undefined}
           aiGenerated={programModal === "ai"}
           categories={categories}
-          levels={levels}
           formats={formats}
-          pricingOptions={pricingList}
           onSave={handleSaveProgram}
           onClose={() => { setProgramModal(null); setAiDraft(null) }}
         />

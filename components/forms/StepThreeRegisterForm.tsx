@@ -13,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { visibilityOptions } from "@/lib/data";
+import { visibilityOptions } from "@/components/forms/register-options";
 import { useInterests } from "@/hooks/useInterests";
 
 const StepThreeRegisterForm = ({

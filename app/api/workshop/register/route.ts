@@ -1,8 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { workshopSchema } from "@/lib/validators/workshop"
-import { registerForWorkshop, getWorkshopById, computeDurationHours, normalizeFacilitators } from "@/services/workshop.service"
+import { registerForWorkshop, getWorkshopById, sendWorkshopConfirmation } from "@/services/workshop.service"
 import type { WorkshopRegistrationPayload } from "@/lib/validators/workshop"
-import { sendWorkshopConfirmationEmail } from "@/lib/email"
 import { getSession } from "@/lib/session"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { isStaffRole, STAFF_REGISTRATION_MESSAGE } from "@/lib/enrolment"
@@ -76,25 +75,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 500 })
     }
 
-    // Send confirmation email (non-blocking — don't fail the request if email fails)
-    sendWorkshopConfirmationEmail(validated.email, {
-      firstName:      validated.firstName,
-      workshopTitle,
-      workshopDate,
-      workshopTime,
-      fee,
-      isConfirmed:    !requirePayment,
-      category:       workshop?.category,
-      level:          workshop?.level,
-      duration:       computeDurationHours(workshop?.startTime, workshop?.endTime) ?? undefined,
-      facilitators:   normalizeFacilitators(workshop?.facilitators).map(f => f.fullName),
-      medium:         workshop?.medium,
-      onlinePlatform: workshop?.onlinePlatform,
-      onlineLink:     workshop?.onlineLink,
-      venueAddress:   workshop?.venueAddress,
-      venueCity:      workshop?.venueCity,
-      venueCountry:   workshop?.venueCountry,
-    }).catch(err => console.error("[workshop-confirmation-email]", err))
+    sendWorkshopConfirmation({ email: validated.email, firstName: validated.firstName, workshopTitle, workshopDate, workshopTime, fee }, workshop, !requirePayment)
 
     return NextResponse.json(
       { message: requirePayment ? "Registration submitted! Proceed to payment." : "You're registered! Check your email for confirmation." },

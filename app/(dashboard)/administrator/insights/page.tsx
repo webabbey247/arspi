@@ -3,9 +3,15 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import dynamic from "next/dynamic"
 import Image from "next/image"
-import { useUploadThing } from "@/lib/uploadthing-client"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { slugify } from "@/lib/slug"
+import { fmtDate } from "@/lib/format"
+import { downloadCsvRows, datedCsvName } from "@/lib/csv"
+import { toast } from "sonner"
+import ImageUploadField from "@/components/ui/ImageUploadField"
+import { useImageUpload } from "@/hooks/useImageUpload"
 
 // Load Tiptap editor client-side only (uses browser APIs)
 const RichTextEditor = dynamic(() => import("@/components/ui/RichTextEditor"), { ssr: false })
@@ -52,19 +58,6 @@ type Tab = "insights" | "authors" | "categories"
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
-
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
-
 // ── Badge ─────────────────────────────────────────────────────────────────────
 
 function StatusBadge({ published, onClick, loading }: { published: boolean; onClick?: () => void; loading?: boolean }) {
@@ -97,87 +90,10 @@ function StatusBadge({ published, onClick, loading }: { published: boolean; onCl
 
 // ── Confirm dialog ────────────────────────────────────────────────────────────
 
-function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Delete</button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-// ── Cover image upload field ──────────────────────────────────────────────────
-
-function CoverImageUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const [uploading, setUploading] = useState(false)
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      {value && (
-        <div className="relative w-full h-32 rounded-[10px] overflow-hidden border border-[#DFE2ED]">
-          <Image src={value} alt="Cover" fill className="object-cover" />
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 cursor-pointer"
-          >
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-      )}
-      <button
-        type="button"
-        onClick={() => inputRef.current?.click()}
-        disabled={uploading}
-        className="flex items-center justify-center gap-2 w-full py-2.5 rounded-[10px] text-[13px] font-semibold border border-dashed border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer"
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        {uploading ? "Uploading…" : value ? "Replace image" : "Upload cover image"}
-      </button>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
-    </div>
-  )
-}
-
 // ── Avatar upload field ───────────────────────────────────────────────────────
 
 function AvatarUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const [uploading, setUploading] = useState(false)
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
+  const { uploading, pick, input } = useImageUpload(onChange)
 
   return (
     <div className="flex items-center gap-3">
@@ -189,21 +105,19 @@ function AvatarUpload({ value, onChange }: { value: string; onChange: (url: stri
         </div>
       )}
       <div className="flex flex-col gap-1">
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer">
+        <button type="button" onClick={pick} disabled={uploading} className="px-3 py-1.5 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer">
           {uploading ? "Uploading…" : "Upload photo"}
         </button>
         {value && (
           <button type="button" onClick={() => onChange("")} className="text-[11px] text-red-500 hover:underline cursor-pointer text-left">Remove</button>
         )}
       </div>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      {input}
     </div>
   )
 }
 
 // ── Shared form helpers ───────────────────────────────────────────────────────
-
-const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors resize-none"
 
 function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
@@ -324,7 +238,7 @@ function InsightModal({
 
           {/* Cover image */}
           <Field label="Cover Image">
-            <CoverImageUpload value={form.coverImage} onChange={url => set("coverImage", url)} />
+            <ImageUploadField value={form.coverImage} onChange={url => set("coverImage", url)} label="cover image" />
           </Field>
 
           {/* Title */}
@@ -605,7 +519,7 @@ export default function AdminInsightsPage() {
   function exportCSV() {
     const headers = ["Title", "Slug", "Category", "Author", "Status", "Featured", "Read Time", "Published At", "Created At"]
     const rows = filteredInsights.map(ins => [
-      `"${ins.title.replace(/"/g, '""')}"`,
+      ins.title,
       ins.slug,
       ins.category?.name ?? "",
       ins.author?.name   ?? "",
@@ -615,12 +529,7 @@ export default function AdminInsightsPage() {
       ins.publishedAt ? fmtDate(ins.publishedAt) : "",
       fmtDate(ins.createdAt),
     ])
-    const csv  = [headers.join(","), ...rows.map(r => r.join(","))].join("\n")
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" })
-    const url  = URL.createObjectURL(blob)
-    const a    = document.createElement("a")
-    a.href = url; a.download = `insights-${new Date().toISOString().slice(0, 10)}.csv`; a.click()
-    URL.revokeObjectURL(url)
+    downloadCsvRows(datedCsvName("insights"), headers, rows)
   }
 
   // ── Insight CRUD ─────────────────────────────────────────────────────────────
@@ -669,7 +578,7 @@ export default function AdminInsightsPage() {
     const res = await fetch(`/api/insights/${deleteInsight.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete insight.")
+      toast.error(d.error ?? "Failed to delete insight.")
       return
     }
     setDeleteInsight(null)
@@ -696,7 +605,7 @@ export default function AdminInsightsPage() {
     const res = await fetch(`/api/insights/categories/${deleteCategory.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json()
-      alert(d.error ?? "Failed to delete.")
+      toast.error(d.error ?? "Failed to delete.")
       return
     }
     setDeleteCategory(null)
@@ -729,7 +638,7 @@ export default function AdminInsightsPage() {
     const res = await fetch(`/api/authors/${deleteAuthor.id}`, { method: "DELETE" })
     if (!res.ok) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete author.")
+      toast.error(d.error ?? "Failed to delete author.")
       return
     }
     setDeleteAuthor(null)

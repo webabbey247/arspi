@@ -5,6 +5,7 @@ import Link from "next/link"
 import { toast } from "sonner"
 import { X, Search, Check } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { personName } from "@/lib/person"
 
 type Instructor = {
   id: string
@@ -15,7 +16,7 @@ type Instructor = {
 }
 
 const nameOf = (u: Instructor) =>
-  [u.profile?.firstName, u.profile?.lastName].filter(Boolean).join(" ") || u.email
+  personName(u)
 
 /**
  * "Assign for review": pick the instructor who will review, edit and grade a

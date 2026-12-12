@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
-import { createWorkshop, getWorkshops, slugify, WorkshopCategory, WorkshopType } from "@/services/workshop.service"
+import { createWorkshop, getWorkshops, WorkshopCategory, WorkshopType } from "@/services/workshop.service"
 import { z } from "zod"
-// import type { WorkshopType, WorkshopCategory } from "@prisma/client"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const createSchema = z.object({
   title:       z.string().min(2).max(255),
@@ -44,10 +44,8 @@ const createSchema = z.object({
 /** GET /api/workshops — list workshops (admin only) */
 export async function GET(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { searchParams } = req.nextUrl
     const typeRaw      = searchParams.get("type")
@@ -72,10 +70,8 @@ export async function GET(req: NextRequest) {
 /** POST /api/workshops — create a new workshop (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = createSchema.safeParse(body)

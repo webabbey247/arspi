@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
-import { getInsightById, updateInsight, deleteInsight, slugify } from "@/services/insight.service"
+import { getInsightById, updateInsight, deleteInsight } from "@/services/insight.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   title:      z.string().min(3).max(255).optional(),
@@ -26,10 +27,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/insights/[id] — fetch a single insight (admin only) */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const insight = await getInsightById(id)
@@ -47,10 +46,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/insights/[id] — update an insight (admin only) */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body   = await req.json()
@@ -84,10 +81,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/insights/[id] — delete an insight (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result = await deleteInsight(id)

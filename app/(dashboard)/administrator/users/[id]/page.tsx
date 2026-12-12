@@ -6,10 +6,13 @@ import Image from "next/image"
 import { useForm, type Resolver } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
-import { Check, X } from "lucide-react"
+
 import { cn } from "@/lib/utils"
 import { DetailPageSkeleton } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
+import { fmtDate } from "@/lib/format"
+import { toast } from "sonner"
+import { newPasswordField } from "@/lib/validators/password"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -91,21 +94,12 @@ function initials(profile: UserDetail["profile"], email: string) {
   return fullName(profile, email).slice(0, 2).toUpperCase()
 }
 
-function fmtDate(iso: string) {
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-  })
-}
-
 // ── Password Schema ───────────────────────────────────────────────────────────
 
 type PasswordValues = { newPassword: string; confirmPassword: string }
 
 const passwordSchema = yup.object({
-  newPassword: yup
-    .string()
-    .min(8, "At least 8 characters")
-    .required("Password is required"),
+  newPassword: newPasswordField(),
   confirmPassword: yup
     .string()
     .oneOf([yup.ref("newPassword")], "Passwords do not match")
@@ -161,7 +155,7 @@ function SetPasswordDialog({
           </p>
           <div>
             <label className={labelCls}>New Password</label>
-            <input type="password" {...register("newPassword")} placeholder="Min. 8 characters" className={inputCls} autoComplete="new-password" />
+            <input type="password" {...register("newPassword")} placeholder="8+ chars, A–Z, 0–9, symbol" className={inputCls} autoComplete="new-password" />
             {errors.newPassword && <p className="text-[11px] text-red-500 mt-1">{errors.newPassword.message}</p>}
           </div>
           <div>
@@ -206,14 +200,8 @@ export default function UserDetailPage() {
   const [loading,   setLoading]   = useState(true)
   const [menuOpen,  setMenuOpen]  = useState(false)
   const [pwdOpen,   setPwdOpen]   = useState(false)
-  const [toast,     setToast]     = useState<{ msg: string; ok: boolean } | null>(null)
 
   const menuRef = useRef<HTMLDivElement>(null)
-
-  function showToast(msg: string, ok = true) {
-    setToast({ msg, ok })
-    setTimeout(() => setToast(null), 3500)
-  }
 
   // Close menu on outside click
   useEffect(() => {
@@ -232,12 +220,12 @@ export default function UserDetailPage() {
         const res = await fetch(`/api/admin/users/${id}`)
         if (!res.ok) {
           const err = await res.json().catch(() => ({}))
-          showToast(err.error ?? `Error ${res.status}`, false)
+          toast.error(err.error ?? `Error ${res.status}`)
           return
         }
         setUser(await res.json())
       } catch {
-        showToast("Failed to load user", false)
+        toast.error("Failed to load user")
       } finally {
         setLoading(false)
       }
@@ -258,9 +246,9 @@ export default function UserDetailPage() {
     })
     if (res.ok) {
       setUser(prev => prev ? { ...prev, status: newStatus } : prev)
-      showToast(newStatus === "ACTIVE" ? "Account approved" : "Account disabled")
+      toast.success(newStatus === "ACTIVE" ? "Account approved" : "Account disabled")
     } else {
-      showToast("Failed to update status", false)
+      toast.error("Failed to update status")
     }
   }
 
@@ -271,11 +259,11 @@ export default function UserDetailPage() {
       body:    JSON.stringify({ newPassword: data.newPassword }),
     })
     if (res.ok) {
-      showToast("Password updated successfully")
+      toast.success("Password updated successfully")
       setPwdOpen(false)
     } else {
       const err = await res.json().catch(() => ({}))
-      showToast(err.error ?? "Failed to update password", false)
+      toast.error(err.error ?? "Failed to update password")
     }
   }
 
@@ -299,19 +287,6 @@ export default function UserDetailPage() {
 
   return (
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto space-y-5">
-
-      {/* Toast */}
-      {toast && (
-        <div className={cn(
-          "fixed top-4 right-4 left-4 sm:left-auto z-100 px-4 py-3 rounded-lg shadow-lg text-[13px] font-medium flex items-center gap-2 animate-in fade-in slide-in-from-top-2 duration-150",
-          toast.ok
-            ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-            : "bg-red-50 text-red-600 border border-red-200"
-        )}>
-          {toast.ok ? <Check className="w-3.5 h-3.5" /> : <X className="w-3.5 h-3.5" />}
-          {toast.msg}
-        </div>
-      )}
 
       {/* Page header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

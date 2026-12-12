@@ -1,22 +1,21 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getSession, getCurrentSessionId } from "@/lib/session"
+import { getCurrentSessionId } from "@/lib/session"
 import { changeOwnPassword } from "@/services/profile.service"
 import { revokeOtherSessions } from "@/services/session.service"
+import { newPasswordSchema } from "@/lib/validators/password"
+import { requireApiSession } from "@/lib/guard"
 
 const schema = z.object({
   currentPassword: z.string().min(1, "Current password is required"),
-  newPassword:     z
-    .string()
-    .min(8, "Password must be at least 8 characters")
-    .regex(/[A-Z]/, "Must contain at least one uppercase letter")
-    .regex(/[0-9]/, "Must contain at least one number"),
+  newPassword:     newPasswordSchema,
 })
 
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const guard = await requireApiSession()
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const body   = await req.json()
     const parsed = schema.safeParse(body)

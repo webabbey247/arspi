@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react"
 import type { SubscriptionStatus } from "@/services/subscription.service"
-import { downloadCsv } from "@/lib/csv"
+import { downloadCsv, datedCsvName } from "@/lib/csv"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { RowActions, RowIcon, copyToClipboard, FilterSelect } from "@/components/admin/AdminKit"
 import { toast } from "sonner"
+import { fmtDate } from "@/lib/format"
 
 type SubscriberRow = {
   id: string
@@ -19,13 +20,6 @@ type SubscriberRow = {
 const STATUS_COLORS: Record<SubscriptionStatus, string> = {
   ACTIVE: "bg-emerald-50 text-emerald-700",
   UNSUBSCRIBED: "bg-slate-100 text-slate-600",
-}
-
-function fmtDate(iso: string | null) {
-  if (!iso) return "-"
-  return new Date(iso).toLocaleDateString("en-GB", {
-    day: "2-digit", month: "short", year: "numeric",
-  })
 }
 
 /** Status filter, as the shared pill. The hand-rolled dropdown this replaces
@@ -144,7 +138,7 @@ export default function AdminSubscribersPage() {
             <FilterDropdown value={statusFilter} onChange={setStatusFilter} />
             <button
               onClick={() => downloadCsv(
-                `subscribers-${new Date().toISOString().slice(0, 10)}.csv`,
+                datedCsvName("subscribers"),
                 [
                   { header: "Email",        value: (row: SubscriberRow) => row.email },
                   { header: "Status",       value: (row: SubscriberRow) => row.status === "ACTIVE" ? "Active" : "Unsubscribed" },

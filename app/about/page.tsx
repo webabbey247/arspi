@@ -27,48 +27,6 @@ const AboutPage = () => {
         imageUrl="/images/about-arps.webp"
       />
 
-{/* <section className="bg-[#060D14] grid grid-cols-1 md:grid-cols-2 px-8 md:px-16 lg:px-20 pb-12 md:pb-20  relative overflow-hidden w-full">
-        <div className="absolute inset-0 bg-grid-ink pointer-events-none" />
-        <div className="absolute -top-30 -right-30 w-150 h-150 rounded-full bg-[#0474C4]/8 blur-[100px] pointer-events-none" />
-
-        <div className="relative z-2 flex flex-col gap-6 max-w-175">
-  <p className="font-body text-[0.75rem] tracking-[0.07em] uppercase font-medium text-blue-300 flex items-center gap-3 before:content-[''] before:block before:w-8 before:h-px before:bg-blue-300 before:shrink-0">
-      Who We Are
-    </p>
-
-    <h1 className="font-heading text-[2.25rem] md:text-[3rem] tracking-[-0.015em] md:tracking-[-0.02em] leading-[1.2] md:leading-[1.1] font-bold text-white">
-      A Global Hub for  <em className="italic text-[#0474C4]">Professional Learning </em> &amp; Research Innovation
-    </h1>
-
-            <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] max-w-lg">
-      The Institute for Advanced Research and Professional Studies (ARPS
-      Institute) is a global online institute dedicated to advancing
-      professional education, research capacity, leadership development,
-      and digital innovation across multiple disciplines.
-    </p>
-
-  </div>
-
-   <div className="relative hidden md:flex items-stretch min-h-full w-full">
-            <div className="flex-1 relative overflow-hidden min-h-125">
-              <Image
-                src="/images/hero-banner.webp"
-                alt="Professionals collaborating"
-                height={900}
-                width={400}
-                loading="eager"
-                className="w-full object-cover opacity-[0.65] filter-[grayscale(15%)] block"
-              />
-              <div
-                className="absolute inset-0"
-                style={{
-                  background:
-                    "linear-gradient(to right, #060D14 0%, transparent 40%), linear-gradient(to top, #060D14 0%, transparent 40%)",
-                }}
-              ></div>
-            </div>
-          </div>
-</section> */}
 
 {/* ============ ABOUT SECTION ============ */}
 <section className="px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-12 sm:py-16 md:py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-2 gap-8 md:gap-10 lg:gap-24 items-start bg-white">
@@ -172,14 +130,6 @@ Promotes excellence in professional education and research capacity development 
               priority
             />
           </div>
-          {/* <div className="mt-4 sm:mt-5">
-            <h2 className="font-heading text-xl sm:text-2xl font-semibold text-[#1a1a1a] tracking-tight leading-snug">
-             Professor Bunmi Omodan
-            </h2>
-            <p className="text-sm sm:text-base text-[#444] mt-1 font-light tracking-wide">
-              Chairman and Chief Executive Officer
-            </p>
-          </div> */}
         </div>
 
         {/* Right: Executive Committee + Board of Directors */}

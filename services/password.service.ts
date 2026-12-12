@@ -1,11 +1,11 @@
 import crypto from "crypto"
-import bcrypt from "bcryptjs"
 import { db } from "@/lib/db"
 import { sendPasswordResetEmail } from "@/lib/email"
 import { revokeOtherSessions } from "@/services/session.service"
+import { APP_URL } from "@/lib/app-url"
+import { hashPassword } from "@/lib/password-hash"
 
 const TOKEN_TTL_MS = 60 * 60 * 1000 // 1 hour
-const BASE_URL     = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
 
 // Deterministic SHA-256 so we can index/look up by the hash. The raw token is
 // only emailed; the DB only stores the hash, so a DB read can't be replayed.
@@ -40,7 +40,7 @@ export async function requestPasswordReset(email: string): Promise<void> {
     },
   })
 
-  const resetLink = `${BASE_URL}/reset-password?token=${rawToken}`
+  const resetLink = `${APP_URL}/reset-password?token=${rawToken}`
   await sendPasswordResetEmail(email, resetLink)
 }
 
@@ -63,7 +63,7 @@ export async function resetPassword(rawToken: string, newPassword: string): Prom
     return { success: false, reason: "expired_token" }
   }
 
-  const hashedPassword = await bcrypt.hash(newPassword, 12)
+  const hashedPassword = await hashPassword(newPassword)
 
   await db.$transaction([
     db.user.update({

@@ -96,6 +96,7 @@ model User {
   submittedPrograms     Course[]               @relation("CourseSubmitter")
   authoredRevisions     ProgramRevision[]      @relation("RevisionAuthor")
   reviewedRevisions     ProgramRevision[]      @relation("RevisionReviewer")
+  markedAttendance      WorkshopRegistration[] @relation("WorkshopAttendanceMarker")
 
   @@map("users")
 }
@@ -524,6 +525,9 @@ model Certificate {
   userId     String
   courseId   String
   verifyCode String    @unique @default(cuid())
+  /// Printed on the certificate (ARPS-2026-00042). Shares one sequence with
+  /// workshop certificates, so numbers never clash.
+  number     String    @unique @default(dbgenerated("('ARPS-'::text || to_char(now(), 'YYYY'::text) || '-'::text || lpad((nextval('certificate_number_seq'::regclass))::text, 5, '0'::text))"))
   pdfUrl     String? // URL to generated PDF in S3 / R2
   issuedAt   DateTime  @default(now())
   expiresAt  DateTime? // null = never expires
@@ -1020,6 +1024,7 @@ model Workshop {
   instructor   User?   @relation("WorkshopInstructor", fields: [instructorId], references: [id], onDelete: SetNull)
 
   registrations WorkshopRegistration[]
+  certificates  WorkshopCertificate[]
 
   @@map("workshops")
 }
@@ -1042,8 +1047,34 @@ model WorkshopRegistration {
   workshopId String?
   workshop   Workshop? @relation(fields: [workshopId], references: [id], onDelete: SetNull)
 
+  attendedAt           DateTime?
+  attendanceMarkedById String?
+  attendanceMarkedBy   User?     @relation("WorkshopAttendanceMarker", fields: [attendanceMarkedById], references: [id], onDelete: SetNull)
+
+  certificate WorkshopCertificate?
+
   @@index([workshopId])
   @@map("workshop_registrations")
+}
+
+/// Certificate of participation. Registrants may not have accounts, so what is
+/// printed is kept exactly as issued.
+model WorkshopCertificate {
+  id             String   @id @default(cuid())
+  number         String   @unique @default(dbgenerated("('ARPS-'::text || to_char(now(), 'YYYY'::text) || '-'::text || lpad((nextval('certificate_number_seq'::regclass))::text, 5, '0'::text))"))
+  registrationId String   @unique
+  workshopId     String?
+  recipientName  String
+  email          String
+  workshopTitle  String
+  detailLine     String   @default("")
+  issuedAt       DateTime @default(now())
+
+  registration WorkshopRegistration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  workshop     Workshop?            @relation(fields: [workshopId], references: [id], onDelete: SetNull)
+
+  @@index([workshopId])
+  @@map("workshop_certificates")
 }
 
 // ============================================================

@@ -68,13 +68,6 @@ export function estimateLessonMinutes(lesson: DurationLesson): number {
   return Math.max(1, Math.round(mins))
 }
 
-/** True when the figure came from an author rather than from the content
- *  model. */
-export function isAuthoredDuration(lesson: DurationLesson): boolean {
-  const authored = Number(lesson.estimatedMinutes)
-  return Number.isFinite(authored) && authored > 0
-}
-
 /** Estimated minutes for a whole programme: every lesson in every chapter of
  *  the stored `Course.curriculum` JSON. 0 when it has no lessons. */
 export function curriculumMinutes(curriculum: unknown): number {
@@ -85,6 +78,11 @@ export function curriculumMinutes(curriculum: unknown): number {
     for (const lesson of chapter.lessons as DurationLesson[]) total += estimateLessonMinutes(lesson)
   }
   return total
+}
+
+/** Whole hours for a minute total (at least 1); null when there's nothing. */
+export function hoursFromMinutes(mins: number): number | null {
+  return mins > 0 ? Math.max(1, Math.round(mins / 60)) : null
 }
 
 export function fmtMins(total: number): string {

@@ -3,6 +3,7 @@ import { getOAuthProviders, isOAuthProvider } from "@/lib/oauth/providers"
 import { consumeHandshakeCookies } from "@/lib/oauth/handshake"
 import { findOrCreateOAuthUser, type OAuthUser } from "@/services/oauth.service"
 import { createSession } from "@/lib/session"
+import { roleHome } from "@/lib/roles"
 
 type Context = { params: Promise<{ provider: string }> }
 
@@ -11,12 +12,7 @@ type Context = { params: Promise<{ provider: string }> }
 function resolveDestination(user: OAuthUser): string {
   if (!user.hasProfile) return `/register?step=2&uid=${user.id}`
   if (!user.hasInterests) return `/register?step=3&uid=${user.id}`
-  const roleRoutes: Record<string, string> = {
-    ADMIN:      "/administrator",
-    INSTRUCTOR: "/instructor",
-    USER:       "/student",
-  }
-  return roleRoutes[user.role] ?? "/"
+  return roleHome(user.role)
 }
 
 function failure(req: NextRequest, error: string): NextResponse {

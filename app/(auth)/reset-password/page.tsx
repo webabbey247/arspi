@@ -5,6 +5,7 @@ import { useSearchParams, useRouter } from "next/navigation"
 import { CheckCircle } from "lucide-react"
 import Link from "next/link"
 import ResetPasswordForm from "@/components/forms/ResetPasswordForm"
+import { BrandMark } from "@/components/brand/Logo"
 
 export default function ResetPasswordPage() {
   const searchParams = useSearchParams()
@@ -25,9 +26,7 @@ export default function ResetPasswordPage() {
       <div className="w-full max-w-130">
         {/* Brand */}
         <Link href="/" className="flex items-center justify-center gap-3 no-underline mb-8">
-          <span className="grid place-items-center w-[42px] h-[42px] rounded-[12px] bg-[linear-gradient(145deg,#2C2368,#6655DF)] text-white text-[15px] font-extrabold">
-            AI
-          </span>
+          <BrandMark />
           <b className="text-[19px] leading-[1.1] text-[#171C35]">ARPS Institute</b>
         </Link>
 

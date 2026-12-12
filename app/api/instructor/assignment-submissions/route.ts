@@ -3,6 +3,7 @@ import { requireStaff } from "@/lib/guard"
 import { db } from "@/lib/db"
 import { collectAssignments } from "@/services/assignment.service"
 import { getCurrentVersions, getVersionsById } from "@/services/rubric.service"
+import { personName } from "@/lib/person"
 
 /** GET /api/instructor/assignment-submissions — the in-lesson assignment
  *  review queue. An instructor sees only their own programmes; an admin sees
@@ -77,7 +78,7 @@ export async function GET(req: NextRequest) {
         markingDraft: s.markingDraft,
         student: {
           id: s.user.id,
-          name: [s.user.profile?.firstName, s.user.profile?.lastName].filter(Boolean).join(" ") || s.user.email,
+          name: personName(s.user),
           email: s.user.email,
         },
       }}),

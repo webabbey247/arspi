@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server"
 import { recomputeCourseGradesForAll } from "@/services/assessment.service"
-import { getSession } from "@/lib/session"
-import { getProgramById, getProgramBySlug, updateProgram, slugify } from "@/services/program.service"
+import { getProgramById, getProgramBySlug, updateProgram } from "@/services/program.service"
 import { instructorProgramSchema } from "@/lib/program-edit"
 import { activeLearnerCount } from "@/services/program-revision.service"
 import { resolveFacilitatorSelection } from "@/services/facilitator.service"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = instructorProgramSchema
 
@@ -20,10 +21,9 @@ async function assertOwnership(id: string, instructorId: string) {
 /** GET /api/instructor/programs/[id] */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
     const { id } = await params
     const check  = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
@@ -37,10 +37,9 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/instructor/programs/[id] */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
     const { id }  = await params
     const check   = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })

@@ -1,6 +1,14 @@
 import { db } from "@/lib/db"
 import { issueCertificate } from "@/services/certificate.service"
 import { hasPassedCourse } from "@/services/assessment.service"
+import { isLessonDone, isChapterDone, lessonTakesSubmission, progressPct } from "@/lib/curriculum-progress"
+
+// The completion rules live in lib/curriculum-progress so the course player
+// and the server gate on the same definition. Re-exported under the names
+// server callers already use.
+export { lessonTakesSubmission, progressPct }
+export const isLessonComplete  = isLessonDone
+export const isChapterComplete = isChapterDone
 
 // ── Curriculum shape (mirrors the JSON stored on Course.curriculum) ────────────
 
@@ -22,6 +30,15 @@ export function collectLessonIds(curriculum: unknown): string[] {
     }
   }
   return ids
+}
+
+/** How many of a course's current lessons are done. Completed ids for lessons
+ *  since removed from the curriculum don't count, so this never exceeds
+ *  `lessonIds.length` (and progress never passes 100%). */
+export function countCompletedLessons(lessonIds: string[], completedIds: unknown): number {
+  if (!Array.isArray(completedIds)) return 0
+  const done = new Set(completedIds)
+  return lessonIds.filter(id => done.has(id)).length
 }
 
 /** Every quiz content-block id in a lesson, keyed by lesson id. Lessons with no
@@ -74,22 +91,6 @@ export function findQuizBlock(
  *  lesson-completion PATCH. */
 export function lessonRequiresQuiz(lesson: CurriculumLesson | null): boolean {
   return !!lesson?.blocks?.some(b => b?.type === "quiz" && b?.id)
-}
-
-/** A lesson is "complete": for a quiz-bearing lesson, every quiz block in it
- *  has been answered correctly; otherwise, it's in completedIds. Mirrors the
- *  client's isLessonDone() — kept here so server-side gating checks use the
- *  exact same definition instead of a second, potentially-drifting copy. */
-export function isLessonComplete(lesson: CurriculumLesson, completedIds: Set<string>, passedQuizIds: Set<string>): boolean {
-  if (!lesson.id) return false
-  const quizIds = (lesson.blocks ?? []).filter(b => b?.type === "quiz" && b.id).map(b => b!.id!)
-  if (quizIds.length > 0) return quizIds.every(id => passedQuizIds.has(id))
-  return completedIds.has(lesson.id)
-}
-
-export function isChapterComplete(chapter: CurriculumChapter, completedIds: Set<string>, passedQuizIds: Set<string>): boolean {
-  const lessons = chapter.lessons ?? []
-  return lessons.length === 0 || lessons.every(l => isLessonComplete(l, completedIds, passedQuizIds))
 }
 
 /** Finds the lesson object with the given id anywhere in the curriculum. */
@@ -153,12 +154,6 @@ export function stripQuizAnswers(curriculum: unknown): unknown {
       }),
     }
   })
-}
-
-/** True if the lesson holds an assignment that takes a submission. Handing
- *  that work in is what completes the lesson. */
-export function lessonTakesSubmission(lesson: CurriculumLesson): boolean {
-  return (lesson.blocks ?? []).some(b => b?.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none")
 }
 
 /** A module's "lessons" for due-date purposes: everything except the lessons

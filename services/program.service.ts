@@ -3,6 +3,7 @@ import { revalidateTag, revalidatePath } from "next/cache"
 import { CourseLevel, CourseStatus } from "@prisma/client"
 import { notifySafely } from "@/services/notification.service"
 import { notifyEnrolment } from "@/services/notification-events.service"
+import { slugify } from "@/lib/slug"
 
 export type { CourseLevel, CourseStatus }
 
@@ -175,15 +176,6 @@ export type EnrollmentRow = {
 }
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
-
-export function slugify(value: string): string {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/[\s_]+/g, "-")
-    .replace(/^-+|-+$/g, "")
-}
 
 const programInclude = {
   instructor: {
@@ -707,7 +699,8 @@ export async function getProgramEnrollments(programId: string): Promise<Enrollme
 
 export async function enrollInProgram(
   userId:   string,
-  courseId: string
+  courseId: string,
+  opts:     { paid?: boolean } = {},
 ): Promise<ProgramServiceResult<{ id: string }>> {
   const existing = await db.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId } },
@@ -718,7 +711,7 @@ export async function enrollInProgram(
     data:   { userId, courseId, status: "ACTIVE" },
     select: { id: true },
   })
-  notifySafely(() => notifyEnrolment({ userId, courseId }))
+  notifySafely(() => notifyEnrolment({ userId, courseId, paid: opts.paid }))
   return { success: true, data: row }
 }
 

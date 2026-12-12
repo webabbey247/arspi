@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getAuthorById, updateAuthor, deleteAuthor } from "@/services/author.service"
 import { z } from "zod"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   name:     z.string().min(2).max(100).optional(),
@@ -15,10 +15,8 @@ type Context = { params: Promise<{ id: string }> }
 /** GET /api/authors/[id] */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const author  = await getAuthorById(id)
@@ -34,10 +32,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/authors/[id] */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const body    = await req.json()
@@ -65,10 +61,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/authors/[id] */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result  = await deleteAuthor(id)

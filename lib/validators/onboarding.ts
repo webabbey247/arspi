@@ -1,15 +1,12 @@
 import { z } from "zod"
+import { newPasswordSchema } from "@/lib/validators/password"
 
 export const basicInfoSchema = z.object({
   email: z
     .string({ error: "Email is required" })
     .check(z.email("Invalid email address"))
     .toLowerCase(),
-  password: z
-    .string({ error: "Password is required" })
-    .min(8, "Password must be at least 8 characters")
-    .check(z.regex(/[A-Z]/, "Must contain at least one uppercase letter"))
-    .check(z.regex(/[0-9]/, "Must contain at least one number")),
+  password: newPasswordSchema,
 })
 
 export const profileInfoSchema = z.object({

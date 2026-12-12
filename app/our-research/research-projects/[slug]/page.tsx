@@ -7,8 +7,8 @@ import OrganizationsStrip from "@/components/sections/OrganizationsStrip"
 import ProjectShareCard from "@/components/sections/ProjectShareCard"
 import { getProjectBySlug, getProjects, type ProjectStatus } from "@/services/project.service"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { absoluteUrl } from "@/lib/seo"
 
-const APP_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000").replace(/\/$/, "")
 
 const STATUS_LABELS: Record<ProjectStatus, string> = {
   COMPLETE: "Complete",
@@ -54,7 +54,7 @@ const ProjectDetailPage = async ({ params }: { params: Promise<{ slug: string }>
     .filter(p => p.slug !== project.slug)
     .slice(0, 4)
 
-  const projectUrl = `${APP_URL}/our-research/research-projects/${project.slug}`
+  const projectUrl = absoluteUrl(`/our-research/research-projects/${project.slug}`)
 
   return (
     <>

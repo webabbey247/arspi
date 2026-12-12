@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useCallback, useRef } from "react"
 import Image from "next/image"
-import { useUploadThing } from "@/lib/uploadthing-client"
 import { useForm, Controller } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import { toast } from "sonner"
+import ImageUploadField from "@/components/ui/ImageUploadField"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -88,8 +90,6 @@ const officeSchema = yup.object({
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
 
-const inputCls = "w-full px-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors resize-none"
-
 function Field({ label, hint, required, children }: { label: string; hint?: string; required?: boolean; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
@@ -105,57 +105,6 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
 function FieldError({ msg }: { msg?: string }) {
   if (!msg) return null
   return <p className="text-[11px] text-red-600 mt-0.5">{msg}</p>
-}
-
-function ConfirmDialog({ message, onConfirm, onCancel }: { message: string; onConfirm: () => void; onCancel: () => void }) {
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl p-6 w-full max-w-sm mx-4">
-        <p className="text-[14px] text-[#171C35] mb-5">{message}</p>
-        <div className="flex gap-2 justify-end">
-          <button onClick={onCancel} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-          <button onClick={onConfirm} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-red-600 text-white hover:bg-red-700 cursor-pointer">Delete</button>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function CoverUpload({ value, onChange }: { value: string; onChange: (url: string) => void }) {
-  const [uploading, setUploading] = useState(false)
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
-
-  return (
-    <div className="flex flex-col gap-2">
-      {value && (
-        <div className="relative w-full h-32 rounded-[10px] overflow-hidden border border-[#DFE2ED]">
-          <Image src={value} alt="Office" fill className="object-cover" />
-          <button type="button" onClick={() => onChange("")} className="absolute top-2 right-2 w-6 h-6 rounded-full bg-black/60 text-white flex items-center justify-center hover:bg-black/80 cursor-pointer">
-            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-      )}
-      <button type="button" onClick={() => inputRef.current?.click()} disabled={uploading} className="flex items-center justify-center gap-2 w-full py-2.5 rounded-[10px] text-[13px] font-semibold border border-dashed border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 transition-colors cursor-pointer">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-        {uploading ? "Uploading…" : value ? "Replace cover" : "Upload cover"}
-      </button>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
-    </div>
-  )
 }
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
@@ -226,7 +175,7 @@ function OfficeDrawer({
           {serverError && <p className="text-[12px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{serverError}</p>}
 
           <Field label="Cover image (optional)">
-            <Controller name="coverImage" control={control} render={({ field }) => <CoverUpload value={field.value} onChange={field.onChange} />} />
+            <Controller name="coverImage" control={control} render={({ field }) => <ImageUploadField value={field.value} onChange={field.onChange} label="cover" />} />
           </Field>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -265,7 +214,7 @@ function OfficeDrawer({
           </div>
 
           <Field label="Email">
-            <input type="email" {...register("email")} className={inputCls} placeholder="lagos@arpsinstitute.org" />
+            <input type="email" {...register("email")} className={inputCls} placeholder="lagos@iarps.com" />
             <FieldError msg={errors.email?.message} />
           </Field>
 
@@ -371,7 +320,7 @@ export default function AdminGlobalOfficesPage() {
     const res = await fetch(`/api/global-offices/${toDelete.id}`, { method: "DELETE" })
     if (!res.ok && res.status !== 204) {
       const d = await res.json().catch(() => ({}))
-      alert(d.error ?? "Failed to delete.")
+      toast.error(d.error ?? "Failed to delete.")
       return
     }
     setToDelete(null)

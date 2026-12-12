@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSessionAndRefresh } from "@/lib/session"
+import { requireStaff } from "@/lib/guard"
 import { enforceRateLimit } from "@/lib/rate-limit"
 import { anthropic } from "@/lib/anthropic"
 import { openai } from "@/lib/openai"
@@ -91,10 +91,9 @@ function buildPrompt(input: z.infer<typeof requestSchema>): { system: string; us
  *  here, the author reviews it in the block editor before saving the course. */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSessionAndRefresh()
-    if (!session || (session.role !== "ADMIN" && session.role !== "INSTRUCTOR")) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireStaff()
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const limited = enforceRateLimit(req, { name: "ai-expand-block", limit: 40, windowMs: 60 * 60_000, extraKey: session.sub })
     if (limited) return limited

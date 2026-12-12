@@ -240,8 +240,3 @@ export async function reviewAssignment(
   return { ok: true as const, submission }
 }
 
-/** Every submission a student has made in one course, keyed by block id. */
-export async function getSubmissionsForStudent(userId: string, courseId: string) {
-  const rows = await db.assignmentSubmission.findMany({ where: { userId, courseId } })
-  return new Map(rows.map(r => [r.blockId, r]))
-}

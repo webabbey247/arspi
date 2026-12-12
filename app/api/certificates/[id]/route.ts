@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { revokeCertificate } from "@/services/certificate.service"
+import { requireApiRole } from "@/lib/guard"
 
 type Context = { params: Promise<{ id: string }> }
 
 /** DELETE /api/certificates/[id] — revoke a certificate (admin only) */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { id } = await params
     const result = await revokeCertificate(id)

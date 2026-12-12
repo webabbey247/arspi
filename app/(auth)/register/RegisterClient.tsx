@@ -3,14 +3,14 @@
 import * as React from "react";
 import Link from "next/link";
 import { Check } from "lucide-react";
-import Image from "next/image";
 import StepIndicator from "@/components/ui/step-indicator";
 import StepOneRegisterForm from "@/components/forms/StepOneRegisterForm";
 import StepTwoRegisterForm from "@/components/forms/StepTwoRegisterForm";
 import StepThreeRegisterForm from "@/components/forms/StepThreeRegisterForm";
 import RegisterSummary from "@/components/sections/register/RegisterSummary";
-import { interests } from "@/lib/data";
+import { interests } from "@/components/forms/register-options";
 import { programCountLabel } from "@/lib/program-count";
+import { BrandMark } from "@/components/brand/Logo"
 
 type Step = 1 | 2 | 3;
 
@@ -131,14 +131,12 @@ export default function RegisterClient({ resumeStep, resumeUid, programCount }: 
       </div>
 
       {/* ── Right panel — LMS auth card ── */}
-      <div className="flex flex-col items-center justify-start px-4 sm:px-8 py-10 sm:py-12 overflow-y-auto">
+      <div className="flex flex-col items-center justify-start lg:justify-center px-4 sm:px-8 py-10 sm:py-12 overflow-y-auto">
         <Link href="/" className="lg:hidden flex items-center gap-3 no-underline mb-8">
-          <span className="grid place-items-center w-[42px] h-[42px] rounded-[12px] bg-[linear-gradient(145deg,#2C2368,#6655DF)] text-white text-[15px] font-extrabold">
-            AI
-          </span>
+          <BrandMark />
           <b className="text-[19px] leading-[1.1] text-[#171C35]">ARPS Institute</b>
         </Link>
-        <div className="w-full max-w-130 bg-white border border-[#DFE2ED] rounded-[16px] p-6 sm:p-9 lg:mt-6">
+        <div className="w-full max-w-130 bg-white border border-[#DFE2ED] rounded-[16px] p-6 sm:p-9">
           {!done ? (
             <>
               {/* Step indicator */}
@@ -147,14 +145,6 @@ export default function RegisterClient({ resumeStep, resumeUid, programCount }: 
               {/* ── Step 1 ── */}
               {step === 1 && (
                 <>
-                  {/* <SocialLoginButtons />
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="flex-1 h-px bg-[#DFE2ED]" />
-                    <span className="text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]">
-                      or sign up with email
-                    </span>
-                    <div className="flex-1 h-px bg-[#DFE2ED]" />
-                  </div> */}
                   <StepOneRegisterForm
                     showPw={showPw}
                     setShowPw={setShowPw}

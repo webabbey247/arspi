@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { z } from "zod"
-import { getSession } from "@/lib/session"
 import { getTeamMemberById, updateTeamMember, deleteTeamMember } from "@/services/team.service"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   name:         z.string().min(2).max(255).optional(),
@@ -15,10 +15,8 @@ const updateSchema = z.object({
 /** GET /api/admin/team/[id] (admin only) */
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
     const { id } = await ctx.params
     const member = await getTeamMemberById(id)
     if (!member) return NextResponse.json({ error: "Team member not found." }, { status: 404 })
@@ -32,10 +30,8 @@ export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string
 /** PUT /api/admin/team/[id] (admin only) */
 export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
     const { id } = await ctx.params
     const body   = await req.json()
     const parsed = updateSchema.safeParse(body)
@@ -59,10 +55,8 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
 /** DELETE /api/admin/team/[id] (admin only) */
 export async function DELETE(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
     const { id } = await ctx.params
     const result = await deleteTeamMember(id)
     if (!result.success) {

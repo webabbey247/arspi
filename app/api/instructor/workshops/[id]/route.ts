@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
-import { getWorkshopById, updateWorkshop, deleteWorkshop, slugify } from "@/services/workshop.service"
+import { getWorkshopById, updateWorkshop, deleteWorkshop } from "@/services/workshop.service"
 import { z } from "zod"
+import { slugify } from "@/lib/slug"
+import { requireApiRole } from "@/lib/guard"
 
 const updateSchema = z.object({
   title:       z.string().min(2).max(255).optional(),
@@ -49,10 +50,9 @@ async function assertOwnership(id: string, instructorId: string) {
 /** GET /api/instructor/workshops/[id] */
 export async function GET(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
     const { id } = await params
     const check  = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
@@ -66,10 +66,9 @@ export async function GET(_req: NextRequest, { params }: Context) {
 /** PUT /api/instructor/workshops/[id] */
 export async function PUT(req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
     const { id }  = await params
     const check   = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })
@@ -101,10 +100,9 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/instructor/workshops/[id] */
 export async function DELETE(_req: NextRequest, { params }: Context) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "INSTRUCTOR") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("INSTRUCTOR")
+    if (!guard.ok) return guard.response
+    const session = guard.session
     const { id } = await params
     const check  = await assertOwnership(id, session.sub)
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: check.status })

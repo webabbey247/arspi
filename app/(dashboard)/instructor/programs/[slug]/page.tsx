@@ -9,6 +9,9 @@ import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import AssessmentManager from "@/components/assessments/AssessmentManager"
 import SubmitForApprovalDialog from "@/components/programs/SubmitForApprovalDialog"
 import PreviewAsSwitch from "@/components/programs/PreviewAsSwitch"
+import { fmtDate } from "@/lib/format"
+import { downloadCsvRows } from "@/lib/csv"
+import { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -73,18 +76,6 @@ type Enrollment = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const LEVEL_LABELS: Record<CourseLevel, string> = {
-  BEGINNER:     "Beginner",
-  INTERMEDIATE: "Intermediate",
-  ADVANCED:     "Advanced",
-}
-
-const LEVEL_COLORS: Record<CourseLevel, string> = {
-  BEGINNER:     "bg-emerald-50 text-emerald-700",
-  INTERMEDIATE: "bg-amber-50 text-amber-700",
-  ADVANCED:     "bg-rose-50 text-rose-700",
-}
-
 const STATUS_COLORS: Record<EnrollStatus, string> = {
   ACTIVE:    "bg-blue-50 text-blue-700",
   COMPLETED: "bg-emerald-50 text-emerald-700",
@@ -92,11 +83,6 @@ const STATUS_COLORS: Record<EnrollStatus, string> = {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-
-function fmtDate(iso: string | null) {
-  if (!iso) return "—"
-  return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
-}
 
 function userName(e: Enrollment) {
   const p = e.user.profile
@@ -119,14 +105,7 @@ function exportCSV(enrollments: Enrollment[], programTitle: string) {
     fmtDate(e.enrolledAt),
     fmtDate(e.completedAt),
   ])
-  const csv  = [headers, ...rows].map(r => r.map(v => `"${v.replace(/"/g, '""')}"`).join(",")).join("\n")
-  const blob = new Blob([csv], { type: "text/csv" })
-  const url  = URL.createObjectURL(blob)
-  const a    = document.createElement("a")
-  a.href     = url
-  a.download = `${programTitle.replace(/\s+/g, "-").toLowerCase()}-enrollments.csv`
-  a.click()
-  URL.revokeObjectURL(url)
+  downloadCsvRows(`${programTitle.replace(/\s+/g, "-").toLowerCase()}-enrollments.csv`, headers, rows)
 }
 
 // ── Sub-components ────────────────────────────────────────────────────────────

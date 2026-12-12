@@ -3,9 +3,10 @@ import { db } from "@/lib/db"
 import { sendNoticeEmail } from "@/lib/email"
 import { absoluteAppUrl } from "@/lib/app-url"
 import { activeAdmins, notifyUsers } from "@/services/notification.service"
+import { personName } from "@/lib/person"
 
 const nameOf = (u: { email: string; profile: { firstName: string | null; lastName: string | null } | null } | null) =>
-  !u ? "An instructor" : [u.profile?.firstName, u.profile?.lastName].filter(Boolean).join(" ") || u.email
+  !u ? "An instructor" : personName(u)
 
 /** Email is best-effort: the in-app alert is the record, so a mail outage
  *  never blocks assigning, submitting or approving. */

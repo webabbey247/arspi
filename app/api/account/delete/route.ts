@@ -1,11 +1,13 @@
 import { NextResponse } from "next/server"
-import { getSession, clearSession } from "@/lib/session"
+import { clearSession } from "@/lib/session"
 import { disableOwnAccount } from "@/services/profile.service"
+import { requireApiSession } from "@/lib/guard"
 
 export async function POST() {
   try {
-    const session = await getSession()
-    if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+    const guard = await requireApiSession()
+    if (!guard.ok) return guard.response
+    const session = guard.session
 
     const result = await disableOwnAccount(session.sub)
     if (!result.success) {

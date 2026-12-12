@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { issueCertificate, getAllCertificates } from "@/services/certificate.service"
 import { z } from "zod"
+import { personName } from "@/lib/person"
+import { requireApiRole } from "@/lib/guard"
 
 const issueSchema = z.object({
   userId:   z.string().min(1),
@@ -11,22 +12,21 @@ const issueSchema = z.object({
 /** GET /api/certificates — list every issued certificate (admin only) */
 export async function GET() {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const certificates = await getAllCertificates()
     return NextResponse.json({
       certificates: certificates.map(c => ({
         id:         c.id,
         verifyCode: c.verifyCode,
+        number:     c.number,
         issuedAt:   c.issuedAt.toISOString(),
         expiresAt:  c.expiresAt?.toISOString() ?? null,
         user: {
           id:    c.user.id,
           email: c.user.email,
-          name:  [c.user.profile?.firstName, c.user.profile?.lastName].filter(Boolean).join(" ") || c.user.email,
+          name:  personName(c.user),
         },
         course: { id: c.course.id, title: c.course.title, slug: c.course.slug },
       })),
@@ -40,10 +40,8 @@ export async function GET() {
 /** POST /api/certificates — manually issue a certificate for a completed enrollment (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const body   = await req.json()
     const parsed = issueSchema.safeParse(body)

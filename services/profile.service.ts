@@ -1,6 +1,6 @@
 import { db } from "@/lib/db"
-import bcrypt from "bcryptjs"
 import type { ProfileInfoInput } from "@/lib/validators/onboarding"
+import { hashPassword, verifyPassword } from "@/lib/password-hash"
 
 export type AccountProfile = {
   email:        string
@@ -170,10 +170,10 @@ export async function changeOwnPassword(
   if (!user)          return { success: false, error: "User not found." }
   if (!user.password) return { success: false, error: "This account has no password set." }
 
-  const valid = await bcrypt.compare(currentPassword, user.password)
+  const valid = await verifyPassword(currentPassword, user.password)
   if (!valid) return { success: false, error: "Current password is incorrect." }
 
-  const hashed = await bcrypt.hash(newPassword, 12)
+  const hashed = await hashPassword(newPassword)
   await db.user.update({ where: { id: userId }, data: { password: hashed } })
 
   return { success: true, data: null }

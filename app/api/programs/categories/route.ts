@@ -1,16 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
-import { getSession } from "@/lib/session"
 import { getProgramCategories, createProgramCategory } from "@/services/program.service"
+import { requireApiRole, requireStaff } from "@/lib/guard"
 
 /** GET /api/programs/categories — list all categories (admin only) */
 export async function GET() {
   try {
-    const session = await getSession()
     // Read-only list: staff need it to classify programmes (instructors edit
     // the programmes assigned to them). Writes stay admin-only.
-    if (!session || (session.role !== "ADMIN" && session.role !== "INSTRUCTOR")) {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireStaff()
+    if (!guard.ok) return guard.response
 
     const categories = await getProgramCategories()
     return NextResponse.json({ categories })
@@ -23,10 +21,8 @@ export async function GET() {
 /** POST /api/programs/categories — create a category (admin only) */
 export async function POST(req: NextRequest) {
   try {
-    const session = await getSession()
-    if (!session || session.role !== "ADMIN") {
-      return NextResponse.json({ error: "Forbidden" }, { status: 403 })
-    }
+    const guard = await requireApiRole("ADMIN")
+    if (!guard.ok) return guard.response
 
     const { name } = await req.json()
     if (!name || typeof name !== "string" || !name.trim()) {

@@ -1,10 +1,9 @@
 "use client"
 
-import { useRef, useState } from "react"
 import Image from "next/image"
-import { useUploadThing } from "@/lib/uploadthing-client"
 import { cn } from "@/lib/utils"
 import { initialsOf } from "./types"
+import { useImageUpload } from "@/hooks/useImageUpload"
 
 /** Round photo, or initials when there isn't one. */
 export function FacilitatorAvatar({ name, imageUrl, size = 40, institute }: {
@@ -32,27 +31,7 @@ export function FacilitatorAvatar({ name, imageUrl, size = 40, institute }: {
 export function FacilitatorPhotoUpload({ value, name, onChange }: {
   value: string; name: string; onChange: (url: string) => void
 }) {
-  const [uploading, setUploading] = useState(false)
-  const [error, setError] = useState("")
-  const { startUpload } = useUploadThing("imageUploader")
-  const inputRef = useRef<HTMLInputElement>(null)
-
-  async function handleFile(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
-    setUploading(true)
-    setError("")
-    try {
-      const res = await startUpload([file])
-      if (res?.[0]?.url) onChange(res[0].url)
-      else setError("Upload failed. Try a smaller image.")
-    } catch {
-      setError("Upload failed. Try a smaller image.")
-    } finally {
-      setUploading(false)
-      if (inputRef.current) inputRef.current.value = ""
-    }
-  }
+  const { uploading, pick, input } = useImageUpload(onChange)
 
   return (
     <div className="flex items-center gap-3">
@@ -60,7 +39,7 @@ export function FacilitatorPhotoUpload({ value, name, onChange }: {
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
-          onClick={() => inputRef.current?.click()}
+          onClick={pick}
           disabled={uploading}
           className="px-3 py-1.5 text-[12px] font-semibold border border-[#DFE2ED] rounded-[8px] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-50 cursor-pointer"
         >
@@ -71,9 +50,8 @@ export function FacilitatorPhotoUpload({ value, name, onChange }: {
             Remove
           </button>
         )}
-        {error && <span className="text-[12px] text-rose-600">{error}</span>}
       </div>
-      <input ref={inputRef} type="file" accept="image/*" className="hidden" onChange={handleFile} />
+      {input}
     </div>
   )
 }

@@ -1,6 +1,7 @@
 import "server-only"
 import { Google, LinkedIn, decodeIdToken } from "arctic"
 import { z } from "zod"
+import { APP_URL } from "@/lib/app-url"
 
 export type OAuthProviderName = "google" | "linkedin"
 
@@ -23,7 +24,6 @@ type ProviderConfig = {
   getProfile: (idToken: string, expectedNonce: string) => OAuthProfile
 }
 
-const BASE_URL = process.env.NEXTAUTH_URL ?? process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"
 const SCOPES = ["openid", "profile", "email"]
 
 // The `email_verified` claim is spec'd as a boolean, but some providers'
@@ -76,12 +76,12 @@ export function getOAuthProviders(): Record<OAuthProviderName, ProviderConfig> {
   const google = new Google(
     requireEnv("GOOGLE_CLIENT_ID"),
     requireEnv("GOOGLE_CLIENT_SECRET"),
-    `${BASE_URL}/api/auth/oauth/google/callback`,
+    `${APP_URL}/api/auth/oauth/google/callback`,
   )
   const linkedin = new LinkedIn(
     requireEnv("LINKEDIN_CLIENT_ID"),
     requireEnv("LINKEDIN_CLIENT_SECRET"),
-    `${BASE_URL}/api/auth/oauth/linkedin/callback`,
+    `${APP_URL}/api/auth/oauth/linkedin/callback`,
   )
 
   return (cache = {

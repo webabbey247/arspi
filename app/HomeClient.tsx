@@ -417,23 +417,6 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
             </Link>
           </div>
 
-          {/* <div className="my-[1.8rem] mb-8 flex flex-col gap-[0.7rem]">
-            {[
-              "Promote excellence in professional education and research capacity development",
-              "Provide accessible online professional certification programs globally",
-              "Support organisations through research consulting, monitoring, and evaluation",
-              "Develop innovative digital tools and management software solutions",
-              "Foster global collaboration in leadership development and knowledge exchange",
-            ].map((item) => (
-              <div
-                key={item}
-                className="flex items-start gap-3 text-[0.88rem] text-slate-600 font-body font-light leading-[1.6]"
-              >
-                <span className="w-4 h-px bg-[#0474C4] shrink-0 mt-2.5 block"></span>
-                {item}
-              </div>
-            ))}
-          </div> */}
         </div>
 
         <div className="relative p-3 sm:p-4">
@@ -691,107 +674,6 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
           </div>
         </div>
 
-        {/* <div className="grid grid-cols-2 gap-4">
-          {[
-            {
-              bg: "#EEF4FF",
-              color: "#4A7FD4",
-              title: "Reference Managers",
-              desc: "Zotero, EndNote, Mendeley — licensed for institutions",
-              icon: (
-                <>
-                  <rect
-                    x="3"
-                    y="3"
-                    width="18"
-                    height="18"
-                    rx="2"
-                    stroke="#4A7FD4"
-                    strokeWidth="1.6"
-                  />
-                  <path
-                    d="M8 12h8M8 8h5M8 16h6"
-                    stroke="#4A7FD4"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </>
-              ),
-            },
-            {
-              bg: "#EDFAF4",
-              color: "#1A9E6A",
-              title: "Statistical Tools",
-              desc: "SPSS, STATA, NVivo — academic & commercial licences",
-              icon: (
-                <path
-                  d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"
-                  stroke="#1A9E6A"
-                  strokeWidth="1.6"
-                  strokeLinejoin="round"
-                />
-              ),
-            },
-            {
-              bg: "#FFF4E6",
-              color: "#C8770A",
-              title: "Project Management",
-              desc: "Tools for research teams, timelines & collaboration",
-              icon: (
-                <>
-                  <circle
-                    cx="12"
-                    cy="12"
-                    r="9"
-                    stroke="#C8770A"
-                    strokeWidth="1.6"
-                  />
-                  <path
-                    d="M12 7v5l3 3"
-                    stroke="#C8770A"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                  />
-                </>
-              ),
-            },
-            {
-              bg: "#F9EEFF",
-              color: "#8B5CF6",
-              title: "AI Research Assistants",
-              desc: "AI-powered tools for literature review & writing",
-              icon: (
-                <path
-                  d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"
-                  stroke="#8B5CF6"
-                  strokeWidth="1.6"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              ),
-            },
-          ].map(({ bg, title, desc, icon }) => (
-            <div
-              key={title}
-              className="bg-[#FAF8F5] border border-border rounded-[2px] p-6 transition-all duration-[250ms] cursor-default hover:border-[#C8A96E] hover:-translate-y-0.5"
-            >
-              <div
-                className="w-10 h-10 rounded-lg flex items-center justify-center mb-4"
-                style={{ background: bg }}
-              >
-                <svg className="w-5 h-5" viewBox="0 0 24 24" fill="none">
-                  {icon}
-                </svg>
-              </div>
-              <div className="font-heading text-[1rem] tracking-[-0.005em] leading-[1.3] font-medium text-[#0B1625] mb-2">
-                {title}
-              </div>
-              <div className="font-body text-[0.8125rem] tracking-[0em] leading-[1.6] font-normal text-[#94A3B8]">
-                {desc}
-              </div>
-            </div>
-          ))}
-        </div> */}
       </section>
 
       {/* ============ RESEARCH HIGHLIGHT SECTION ============ */}
