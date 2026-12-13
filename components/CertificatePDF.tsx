@@ -37,7 +37,7 @@ const s = StyleSheet.create({
   outer:     { position: "absolute", top: 17, left: 17, right: 17, bottom: 17, borderWidth: 2.5, borderColor: NAVY },
   inner:     { position: "absolute", top: 24, left: 24, right: 24, bottom: 24, borderWidth: 0.75, borderColor: BLUE },
   watermark: { position: "absolute", top: 150, left: (W - 290) / 2, width: 290, height: 290, opacity: 0.045 },
-  logo:      { position: "absolute", top: 50, left: (W - 238) / 2, width: 238, height: 54 },
+  logo:      { position: "absolute", top: 50, left: (W - 219) / 2, width: 219, height: 54 },
   heading:   { ...centred(129), fontFamily: "Playfair", fontWeight: 700, fontSize: 40, color: NAVY },
   accent:    { position: "absolute", top: 185, left: (W - 54) / 2, width: 54, height: 2, backgroundColor: BLUE },
   certify:   { ...centred(204), fontSize: 12 },

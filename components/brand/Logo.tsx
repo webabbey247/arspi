@@ -2,7 +2,7 @@ import Image from "next/image"
 
 /** The ARPS Institute logo. Files live in /public/brand. */
 const FILES = {
-  full: { color: "/brand/arps-logo.png", white: "/brand/arps-logo-white.png", width: 1059, height: 240 },
+  full: { color: "/brand/arps-logo.png", white: "/brand/arps-logo-white.png", width: 1583, height: 390 },
   mark: { color: "/brand/arps-mark.png", white: "/brand/arps-mark-white.png", width: 512,  height: 512 },
 } as const
 

@@ -42,7 +42,7 @@ export async function ogCard({ eyebrow, title, subtitle, footnote, maxAgeSeconds
         }}
       >
         {/* eslint-disable-next-line @next/next/no-img-element -- Satori renders plain <img> only */}
-        <img src={logo} alt="" width={340} height={77} />
+        <img src={logo} alt="" width={313} height={77} />
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div style={{ display: "flex", color: "#8CCBF5", fontSize: 24, letterSpacing: 5, textTransform: "uppercase" }}>

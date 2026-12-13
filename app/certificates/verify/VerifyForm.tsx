@@ -20,7 +20,7 @@ export default function VerifyForm({ defaultValue = "", error }: { defaultValue?
           required
           aria-invalid={error ? true : undefined}
           aria-describedby="certificate-number-help"
-          className="flex-1 h-11 px-3.5 rounded-sm border border-[#0474C4]/25 bg-white font-mono text-[0.9375rem] tracking-wide text-ink placeholder:text-slate-400 focus:outline-none focus:border-[#0474C4] focus:ring-2 focus:ring-[#0474C4]/15"
+          className="flex-1 h-11 px-3.5 rounded-sm border border-[#0474C4]/25 bg-white font-mono text-[0.9375rem] tracking-wide text-ink placeholder:text-slate-400 outline-none focus:border-[#0474C4]/45 focus:ring-[3px] focus:ring-[#0474C4]/8"
         />
         <button
           type="submit"
