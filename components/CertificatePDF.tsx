@@ -96,7 +96,7 @@ function QrCode({ qr }: { qr: QrMatrix }) {
 
 type Props = {
   cert:      Pick<VerifiedCertificate, "kind" | "recipientName" | "title" | "detailLine" | "number" | "issuedAt">
-  /** Shown without the protocol, e.g. iarps.com/certificates/verify/ARPS-2026-00042. */
+  /** Printed in full, e.g. https://iarps.com/certificates/verify/ARPS-2026-00042. */
   verifyUrl: string
   qr:        QrMatrix
 }
@@ -158,7 +158,7 @@ export function CertificatePDF({ cert, verifyUrl, qr }: Props) {
         </View>
         <View style={s.metaRight}>
           <Text style={s.strong}>Verify this certificate</Text>
-          <Text>Scan the code or visit {verifyUrl.replace(/^https?:\/\/(www\.)?/, "")}</Text>
+          <Text>Scan the code or visit {verifyUrl}</Text>
         </View>
         <QrCode qr={qr} />
       </Page>
