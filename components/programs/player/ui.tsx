@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils"
 import { Icon } from "./icons"
+import { certificateDownloadPath } from "@/lib/certificate-ref"
 
 /** Shared look for rich text (lesson intros, overview, facilitator bios). */
 export const proseCls =
@@ -37,7 +38,7 @@ export function StatTile({ label, value }: { label: string; value: React.ReactNo
 export function CertificateDownload({ verifyCode, className }: { verifyCode: string; className: string }) {
   return (
     <a
-      href={`/api/certificates/verify/${verifyCode}/download`}
+      href={certificateDownloadPath(verifyCode)}
       target="_blank" rel="noopener noreferrer"
       className={cn(className, "font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors no-underline")}
     >

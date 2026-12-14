@@ -9,6 +9,7 @@ import * as yup from "yup"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { useUploadThing } from "@/lib/uploadthing-client"
+import { scanRejection } from "@/lib/file-scan"
 
 const SOURCES = [
   "Search engine",
@@ -67,7 +68,10 @@ function FileField({
     setUploading(true)
     try {
       const res = await startUpload([file])
-      if (res?.[0]?.url) {
+      const blocked = scanRejection(res?.[0]?.serverData)
+      if (blocked) {
+        toast.error(blocked)
+      } else if (res?.[0]?.url) {
         onChange(res[0].url)
       } else {
         toast.error("Upload failed. Please try again.")

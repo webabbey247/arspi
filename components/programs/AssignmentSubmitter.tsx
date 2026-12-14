@@ -10,6 +10,7 @@ import {
 import { cn } from "@/lib/utils"
 import { RubricGrid, RubricSidePanel } from "@/components/rubrics/RubricGrid"
 import type { RubricMarks, RubricVersionView } from "@/lib/rubric"
+import { scanRejection } from "@/lib/file-scan"
 
 type SubmissionFile = { url: string; name: string; size?: number }
 type Status = "SUBMITTED" | "RETURNED" | "ACCEPTED"
@@ -180,6 +181,11 @@ export default function AssignmentSubmitter({
       const u = uploaded?.[0]
       if (!u) {
         setFileError("The upload didn't finish. Check your connection and try again.")
+        return
+      }
+      const blocked = scanRejection(u.serverData)
+      if (blocked) {
+        setFileError(blocked)
         return
       }
       const f = { url: u.ufsUrl, name: u.name, size: u.size }

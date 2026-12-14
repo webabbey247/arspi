@@ -8,6 +8,7 @@ import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import { StatTile, Pill, EmptyState, DOTS, AURORA, metaCls } from "@/components/admin/AdminKit"
 import { cn } from "@/lib/utils"
 import { fmtDate } from "@/lib/format"
+import { staffFileHref } from "@/lib/file-scan"
 
 type Applicant = {
   id:             string
@@ -322,11 +323,11 @@ export default function AdminCareerDetailPage() {
                       <td className="px-3 py-3 text-[#343A52]">{a.country}</td>
                       <td className="px-3 py-3 text-[#343A52]">{a.mobile}</td>
                       <td className="px-3 py-3">
-                        <a href={a.resumeUrl} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">View</a>
+                        <a href={staffFileHref(a.resumeUrl)} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">View</a>
                       </td>
                       <td className="px-3 py-3">
                         {a.coverLetterUrl
-                          ? <a href={a.coverLetterUrl} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">View</a>
+                          ? <a href={staffFileHref(a.coverLetterUrl)} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">View</a>
                           : <span className="text-[#8A90A6]">—</span>}
                       </td>
                       <td className="px-3 py-3">
@@ -370,9 +371,9 @@ export default function AdminCareerDetailPage() {
                   </dl>
 
                   <div className="flex flex-wrap items-center gap-3 text-[12px] pt-1">
-                    <a href={a.resumeUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#6655DF] hover:underline">Resume</a>
+                    <a href={staffFileHref(a.resumeUrl)} target="_blank" rel="noreferrer" className="font-semibold text-[#6655DF] hover:underline">Resume</a>
                     {a.coverLetterUrl && (
-                      <a href={a.coverLetterUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#6655DF] hover:underline">Cover letter</a>
+                      <a href={staffFileHref(a.coverLetterUrl)} target="_blank" rel="noreferrer" className="font-semibold text-[#6655DF] hover:underline">Cover letter</a>
                     )}
                     {a.linkedinUrl && (
                       <a href={a.linkedinUrl} target="_blank" rel="noreferrer" className="font-semibold text-[#6655DF] hover:underline">LinkedIn</a>

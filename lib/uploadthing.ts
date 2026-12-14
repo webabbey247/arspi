@@ -2,6 +2,7 @@ import { createUploadthing, type FileRouter } from "uploadthing/server"
 import { UploadThingError } from "uploadthing/server"
 import { getSession } from "@/lib/session"
 import { getClientIp, rateLimit } from "@/lib/rate-limit"
+import { scanUpload } from "@/services/file-scan.service"
 
 const f = createUploadthing()
 
@@ -44,7 +45,8 @@ export const ourFileRouter = {
       return {}
     })
     .onUploadComplete(async ({ file }) => {
-      return { url: file.ufsUrl }
+      const scan = await scanUpload(file, "documentUploader", null)
+      return { url: file.ufsUrl, scan }
     }),
 
   /** Project submissions — any signed-in student uploading their own work.
@@ -65,8 +67,9 @@ export const ourFileRouter = {
       const session = await requireAuthenticated()
       return { userId: session.sub }
     })
-    .onUploadComplete(async ({ file }) => {
-      return { url: file.ufsUrl, name: file.name, size: file.size }
+    .onUploadComplete(async ({ file, metadata }) => {
+      const scan = await scanUpload(file, "projectUploader", metadata.userId)
+      return { url: file.ufsUrl, name: file.name, size: file.size, scan }
     }),
 
   /** In-lesson assignment files: one PDF or Word document. UploadThing rejects
@@ -83,8 +86,9 @@ export const ourFileRouter = {
       const session = await requireAuthenticated()
       return { userId: session.sub }
     })
-    .onUploadComplete(async ({ file }) => {
-      return { url: file.ufsUrl, name: file.name, size: file.size }
+    .onUploadComplete(async ({ file, metadata }) => {
+      const scan = await scanUpload(file, "assignmentUploader", metadata.userId)
+      return { url: file.ufsUrl, name: file.name, size: file.size, scan }
     }),
 
   /** PDF upload for lesson content blocks — admin or instructor only */

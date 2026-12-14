@@ -1428,3 +1428,28 @@ model GlobalOffice {
   @@index([region, displayOrder])
   @@map("global_offices")
 }
+
+enum FileScanStatus {
+  PENDING  // uploaded, scan not finished
+  CLEAN
+  INFECTED // failed the scan; the file has been deleted from storage
+  FAILED   // the scanner couldn't be reached; retried when staff open it
+}
+
+/// One row per scanned upload, keyed by its URL. Submissions must point at a
+/// row (proof the file came through our uploader and passed), and staff only
+/// get a link once it is CLEAN.
+model FileScan {
+  id         String         @id @default(cuid())
+  url        String         @unique
+  fileKey    String
+  fileName   String
+  uploader   String         // the UploadThing route, which decides the scan rules
+  status     FileScanStatus @default(PENDING)
+  threats    Json?          // virus names / failed checks, for the record
+  uploaderId String?        // null for public career uploads
+  createdAt  DateTime       @default(now())
+  scannedAt  DateTime?
+
+  @@map("file_scans")
+}

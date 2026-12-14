@@ -9,6 +9,7 @@ import { getCurrentVersion, getVersionById } from "@/services/rubric.service"
 import { learnerPreview, releasedMarks } from "@/services/rubric-marking.service"
 import type { AssignmentSubmission } from "@prisma/client"
 import { isUploadThingUrl } from "@/lib/upload-url"
+import { checkSubmittedFiles } from "@/services/file-scan.service"
 
 type Context = { params: Promise<{ slug: string; blockId: string }> }
 
@@ -107,7 +108,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
     if (invalid) return NextResponse.json({ error: invalid }, { status: 400 })
 
     if (assignment.submissionType === "file") {
-      const bad = await verifyStoredDocument(parsed.data.files![0].url)
+      const url = parsed.data.files![0].url
+      const bad = await checkSubmittedFiles([url]) ?? await verifyStoredDocument(url)
       if (bad) return NextResponse.json({ error: bad }, { status: 400 })
     }
 

@@ -1,5 +1,5 @@
 import { db } from "@/lib/db"
-import { parseCertificateRef } from "@/lib/certificate-ref"
+import { parseCertificateRef, certificateDownloadPath } from "@/lib/certificate-ref"
 import { programmeDetailLine } from "@/lib/certificate-detail"
 import { getCertificateByRef, publicName } from "@/services/certificate.service"
 import { getWorkshopCertificateByNumber } from "@/services/workshop-certificate.service"
@@ -18,7 +18,6 @@ export type VerifiedCertificate = {
   downloadPath:  string
 }
 
-const downloadPath = (number: string) => `/api/certificates/verify/${number}/download`
 
 const NO_NAME = "Name not on record"
 
@@ -45,7 +44,7 @@ export async function findVerifiedCertificate(input: string): Promise<VerifiedCe
       facilitator:   programme.course.instructor ? publicName(programme.course.instructor) : null,
       issuedAt:      programme.issuedAt,
       expiresAt:     programme.expiresAt,
-      downloadPath:  downloadPath(programme.number),
+      downloadPath:  certificateDownloadPath(programme.number),
     }
   }
 
@@ -61,6 +60,6 @@ export async function findVerifiedCertificate(input: string): Promise<VerifiedCe
     facilitator:   null,
     issuedAt:      workshop.issuedAt,
     expiresAt:     null,
-    downloadPath:  downloadPath(workshop.number),
+    downloadPath:  certificateDownloadPath(workshop.number),
   }
 }

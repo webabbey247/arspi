@@ -10,7 +10,7 @@ import { RowActions, RowIcon, copyToClipboard } from "@/components/admin/AdminKi
 import { toast } from "sonner"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { fmtDate } from "@/lib/format"
-import { verifyPath } from "@/lib/certificate-ref"
+import { verifyPath, certificateDownloadPath } from "@/lib/certificate-ref"
 
 type Certificate = {
   id:         string
@@ -37,7 +37,7 @@ function CertificateActions({ cert, onRevoke }: { cert: Certificate; onRevoke: (
         {
           label: "Download PDF",
           icon: RowIcon.download,
-          onSelect: () => window.open(`/api/certificates${verifyPath(cert.verifyCode)}/download`, "_blank", "noopener,noreferrer"),
+          onSelect: () => window.open(certificateDownloadPath(cert.verifyCode), "_blank", "noopener,noreferrer"),
         },
         {
           label: "Copy verify link",

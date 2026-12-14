@@ -5,6 +5,7 @@ import { fmtMins } from "@/lib/lesson-duration"
 import { cn } from "@/lib/utils"
 import { MARKING_TURNAROUND } from "@/components/programs/HowYouFinish"
 import type { CourseHomeData, ItemStatus, MapModule } from "@/services/course-home.service"
+import { certificateDownloadPath } from "@/lib/certificate-ref"
 
 /**
  * The learner's course home: what the course is, how it's organised, how to
@@ -58,7 +59,7 @@ function Cta({ data, tone = "dark" }: { data: CourseHomeData; tone?: "dark" | "l
       </Link>
       {data.certificate && (
         <a
-          href={`/api/certificates/verify/${data.certificate.verifyCode}/download`}
+          href={certificateDownloadPath(data.certificate.verifyCode)}
           target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-[12px] text-[14px] font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition-colors no-underline"
         >

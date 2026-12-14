@@ -6,6 +6,7 @@ import { getProgramBySlug } from "@/services/program.service"
 import { submitQuizAttempt, submitProjectAttempt } from "@/services/assessment.service"
 import { syncCourseCompletion } from "@/services/course-completion.service"
 import { isUploadThingUrl } from "@/lib/upload-url"
+import { checkSubmittedFiles } from "@/services/file-scan.service"
 
 type Context = { params: Promise<{ slug: string; attemptId: string }> }
 
@@ -78,6 +79,9 @@ export async function PATCH(req: NextRequest, { params }: Context) {
         certificate: completion.certificate,
       })
     }
+
+    const scanError = await checkSubmittedFiles(body.files.map(f => f.url))
+    if (scanError) return NextResponse.json({ error: scanError }, { status: 400 })
 
     const result = await submitProjectAttempt(session.sub, attemptId, body.files, body.note)
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: 409 })

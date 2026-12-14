@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils"
 import { DropdownMenu } from "@/components/ui/DropdownMenu"
 import { MyCertificatesSkeleton } from "@/components/ui/skeleton"
 import { fmtDate } from "@/lib/format"
-import { verifyPath } from "@/lib/certificate-ref"
+import { verifyPath, certificateDownloadPath } from "@/lib/certificate-ref"
 
 type Certificate = {
   id:         string
@@ -240,7 +240,7 @@ function CertificateCard({ cert, index }: { cert: Certificate; index: number }) 
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
         <a
-          href={`/api/certificates${verifyPath(cert.verifyCode)}/download`}
+          href={certificateDownloadPath(cert.verifyCode)}
           target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[14px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors shrink-0 no-underline"
         >

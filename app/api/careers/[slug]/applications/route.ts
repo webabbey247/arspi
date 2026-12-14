@@ -4,6 +4,7 @@ import { getCareerBySlug } from "@/services/career.service"
 import { isCareerClosed } from "@/lib/career-closing"
 import { createCareerApplication } from "@/services/career.application.service"
 import { isUploadThingUrl } from "@/lib/upload-url"
+import { checkSubmittedFiles } from "@/services/file-scan.service"
 
 
 
@@ -44,6 +45,10 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ slug: stri
         { status: 400 }
       )
     }
+
+    const { resumeUrl, coverLetterUrl } = parsed.data
+    const scanError = await checkSubmittedFiles(coverLetterUrl ? [resumeUrl, coverLetterUrl] : [resumeUrl])
+    if (scanError) return NextResponse.json({ error: scanError }, { status: 400 })
 
     const result = await createCareerApplication({ ...parsed.data, careerId: career.id })
     if (!result.success) {

@@ -11,6 +11,7 @@ import RubricMarker from "@/components/rubrics/RubricMarker"
 import { RubricGrid } from "@/components/rubrics/RubricGrid"
 import type { RubricMarks, RubricVersionView } from "@/lib/rubric"
 import { downloadCsvRows, datedCsvName } from "@/lib/csv"
+import { staffFileHref } from "@/lib/file-scan"
 
 type Criterion = { id: string; criterion: string; maxPoints: number }
 type SubFile   = { url: string; name: string; size?: number }
@@ -87,7 +88,7 @@ function FileChips({ files }: { files: SubFile[] | null }) {
     <div className="flex flex-wrap gap-2">
       {files.map((f, i) => (
         <a
-          key={i} href={f.url} target="_blank" rel="noopener noreferrer"
+          key={i} href={staffFileHref(f.url)} target="_blank" rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] border border-[#DFE2ED] bg-[#FAFAFF] text-[13px] font-bold text-[#171C35] hover:border-[#6655DF] transition-colors no-underline"
         >
           <FileText className="w-3.5 h-3.5 text-[#6655DF]" />

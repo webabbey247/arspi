@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { RubricGrid, RubricSidePanel } from "@/components/rubrics/RubricGrid"
 import type { RubricMarks, RubricVersionView } from "@/lib/rubric"
+import { scanRejection, SCAN_BLOCKED_MESSAGE } from "@/lib/file-scan"
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -224,7 +225,10 @@ function ProjectSubmitter({
     if (!list?.length) return
     const uploaded = await startUpload(Array.from(list))
     if (!uploaded?.length) return toast.error("Upload failed.")
-    setFiles(f => [...f, ...uploaded.map(u => ({ url: u.url, name: u.name, size: u.size }))])
+    const blocked  = uploaded.filter(u => scanRejection(u.serverData))
+    const accepted = uploaded.filter(u => !scanRejection(u.serverData))
+    if (blocked.length) toast.error(`${blocked.map(u => u.name).join(", ")}: ${SCAN_BLOCKED_MESSAGE}`)
+    setFiles(f => [...f, ...accepted.map(u => ({ url: u.url, name: u.name, size: u.size }))])
   }
 
   async function submit() {

@@ -3,7 +3,7 @@ import { db } from "@/lib/db"
 import { notifyAdmins, notifyProgrammeStaff, notifyUsers } from "@/services/notification.service"
 import { sendNoticeEmail } from "@/lib/email"
 import { absoluteAppUrl } from "@/lib/app-url"
-import { verifyPath } from "@/lib/certificate-ref"
+import { verifyPath, certificateDownloadPath } from "@/lib/certificate-ref"
 
 /**
  * One function per event that raises an in-app alert, so the wording lives in
@@ -149,7 +149,7 @@ export async function notifyWorkshopCertificates(
       `Your certificate of participation for ${c.workshopTitle} has been issued.`,
       `Certificate No. ${c.number}.`,
     ],
-    cta:      { label: "Download your certificate", url: absoluteAppUrl(`/api/certificates${verifyPath(c.number)}/download`) },
+    cta:      { label: "Download your certificate", url: absoluteAppUrl(certificateDownloadPath(c.number)) },
     footnote: `Anyone can check it is genuine at ${absoluteAppUrl(verifyPath(c.number))}`,
   })))
   results.forEach((r, i) => {

@@ -24,6 +24,8 @@ export function parseCertificateRef(input: string): CertificateRef | null {
 export const VERIFY_HOME = "/certificates/verify"
 /** A certificate's verification page, by number or legacy code. */
 export const verifyPath = (ref: string) => `${VERIFY_HOME}/${ref}`
+/** The certificate PDF, by number or legacy code. Public, like the verify page. */
+export const certificateDownloadPath = (ref: string) => `/api/certificates/verify/${ref}/download`
 
 /** "7 December 2026". Fixed to UTC so the PDF, the verify page and the share
  *  card show the same date wherever the server runs. */
