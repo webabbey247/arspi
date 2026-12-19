@@ -5,6 +5,7 @@ import dynamic from "next/dynamic"
 import Image from "next/image"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import CategoriesManager from "@/components/admin/CategoriesManager"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { slugify } from "@/lib/slug"
 import { fmtDate } from "@/lib/format"
@@ -310,57 +311,6 @@ function InsightModal({
   )
 }
 
-// ── Category modal ────────────────────────────────────────────────────────────
-
-function CategoryModal({ category, onSave, onClose }: { category: Category | null; onSave: (name: string) => Promise<void>; onClose: () => void }) {
-  const [name, setName]     = useState(category?.name ?? "")
-  const [saving, setSaving] = useState(false)
-  const [error, setError]   = useState("")
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!name.trim()) return
-    setError("")
-    setSaving(true)
-    try { await onSave(name.trim()) }
-    catch (err) { setError(err instanceof Error ? err.message : "Something went wrong.") }
-    finally { setSaving(false) }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-        {/* Header */}
-        <div className="bg-[linear-gradient(135deg,#241C61,#6756DF)] p-5 flex items-start justify-between gap-4">
-          <div>
-            <div className="font-heading text-[1.125rem] tracking-[-0.005em] leading-[1.3] font-medium text-slate-300">
-              {category ? "Edit Category" : "New Category"}
-            </div>
-            <div className="font-body text-[0.75rem] tracking-[0em] leading-normal font-normal text-slate-300 mt-0.5">
-              {category ? "Update the category name." : "Create a new insight category."}
-            </div>
-          </div>
-          <button type="button" onClick={onClose} className="text-white/35 hover:text-white text-xl leading-none shrink-0 bg-[#EEECFF]/20 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-
-        {/* Body */}
-        <form onSubmit={handleSubmit} className="px-5 py-5 space-y-4">
-          {error && <p className="text-[12px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
-          <input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Research" className={inputCls} required />
-          <div className="flex gap-2 justify-end">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-            <button type="submit" disabled={saving || !name.trim()} className="px-5 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] disabled:opacity-50 cursor-pointer">
-              {saving ? "Saving…" : category ? "Save" : "Create"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
-
 // ── Author modal ──────────────────────────────────────────────────────────────
 
 type AuthorFormValues = { name: string; jobTitle: string; bio: string; avatar: string }
@@ -460,14 +410,11 @@ export default function AdminInsightsPage() {
   const filterRef                               = useRef<HTMLDivElement>(null)
   const PAGE_SIZE                               = 20
   const [page, setPage]                         = useState(1)
-  const [categoriesPage, setCategoriesPage]     = useState(1)
 
   // Categories
   const [categories, setCategories]                   = useState<Category[]>([])
   const [categoriesLoading, setCategoriesLoading]     = useState(true)
-  const [categorySearch, setCategorySearch]           = useState("")
-  const [categoryModal, setCategoryModal]             = useState<"create" | Category | null>(null)
-  const [deleteCategory, setDeleteCategory]           = useState<Category | null>(null)
+  const [categoryCreating, setCategoryCreating]       = useState(false)
 
   // Authors
   const [authors, setAuthors]                 = useState<Author[]>([])
@@ -511,7 +458,6 @@ export default function AdminInsightsPage() {
   }, [])
 
   useEffect(() => { setPage(1) }, [insightSearch, insightFilter])
-  useEffect(() => { setCategoriesPage(1) }, [categorySearch])
   useEffect(() => { setAuthorsPage(1) }, [authorSearch])
 
   // ── CSV export ───────────────────────────────────────────────────────────────
@@ -585,33 +531,6 @@ export default function AdminInsightsPage() {
     await fetchInsights()
   }
 
-  // ── Category CRUD ─────────────────────────────────────────────────────────────
-
-  async function handleSaveCategory(name: string) {
-    const editing = categoryModal !== "create" ? categoryModal : null
-    const res  = await fetch(editing ? `/api/insights/categories/${editing.id}` : "/api/insights/categories", {
-      method: editing ? "PUT" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    })
-    const data = await res.json()
-    if (!res.ok) throw new Error(data.error ?? "Failed to save category.")
-    setCategoryModal(null)
-    await fetchCategories()
-  }
-
-  async function handleDeleteCategory() {
-    if (!deleteCategory) return
-    const res = await fetch(`/api/insights/categories/${deleteCategory.id}`, { method: "DELETE" })
-    if (!res.ok) {
-      const d = await res.json()
-      toast.error(d.error ?? "Failed to delete.")
-      return
-    }
-    setDeleteCategory(null)
-    await fetchCategories()
-  }
-
   // ── Author CRUD ──────────────────────────────────────────────────────────────
 
   async function handleSaveAuthor(values: AuthorFormValues) {
@@ -664,10 +583,6 @@ export default function AdminInsightsPage() {
     )
   })
 
-  const filteredCategories = categories.filter(c =>
-    !categorySearch || c.name.toLowerCase().includes(categorySearch.toLowerCase())
-  )
-
   const filterOptions = ["All", "Published", "Drafts", "Featured", ...categories.map(c => c.name)]
 
   const filteredAuthors = authors.filter(a =>
@@ -678,8 +593,6 @@ export default function AdminInsightsPage() {
 
   const totalPages           = Math.max(1, Math.ceil(filteredInsights.length / PAGE_SIZE))
   const paginatedInsights    = filteredInsights.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  const totalCategoryPages   = Math.max(1, Math.ceil(filteredCategories.length / PAGE_SIZE))
-  const paginatedCategories  = filteredCategories.slice((categoriesPage - 1) * PAGE_SIZE, categoriesPage * PAGE_SIZE)
   const totalAuthorPages     = Math.max(1, Math.ceil(filteredAuthors.length / PAGE_SIZE))
   const paginatedAuthors     = filteredAuthors.slice((authorsPage - 1) * PAGE_SIZE, authorsPage * PAGE_SIZE)
 
@@ -702,7 +615,7 @@ export default function AdminInsightsPage() {
           onClick={() => {
             if (tab === "insights") setInsightModal("create")
             else if (tab === "authors") setAuthorModal("create")
-            else setCategoryModal("create")
+            else setCategoryCreating(true)
           }}
           className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors cursor-pointer w-fit"
         >
@@ -1077,105 +990,16 @@ export default function AdminInsightsPage() {
 
       {/* ── CATEGORIES TAB ────────────────────────────────────────────────────── */}
       {tab === "categories" && (
-        <div className="rounded-[16px] border border-[#DFE2ED] overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-3 sm:px-4 py-3 bg-white border-b border-[#DFE2ED]">
-            <div className="relative w-full sm:w-64">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A90A6]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={categorySearch} onChange={e => setCategorySearch(e.target.value)} placeholder="Search categories…" className="w-full pl-8 pr-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors" />
-            </div>
-          </div>
-
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                  {["Name", "Slug", "Insights", "Created", ""].map(col => (
-                    <th key={col} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{col}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {categoriesLoading ? (
-                  <TableSkeletonRows colSpan={5} />
-                ) : filteredCategories.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-10 text-center text-[#8A90A6]">No categories yet.</td></tr>
-                ) : paginatedCategories.map(cat => (
-                  <tr key={cat.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">
-                    <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{cat.name}</td>
-                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{cat.slug}</td>
-                    <td className="px-4 py-3 whitespace-nowrap"><span className="px-2 py-0.5 rounded-full bg-[#F5F6FB] text-[#69708A] text-[11px] font-semibold">{cat._count.insights}</span></td>
-                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(cat.createdAt)}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <RowActions
-                        label={`Actions for ${cat.name}`}
-                        items={[
-                          { label: "Edit category",   icon: RowIcon.edit,  onSelect: () => setCategoryModal(cat) },
-                          { type: "separator" },
-                          { label: "Delete category", icon: RowIcon.trash, danger: true, onSelect: () => setDeleteCategory(cat) },
-                        ]}
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Cards — mobile */}
-          <div className="md:hidden flex flex-col">
-            {categoriesLoading ? (
-              <SkeletonCardList />
-            ) : filteredCategories.length === 0 ? (
-              <div className="px-4 py-10 text-center text-[#8A90A6] text-[13px]">No categories yet.</div>
-            ) : paginatedCategories.map(cat => (
-              <div key={cat.id} className="px-4 py-4 border-b border-[#F0EFFA] last:border-none flex flex-col gap-3">
-                <div className="flex items-start gap-3">
-                  <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-[#171C35] text-[14px] leading-tight">{cat.name}</p>
-                    <p className="text-[12px] text-[#8A90A6] mt-0.5 truncate">{cat.slug}</p>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-[#F5F6FB] text-[#69708A] text-[11px] font-semibold">{cat._count.insights} {cat._count.insights === 1 ? "insight" : "insights"}</span>
-                </div>
-
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Created</dt>
-                    <dd className="text-[#171C35] font-medium">{fmtDate(cat.createdAt)}</dd>
-                  </div>
-                </dl>
-
-                <RowActions
-                  label={`Actions for ${cat.name}`}
-                  items={[
-                    { label: "Edit category",   icon: RowIcon.edit,  onSelect: () => setCategoryModal(cat) },
-                    { type: "separator" },
-                    { label: "Delete category", icon: RowIcon.trash, danger: true, onSelect: () => setDeleteCategory(cat) },
-                  ]}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#FAFAFF] border-t border-[#DFE2ED]">
-            <p className="text-[11px] text-[#8A90A6]">
-              {filteredCategories.length === 0 ? (
-                <>Showing <span className="font-semibold text-[#69708A]">0</span> of <span className="font-semibold text-[#69708A]">{categories.length}</span> categories</>
-              ) : (
-                <>Showing <span className="font-semibold text-[#69708A]">{(categoriesPage - 1) * PAGE_SIZE + 1}</span>–<span className="font-semibold text-[#69708A]">{Math.min(categoriesPage * PAGE_SIZE, filteredCategories.length)}</span> of <span className="font-semibold text-[#69708A]">{filteredCategories.length}</span> {filteredCategories.length === 1 ? "category" : "categories"}</>
-              )}
-            </p>
-            {filteredCategories.length > 0 && (
-              <div className="flex items-center gap-1.5">
-                <button onClick={() => setCategoriesPage(p => Math.max(1, p - 1))} disabled={categoriesPage === 1} className="px-3 py-1 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] bg-white text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">Prev</button>
-                <span className="text-[11px] font-semibold text-[#69708A] px-2">{categoriesPage} / {totalCategoryPages}</span>
-                <button onClick={() => setCategoriesPage(p => Math.min(totalCategoryPages, p + 1))} disabled={categoriesPage >= totalCategoryPages} className="px-3 py-1 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] bg-white text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">Next</button>
-              </div>
-            )}
-          </div>
-        </div>
+        <CategoriesManager
+          categories={categories.map(c => ({ ...c, count: c._count.insights }))}
+          loading={categoriesLoading}
+          endpoint="/api/insights/categories"
+          noun={{ one: "insight", many: "insights" }}
+          placeholder="e.g. Research"
+          creating={categoryCreating}
+          onCreateClose={() => setCategoryCreating(false)}
+          onChanged={fetchCategories}
+        />
       )}
 
       {/* Modals */}
@@ -1188,17 +1012,11 @@ export default function AdminInsightsPage() {
           onClose={() => setInsightModal(null)}
         />
       )}
-      {categoryModal !== null && (
-        <CategoryModal category={categoryModal === "create" ? null : categoryModal} onSave={handleSaveCategory} onClose={() => setCategoryModal(null)} />
-      )}
       {authorModal !== null && (
         <AuthorModal author={authorModal === "create" ? null : authorModal} onSave={handleSaveAuthor} onClose={() => setAuthorModal(null)} />
       )}
       {deleteInsight && (
         <ConfirmDialog message={`Delete "${deleteInsight.title}"? This cannot be undone.`} onConfirm={handleDeleteInsight} onCancel={() => setDeleteInsight(null)} />
-      )}
-      {deleteCategory && (
-        <ConfirmDialog message={`Delete category "${deleteCategory.name}"? This cannot be undone.`} onConfirm={handleDeleteCategory} onCancel={() => setDeleteCategory(null)} />
       )}
       {deleteAuthor && (
         <ConfirmDialog message={`Delete author "${deleteAuthor.name}"? This cannot be undone.`} onConfirm={handleDeleteAuthor} onCancel={() => setDeleteAuthor(null)} />

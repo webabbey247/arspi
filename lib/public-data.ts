@@ -20,8 +20,6 @@ import { sanitizeHtml } from "@/lib/sanitize"
 
 export type ProgramListingFilters = { level?: CourseLevel; featured?: boolean; categoryId?: string }
 
-/** Whole hours, at least 1; null when there is no curriculum to measure. */
-
 /** 60s revalidate; invalidated on programme, category or lookup changes. */
 export const getPublicProgramsPayload = unstable_cache(
   async (filters: ProgramListingFilters) => {
