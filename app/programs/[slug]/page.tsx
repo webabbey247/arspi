@@ -7,7 +7,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { cache } from "react"
 import {
-  getProgramBySlug, getProgramCards, getPublishedProgramSlugs, getPublishedProgramFacilitators,
+  getProgramBySlug, getProgramCards, getPublishedProgramLinks, getPublishedProgramFacilitators,
 } from "@/services/program.service"
 import withLayout from "@/hooks/useLayout"
 import EnrollCTA from "./EnrollCTA"
@@ -486,7 +486,7 @@ async function resolveProgramUncached(slug: string, allowDraft = false): Promise
 
 export async function generateStaticParams() {
   // Slugs only — this used to hydrate every programme in full to read one field.
-  return (await getPublishedProgramSlugs()).map((slug) => ({ slug }))
+  return (await getPublishedProgramLinks()).map(({ slug }) => ({ slug }))
 }
 
 export async function generateMetadata({

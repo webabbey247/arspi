@@ -22,95 +22,80 @@ function Initials({ name }: { name: string }) {
   )
 }
 
-function ExecutiveGrid({ members }: { members: Member[] }) {
+/** Short bio, cut to a few lines with a toggle when there is more to read. */
+function Bio({ member }: { member: Member }) {
+  const id  = React.useId()
+  const box = React.useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = React.useState(false)
+  const [isLong, setIsLong]     = React.useState(false)
+
+  // Whether the text is cut off depends on the column width, so re-measure
+  // when that changes. Expanded text is never cut off, so skip it then.
+  React.useEffect(() => {
+    const el = box.current
+    if (!el || expanded) return
+    const observer = new ResizeObserver(() => setIsLong(el.scrollHeight > el.clientHeight + 1))
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [expanded])
+
+  if (!member.description) return null
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-5">
-      {members.map((m, i) => (
-        <div
-          key={m.id}
-          className={`group relative overflow-hidden bg-[#e8e8e8] cursor-pointer${
-            i === 0 && members.length > 2 ? " sm:col-span-2 lg:col-span-1 lg:row-span-2" : ""
-          }`}
-          style={{ aspectRatio: i === 0 && members.length > 2 ? "unset" : "3/4", minHeight: i === 0 && members.length > 2 ? "28rem" : undefined }}
+    <div className="mt-3">
+      <div ref={box} id={id} className={expanded ? undefined : "line-clamp-3"}>
+        <RichTextView
+          value={member.description}
+          className="font-body text-[0.8125rem] leading-relaxed text-slate-500 break-words [&_*]:text-inherit [&_p]:text-[length:inherit] [&_p]:leading-relaxed"
+        />
+      </div>
+      {isLong && (
+        <button
+          type="button"
+          onClick={() => setExpanded(v => !v)}
+          aria-expanded={expanded}
+          aria-controls={id}
+          aria-label={`${expanded ? "Read less" : "Read more"} about ${member.name}`}
+          className="mt-1 py-1 font-body text-[0.8125rem] font-medium text-[#0474C4] hover:underline underline-offset-4 cursor-pointer"
         >
-          {m.coverImage ? (
-            <Image
-              src={m.coverImage}
-              alt={m.name}
-              fill
-              className="object-cover object-top transition-transform duration-700 group-hover:scale-[1.04]"
-            />
-          ) : (
-            <Initials name={m.name} />
-          )}
-
-          {/* Always-visible gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/10 to-transparent transition-opacity duration-500" />
-
-          {/* Info */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 sm:p-5 md:p-6 translate-y-0 transition-transform duration-500">
-            <p className="font-body text-[0.625rem] sm:text-[0.6875rem] md:text-[0.7rem] tracking-widest uppercase text-white/60 mb-1 sm:mb-1.5">
-              {m.position}
-            </p>
-            <h3 className="font-heading text-lg sm:text-xl font-normal text-white leading-snug">
-              {m.name}
-            </h3>
-            {m.description && (
-              <RichTextView
-                value={m.description}
-                className="font-body text-[0.75rem] sm:text-[0.8125rem] text-white/70 [&_*]:text-inherit [&_p]:text-[length:inherit] [&_p]:leading-relaxed leading-relaxed mt-2 sm:mt-3 max-h-0 overflow-hidden opacity-0 group-hover:max-h-48 group-hover:opacity-100 transition-all duration-500 ease-out"
-              />
-            )}
-          </div>
-        </div>
-      ))}
+          {expanded ? "Read less" : "Read more"}
+        </button>
+      )}
     </div>
   )
 }
 
-function StaffGrid({ members }: { members: Member[] }) {
+function MemberGrid({ members }: { members: Member[] }) {
+  // Photos are optional. When nobody in the category has one, leave the
+  // picture boxes out altogether.
+  const showPhotos = members.some(m => m.coverImage)
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-10">
+    <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
       {members.map(m => (
-        <div key={m.id} className="group cursor-pointer">
-          <div className="relative w-full aspect-square overflow-hidden bg-[#e8e8e8] mb-4">
-            {m.coverImage ? (
-              <Image
-                src={m.coverImage}
-                alt={m.name}
-                fill
-                className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.05]"
-              />
-            ) : (
-              <Initials name={m.name} />
-            )}
-            {/* Subtle overlay on hover */}
-            <div className="absolute inset-0 bg-[#0474C4]/0 group-hover:bg-[#0474C4]/8 transition-colors duration-400" />
-          </div>
-          {/* Accent line animates in on hover */}
-          <div className="w-0 group-hover:w-8 h-px bg-[#0474C4] transition-all duration-400 mb-3" />
-          <h3 className="font-heading text-[1rem] font-normal text-[#111] leading-snug">
+        <div key={m.id} className="min-w-0">
+          {showPhotos && (
+            <div className="relative w-full aspect-square overflow-hidden bg-[#e8e8e8] mb-4">
+              {m.coverImage ? (
+                <Image
+                  src={m.coverImage}
+                  alt={m.name}
+                  fill
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                  className="object-cover object-top"
+                />
+              ) : (
+                <Initials name={m.name} />
+              )}
+            </div>
+          )}
+          <h3 className="font-heading text-[1.02rem] font-normal text-[#071639] leading-[1.35]">
             {m.name}
           </h3>
           <p className="text-[0.75rem] text-[#777] font-light mt-1 leading-relaxed">
             {m.position}
           </p>
+          <Bio member={m} />
         </div>
       ))}
-    </div>
-  )
-}
-
-function SectionLabel({ number, label }: { number: string; label: string }) {
-  return (
-    <div className="flex items-center gap-4 mb-10">
-      <span className="font-body text-[0.65rem] tracking-[0.15em] uppercase text-[#0474C4] font-medium">
-        {number}
-      </span>
-      <div className="h-px flex-1 max-w-12 bg-[#0474C4]/30" />
-      <span className="font-body text-[0.65rem] tracking-[0.15em] uppercase text-[#888] font-medium">
-        {label}
-      </span>
     </div>
   )
 }
@@ -127,9 +112,7 @@ const TeamPage = () => {
       .finally(() => setLoading(false))
   }, [])
 
-  // The first category leads the page with large cards; the rest use the
-  // compact grid. Empty categories are left out.
-  const leadId   = team[0]?.id
+  // Empty categories are left out.
   const sections = team.filter(c => c.members.length > 0)
   const isEmpty  = !loading && sections.length === 0
 
@@ -148,14 +131,8 @@ const TeamPage = () => {
       {/* Loading skeletons */}
       {loading && (
         <section className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-12 sm:py-16 md:py-20">
-          <div className="h-3 w-32 bg-[#f0efec] animate-pulse rounded mb-8 sm:mb-10" />
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 mb-14 sm:mb-20">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div key={i} className="aspect-3/4 bg-[#f5f4f1] animate-pulse" />
-            ))}
-          </div>
-          <div className="h-3 w-32 bg-[#f0efec] animate-pulse rounded mb-8 sm:mb-10" />
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
+          <div className="h-9 w-64 bg-[#f0efec] animate-pulse rounded mb-8 sm:mb-10" />
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 sm:gap-x-6 gap-y-8 sm:gap-y-10">
             {Array.from({ length: 10 }).map((_, i) => (
               <div key={i} className="flex flex-col gap-3">
                 <div className="aspect-square bg-[#f5f4f1] animate-pulse" />
@@ -181,21 +158,18 @@ const TeamPage = () => {
         </section>
       )}
 
-      {sections.map((category, i) => {
-        const isLead = category.id === leadId
-        return (
-          <section
-            key={category.id}
-            className={`bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 w-full ${isLead ? "pt-12 sm:pt-16 md:pt-20 pb-6" : "py-12 sm:py-16 md:py-20"}`}
-          >
-            <SectionLabel number={String(i + 1).padStart(2, "0")} label={isLead ? "Leadership" : "Our People"} />
-            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
-              {category.name}
-            </h2>
-            {isLead ? <ExecutiveGrid members={category.members} /> : <StaffGrid members={category.members} />}
-          </section>
-        )
-      })}
+      {sections.length > 0 && (
+        <div className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-12 sm:py-16 md:py-20 w-full space-y-14 sm:space-y-20">
+          {sections.map(category => (
+            <section key={category.id}>
+              <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
+                {category.name}
+              </h2>
+              <MemberGrid members={category.members} />
+            </section>
+          ))}
+        </div>
+      )}
 
       {/* Join CTA */}
       {!loading && (

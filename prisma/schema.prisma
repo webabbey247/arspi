@@ -233,6 +233,9 @@ model Course {
   targetAudience     Json? // String[]
   learningObjectives Json? // String[]
   curriculum         Json? // { title, desc, lessons[] }[]
+  /// Estimated study minutes for the curriculum, set whenever it is saved, so
+  /// lists don't have to load every lesson. See lib/lesson-duration.
+  contentMinutes     Int?
   whatIsIncluded     Json? // String[]
   faqs               Json? // { q, a }[]
 

@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next"
 import { SITE_URL } from "@/lib/seo"
-import { getPrograms } from "@/services/program.service"
+import { getPublishedProgramLinks } from "@/services/program.service"
 import { getInsights } from "@/services/insight.service"
 import { getWorkshops } from "@/services/workshop.service"
 import { getProjects } from "@/services/project.service"
@@ -45,7 +45,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // One bad query shouldn't blank the whole sitemap — fall back to an empty
   // list for that content type and still serve everything else.
   const [programs, insights, workshops, projects, careers] = await Promise.all([
-    getPrograms({ status: "PUBLISHED" }).catch(() => []),
+    getPublishedProgramLinks().catch(() => []),
     getInsights({ published: true }).catch(() => []),
     getWorkshops({ published: true }).catch(() => []),
     getProjects().catch(() => []),
@@ -55,7 +55,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const dynamicEntries: MetadataRoute.Sitemap = [
     ...programs.map(p => ({
       url:             `${SITE_URL}/programs/${p.slug}`,
-      lastModified:    p.updatedAt ?? now,
+      lastModified:    p.updatedAt,
       changeFrequency: "weekly" as const,
       priority:        0.8,
     })),

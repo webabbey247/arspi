@@ -4,6 +4,7 @@ import { CourseLevel, CourseStatus } from "@prisma/client"
 import { notifySafely } from "@/services/notification.service"
 import { notifyEnrolment } from "@/services/notification-events.service"
 import { slugify } from "@/lib/slug"
+import { curriculumMinutes } from "@/lib/lesson-duration"
 
 export type { CourseLevel, CourseStatus }
 
@@ -261,27 +262,6 @@ export async function deleteProgramCategory(
 
 // ── Program CRUD ─────────────────────────────────────────────────────────────
 
-export async function getPrograms(filters?: {
-  categoryId?:   string
-  level?:        CourseLevel
-  featured?:     boolean
-  instructorId?: string
-  status?:       CourseStatus
-}): Promise<ProgramRow[]> {
-  const rows = await db.course.findMany({
-    where: {
-      ...(filters?.categoryId   !== undefined && { categoryId:   filters.categoryId }),
-      ...(filters?.level        !== undefined && { level:        filters.level }),
-      ...(filters?.featured     !== undefined && { featured:     filters.featured }),
-      ...(filters?.instructorId !== undefined && { instructorId: filters.instructorId }),
-      ...(filters?.status       !== undefined && { status:       filters.status }),
-    },
-    include: programInclude,
-    orderBy: { createdAt: "desc" },
-  })
-  return rows as unknown as ProgramRow[]
-}
-
 /** Listing-shaped fetch for /api/programs/public.
  *  Drops the heavy JSON columns (overview, targetAudience, learningObjectives,
  *  curriculum, whatIsIncluded, faqs, facilitators) and the unused
@@ -299,7 +279,8 @@ export type ProgramListingRow = {
   featured:    boolean
   tagline:     string | null
   duration:    string | null
-  curriculum:  unknown
+  /** Estimated study minutes; null when not worked out yet. */
+  contentMinutes: number | null
   format:      string | null
   startDate:   string | null
   endDate:     string | null
@@ -441,13 +422,14 @@ export async function getProgramCards(filters?: {
   })
 }
 
-/** Published slugs only — all generateStaticParams actually needs. */
-export async function getPublishedProgramSlugs(): Promise<string[]> {
-  const rows = await db.course.findMany({
+/** Slug and last edit of every published programme: all the sitemap and
+ *  generateStaticParams need, without loading any content. */
+export async function getPublishedProgramLinks(): Promise<{ slug: string; updatedAt: Date }[]> {
+  return db.course.findMany({
     where:  { status: "PUBLISHED" },
-    select: { slug: true },
+    select: { slug: true, updatedAt: true },
+    orderBy: { createdAt: "desc" },
   })
-  return rows.map(r => r.slug)
 }
 
 export async function getProgramsForListing(filters?: {
@@ -482,9 +464,7 @@ export async function getProgramsForListing(filters?: {
       rating:      true,
       reviewCount: true,
       createdAt:   true,
-      // Only to total up study hours in the cached public payload; the
-      // payload itself never includes it.
-      curriculum:  true,
+      contentMinutes: true,
       instructor: {
         select: {
           email:   true,
@@ -565,6 +545,7 @@ export async function createProgram(
       targetAudience:       (input.targetAudience        ?? null) as never,
       learningObjectives:   (input.learningObjectives   ?? null) as never,
       curriculum:           (input.curriculum           ?? null) as never,
+      contentMinutes:       curriculumMinutes(input.curriculum),
       whatIsIncluded:       (input.whatIsIncluded       ?? null) as never,
       faqs:                 (input.faqs                 ?? null) as never,
       facilitators:         (input.facilitators         ?? null) as never,
@@ -634,7 +615,7 @@ export async function updateProgram(
       ...(input.welcomeNote         !== undefined && { welcomeNote:         input.welcomeNote }),
       ...(input.targetAudience      !== undefined && { targetAudience:      input.targetAudience      as never }),
       ...(input.learningObjectives  !== undefined && { learningObjectives:  input.learningObjectives  as never }),
-      ...(input.curriculum          !== undefined && { curriculum:          input.curriculum          as never }),
+      ...(input.curriculum          !== undefined && { curriculum:          input.curriculum          as never, contentMinutes: curriculumMinutes(input.curriculum) }),
       ...(input.whatIsIncluded      !== undefined && { whatIsIncluded:      input.whatIsIncluded      as never }),
       ...(input.faqs                !== undefined && { faqs:                input.faqs                as never }),
       ...(input.facilitators        !== undefined && { facilitators:        input.facilitators        as never }),

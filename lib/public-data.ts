@@ -1,7 +1,7 @@
 import "server-only"
 import { unstable_cache } from "next/cache"
 import { parseDuration } from "@/lib/program-duration"
-import { curriculumMinutes, hoursFromMinutes } from "@/lib/lesson-duration"
+import { hoursFromMinutes } from "@/lib/lesson-duration"
 import { getProgramsForListing, PROGRAMS_PUBLIC_TAG, type CourseLevel } from "@/services/program.service"
 import { getWorkshops } from "@/services/workshop.service"
 import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
@@ -40,7 +40,7 @@ export const getPublicProgramsPayload = unstable_cache(
       tagline:     p.tagline,
       duration:    p.duration,
       weeks:       Number(parseDuration(p.duration).weeks) || null,
-      totalHours:  hoursFromMinutes(curriculumMinutes(p.curriculum)),
+      totalHours:  hoursFromMinutes(p.contentMinutes ?? 0),
       format:      p.format,
       startDate:   p.startDate,
       endDate:     p.endDate,

@@ -110,7 +110,7 @@ export default function AdminTeamPage() {
   const startIdx   = total === 0 ? 0 : (page - 1) * PAGE_SIZE + 1
   const endIdx     = Math.min(page * PAGE_SIZE, total)
 
-  // The first category gets the large cards on the public page.
+  // The first category is counted as the leadership group.
   const leadership = categories[0]
   const withPhoto  = members.filter(m => !!m.coverImage).length
   const byCategory = categories
