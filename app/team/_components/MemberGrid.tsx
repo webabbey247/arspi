@@ -14,7 +14,11 @@ function Initials({ name }: { name: string }) {
   )
 }
 
-export default function MemberGrid({ members }: { members: PublicTeamCategory["members"] }) {
+export default function MemberGrid({ members, photoClass }: {
+  members:    PublicTeamCategory["members"]
+  /** Width of each photo within its card. */
+  photoClass: string
+}) {
   // Photos are optional. When nobody in the category has one, leave the
   // picture boxes out altogether.
   const showPhotos = members.some(m => m.coverImage)
@@ -23,7 +27,7 @@ export default function MemberGrid({ members }: { members: PublicTeamCategory["m
       {members.map(m => (
         <div key={m.id} className="min-w-0">
           {showPhotos && (
-            <div className="relative w-full aspect-square overflow-hidden bg-[#e8e8e8] mb-4">
+            <div className={`relative ${photoClass} aspect-square overflow-hidden bg-[#e8e8e8] mb-4`}>
               {m.coverImage ? (
                 <Image
                   src={m.coverImage}

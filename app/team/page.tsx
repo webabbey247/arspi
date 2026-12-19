@@ -6,7 +6,7 @@ import { ArrowRight } from "lucide-react"
 import withLayout from "@/hooks/useLayout"
 import PageHero from "@/components/sections/PageHero"
 import type { PublicTeamCategory } from "@/services/team.service"
-import { PAGE_BODY } from "./_components/layout"
+import { PAGE_BODY, photoWidth } from "./_components/layout"
 import MemberGrid from "./_components/MemberGrid"
 import TeamSkeleton from "./_components/TeamSkeleton"
 
@@ -56,12 +56,12 @@ const TeamPage = () => {
 
       {sections.length > 0 && (
         <div className={PAGE_BODY}>
-          {sections.map(category => (
+          {sections.map((category, i) => (
             <section key={category.id}>
               <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
                 {category.name}
               </h2>
-              <MemberGrid members={category.members} />
+              <MemberGrid members={category.members} photoClass={photoWidth(i)} />
             </section>
           ))}
         </div>
