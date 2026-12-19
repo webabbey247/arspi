@@ -1286,23 +1286,33 @@ model CareerApplication {
 // TEAM
 // ============================================================
 
-enum TeamCategory {
-  EXECUTIVE_MANAGEMENT
-  STAFF
+/// A group on the public team page, managed by admins. The first one (lowest
+/// displayOrder) is shown with the large leadership cards.
+model TeamCategory {
+  id           String       @id @default(cuid())
+  name         String       @unique
+  slug         String       @unique
+  displayOrder Int          @default(0)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  members      TeamMember[]
+
+  @@map("team_categories")
 }
 
 model TeamMember {
   id           String       @id @default(cuid())
   name         String
   position     String
-  category     TeamCategory @default(STAFF)
+  categoryId   String
+  category     TeamCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   coverImage   String?
-  description  String?      @db.Text
+  description  String?      @db.Text // rich-text HTML, or plain text from before the editor
   displayOrder Int          @default(0)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 
-  @@index([category, displayOrder])
+  @@index([categoryId, displayOrder])
   @@map("team_members")
 }
 

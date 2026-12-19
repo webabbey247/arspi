@@ -1,18 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { z } from "zod"
-import { createTeamMember, getTeamMembers, type TeamCategory } from "@/services/team.service"
+import { teamMemberSchema } from "@/lib/validators/team"
+import { createTeamMember, getTeamMembers } from "@/services/team.service"
 import { requireApiRole } from "@/lib/guard"
 
-const createSchema = z.object({
-  name:         z.string().min(2).max(255),
-  position:     z.string().min(1).max(255),
-  category:     z.enum(["EXECUTIVE_MANAGEMENT", "STAFF"]).optional(),
-  coverImage:   z.string().nullable().optional(),
-  description:  z.string().nullable().optional(),
-  displayOrder: z.number().int().optional(),
-})
-
-/** GET /api/admin/team?page=1&limit=20&category=STAFF — paginated list (admin only) */
+/** GET /api/admin/team?page=1&limit=20&categoryId=… — paginated list (admin only) */
 export async function GET(req: NextRequest) {
   try {
     const guard = await requireApiRole("ADMIN")
@@ -21,10 +12,10 @@ export async function GET(req: NextRequest) {
     const { searchParams } = req.nextUrl
     const page     = Math.max(1, Number(searchParams.get("page")) || 1)
     const limit    = Math.min(100, Math.max(1, Number(searchParams.get("limit")) || 20))
-    const category = (searchParams.get("category") as TeamCategory | null) || undefined
+    const categoryId = searchParams.get("categoryId") || undefined
 
     const skip = (page - 1) * limit
-    const { items, total } = await getTeamMembers({ skip, take: limit, category })
+    const { items, total } = await getTeamMembers({ skip, take: limit, categoryId })
 
     return NextResponse.json({
       members: items,
@@ -43,7 +34,7 @@ export async function POST(req: NextRequest) {
     if (!guard.ok) return guard.response
 
     const body   = await req.json()
-    const parsed = createSchema.safeParse(body)
+    const parsed = teamMemberSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },

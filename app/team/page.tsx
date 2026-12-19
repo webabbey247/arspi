@@ -6,22 +6,10 @@ import Link from "next/link"
 import { ArrowRight } from "lucide-react"
 import withLayout from "@/hooks/useLayout"
 import PageHero from "@/components/sections/PageHero"
+import RichTextView from "@/components/ui/RichTextView"
+import type { PublicTeamCategory } from "@/services/team.service"
 
-type TeamCategory = "EXECUTIVE_MANAGEMENT" | "STAFF"
-
-type Member = {
-  id:           string
-  name:         string
-  position:     string
-  category:     TeamCategory
-  coverImage:   string | null
-  description:  string | null
-  displayOrder: number
-}
-
-type GroupedTeam = Record<TeamCategory, Member[]>
-
-const EMPTY_TEAM: GroupedTeam = { EXECUTIVE_MANAGEMENT: [], STAFF: [] }
+type Member = PublicTeamCategory["members"][number]
 
 function Initials({ name }: { name: string }) {
   const text = name.split(" ").map(p => p[0]).slice(0, 2).join("").toUpperCase() || "?"
@@ -68,9 +56,10 @@ function ExecutiveGrid({ members }: { members: Member[] }) {
               {m.name}
             </h3>
             {m.description && (
-              <p className="font-body text-[0.75rem] sm:text-[0.8125rem] text-white/70 leading-relaxed mt-2 sm:mt-3 max-h-0 overflow-hidden opacity-0 group-hover:max-h-24 group-hover:opacity-100 transition-all duration-500 ease-out">
-                {m.description}
-              </p>
+              <RichTextView
+                value={m.description}
+                className="font-body text-[0.75rem] sm:text-[0.8125rem] text-white/70 [&_*]:text-inherit [&_p]:text-[length:inherit] [&_p]:leading-relaxed leading-relaxed mt-2 sm:mt-3 max-h-0 overflow-hidden opacity-0 group-hover:max-h-48 group-hover:opacity-100 transition-all duration-500 ease-out"
+              />
             )}
           </div>
         </div>
@@ -127,20 +116,22 @@ function SectionLabel({ number, label }: { number: string; label: string }) {
 }
 
 const TeamPage = () => {
-  const [team, setTeam]       = React.useState<GroupedTeam>(EMPTY_TEAM)
+  const [team, setTeam]       = React.useState<PublicTeamCategory[]>([])
   const [loading, setLoading] = React.useState(true)
 
   React.useEffect(() => {
     fetch("/api/team/public")
       .then(r => r.ok ? r.json() : Promise.reject(r.status))
-      .then(d => setTeam(d.team ?? EMPTY_TEAM))
-      .catch(() => setTeam(EMPTY_TEAM))
+      .then(d => setTeam(d.categories ?? []))
+      .catch(() => setTeam([]))
       .finally(() => setLoading(false))
   }, [])
 
-  const executives = team.EXECUTIVE_MANAGEMENT
-  const staff      = team.STAFF
-  const isEmpty    = !loading && executives.length === 0 && staff.length === 0
+  // The first category leads the page with large cards; the rest use the
+  // compact grid. Empty categories are left out.
+  const leadId   = team[0]?.id
+  const sections = team.filter(c => c.members.length > 0)
+  const isEmpty  = !loading && sections.length === 0
 
   return (
     <>
@@ -190,27 +181,21 @@ const TeamPage = () => {
         </section>
       )}
 
-      {/* Executive Management */}
-      {executives.length > 0 && (
-        <section className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 pt-12 sm:pt-16 md:pt-20 pb-6 w-full">
-          <SectionLabel number="01" label="Leadership" />
-          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
-            Executive Management
-          </h2>
-          <ExecutiveGrid members={executives} />
-        </section>
-      )}
-
-      {/* Staff */}
-      {staff.length > 0 && (
-        <section className="bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 py-12 sm:py-16 md:py-20">
-          <SectionLabel number="02" label="Our People" />
-          <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
-            Our Staff
-          </h2>
-          <StaffGrid members={staff} />
-        </section>
-      )}
+      {sections.map((category, i) => {
+        const isLead = category.id === leadId
+        return (
+          <section
+            key={category.id}
+            className={`bg-white px-4 sm:px-6 md:px-10 lg:px-16 xl:px-20 w-full ${isLead ? "pt-12 sm:pt-16 md:pt-20 pb-6" : "py-12 sm:py-16 md:py-20"}`}
+          >
+            <SectionLabel number={String(i + 1).padStart(2, "0")} label={isLead ? "Leadership" : "Our People"} />
+            <h2 className="font-heading text-3xl sm:text-4xl md:text-5xl font-normal text-[#111] tracking-tight mb-8 sm:mb-10">
+              {category.name}
+            </h2>
+            {isLead ? <ExecutiveGrid members={category.members} /> : <StaffGrid members={category.members} />}
+          </section>
+        )
+      })}
 
       {/* Join CTA */}
       {!loading && (

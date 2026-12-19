@@ -1,16 +1,9 @@
 import { NextRequest, NextResponse } from "next/server"
-import { z } from "zod"
-import { getTeamMemberById, updateTeamMember, deleteTeamMember } from "@/services/team.service"
+import { teamMemberSchema } from "@/lib/validators/team"
+import { TEAM_MEMBER_NOT_FOUND, getTeamMemberById, updateTeamMember, deleteTeamMember } from "@/services/team.service"
 import { requireApiRole } from "@/lib/guard"
 
-const updateSchema = z.object({
-  name:         z.string().min(2).max(255).optional(),
-  position:     z.string().min(1).max(255).optional(),
-  category:     z.enum(["EXECUTIVE_MANAGEMENT", "STAFF"]).optional(),
-  coverImage:   z.string().nullable().optional(),
-  description:  z.string().nullable().optional(),
-  displayOrder: z.number().int().optional(),
-})
+const updateSchema = teamMemberSchema.partial()
 
 /** GET /api/admin/team/[id] (admin only) */
 export async function GET(_req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
@@ -43,7 +36,7 @@ export async function PUT(req: NextRequest, ctx: { params: Promise<{ id: string 
     }
     const result = await updateTeamMember(id, parsed.data)
     if (!result.success) {
-      return NextResponse.json({ error: result.error }, { status: 404 })
+      return NextResponse.json({ error: result.error }, { status: result.error === TEAM_MEMBER_NOT_FOUND ? 404 : 400 })
     }
     return NextResponse.json({ member: result.data })
   } catch (error) {

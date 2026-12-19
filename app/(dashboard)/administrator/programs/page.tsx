@@ -15,6 +15,7 @@ import AssignReviewModal from "@/components/admin/AssignReviewModal"
 import dynamic from "next/dynamic"
 import { type CourseStatus, type Program, type Tab, type Lookup, type LookupKind, LOOKUP_LABEL, LOOKUP_ENDPOINT, LOOKUP_RESPONSE_KEY, instructorName, intOr } from "./program-shared"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
+import CategoriesManager from "@/components/admin/CategoriesManager"
 
 import { fmtDate, fmtPrice } from "@/lib/format"
 import { downloadCsvRows, datedCsvName } from "@/lib/csv"
@@ -26,54 +27,6 @@ import { programPayload } from "@/components/programs/editor/payload"
 const ProgramModal = dynamic(() => import("./ProgramEditor").then(m => m.ProgramModal), { ssr: false })
 const AiCourseBuilderModal = dynamic(() => import("./ProgramEditor").then(m => m.AiCourseBuilderModal), { ssr: false })
 
-
-// ── Category modal ────────────────────────────────────────────────────────────
-
-function CategoryModal({ category, onSave, onClose }: { category: Category | null; onSave: (name: string) => Promise<void>; onClose: () => void }) {
-  const [name, setName]     = useState(category?.name ?? "")
-  const [saving, setSaving] = useState(false)
-  const [error, setError]   = useState("")
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!name.trim()) return
-    setError("")
-    setSaving(true)
-    try { await onSave(name.trim()) }
-    catch (err) { setError(err instanceof Error ? err.message : "Something went wrong.") }
-    finally { setSaving(false) }
-  }
-
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#171C35]/40">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm mx-4 overflow-hidden">
-        <div className="bg-[linear-gradient(135deg,#241C61,#6756DF)] p-5 flex items-start justify-between gap-4">
-          <div>
-            <div className="font-heading text-[1.125rem] tracking-[-0.005em] leading-[1.3] font-medium text-slate-300">
-              {category ? "Edit Category" : "New Category"}
-            </div>
-            <div className="font-body text-[0.75rem] tracking-[0em] leading-normal font-normal text-slate-300 mt-0.5">
-              {category ? "Update the category name." : "Create a new program category."}
-            </div>
-          </div>
-          <button type="button" onClick={onClose} className="text-white/35 hover:text-white text-xl leading-none shrink-0 bg-[#EEECFF]/20 rounded-full w-8 h-8 flex items-center justify-center transition-colors">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-          </button>
-        </div>
-        <form onSubmit={handleSubmit} className="px-5 py-5 space-y-4">
-          {error && <p className="text-[12px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error}</p>}
-          <input autoFocus value={name} onChange={e => setName(e.target.value)} placeholder="e.g. Policy Research" className={inputCls} required />
-          <div className="flex gap-2 justify-end">
-            <button type="button" onClick={onClose} className="px-4 py-2 rounded-[10px] text-[13px] font-semibold border border-[#DFE2ED] text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer">Cancel</button>
-            <button type="submit" disabled={saving || !name.trim()} className="px-5 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] disabled:opacity-50 cursor-pointer">
-              {saving ? "Saving…" : category ? "Save" : "Create"}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
-}
 
 // ── Lookup modal (Level / Format / Pricing) ───────────────────────────────────
 
@@ -306,14 +259,11 @@ export default function AdminProgramsPage() {
   const statusRef                             = useRef<HTMLDivElement>(null)
   const PAGE_SIZE                             = 20
   const [page, setPage]                       = useState(1)
-  const [categoriesPage, setCategoriesPage]   = useState(1)
 
   // Categories
   const [categories, setCategories]                 = useState<Category[]>([])
   const [categoriesLoading, setCategoriesLoading]   = useState(true)
-  const [categorySearch, setCategorySearch]         = useState("")
-  const [categoryModal, setCategoryModal]           = useState<"create" | Category | null>(null)
-  const [deleteCategory, setDeleteCategory]         = useState<Category | null>(null)
+  const [categoryCreating, setCategoryCreating]     = useState(false)
 
   // Levels / Formats / Pricing — lookup tables
   const [levels, setLevels]                   = useState<Lookup[]>([])
@@ -398,7 +348,6 @@ export default function AdminProgramsPage() {
   }, [])
 
   useEffect(() => { setPage(1) }, [search, levelFilter, pricingFilter, categoryFilter])
-  useEffect(() => { setCategoriesPage(1) }, [categorySearch])
   useEffect(() => { setLevelsPage(1) },     [levelSearch])
   useEffect(() => { setFormatsPage(1) },    [formatSearch])
   useEffect(() => { setPricingPage(1) },    [pricingSearch])
@@ -567,36 +516,6 @@ export default function AdminProgramsPage() {
     return actions
   }
 
-  // ── Category CRUD ──────────────────────────────────────────────────────────
-
-  async function handleSaveCategory(name: string) {
-    const editing = categoryModal !== "create" ? categoryModal : null
-    const res  = await fetch(
-      editing ? `/api/programs/categories/${editing.id}` : "/api/programs/categories",
-      {
-        method:  editing ? "PUT" : "POST",
-        headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ name }),
-      }
-    )
-    const data = await res.json()
-    if (!res.ok) throw new Error(data.error ?? "Failed to save category.")
-    setCategoryModal(null)
-    await fetchCategories()
-  }
-
-  async function handleDeleteCategory() {
-    if (!deleteCategory) return
-    const res = await fetch(`/api/programs/categories/${deleteCategory.id}`, { method: "DELETE" })
-    if (!res.ok) {
-      const d = await res.json()
-      toast.error(d.error ?? "Failed to delete.")
-      return
-    }
-    setDeleteCategory(null)
-    await fetchCategories()
-  }
-
   // ── Derived ────────────────────────────────────────────────────────────────
 
   const filteredPrograms = programs.filter(p => {
@@ -659,14 +578,9 @@ export default function AdminProgramsPage() {
     await ctx.refetch()
   }
 
-  const filteredCategories = categories.filter(c =>
-    !categorySearch || c.name.toLowerCase().includes(categorySearch.toLowerCase())
-  )
 
   const totalPages       = Math.max(1, Math.ceil(filteredPrograms.length / PAGE_SIZE))
   const paginatedPrograms = filteredPrograms.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
-  const totalCategoryPages = Math.max(1, Math.ceil(filteredCategories.length / PAGE_SIZE))
-  const paginatedCategories = filteredCategories.slice((categoriesPage - 1) * PAGE_SIZE, categoriesPage * PAGE_SIZE)
 
   const filteredLevels  = levels.filter(l => !levelSearch || l.name.toLowerCase().includes(levelSearch.toLowerCase()))
   const filteredFormats = formats.filter(f => !formatSearch || f.name.toLowerCase().includes(formatSearch.toLowerCase()))
@@ -726,7 +640,7 @@ export default function AdminProgramsPage() {
           <button
             onClick={() => {
               if (tab === "programs")   setProgramModal("create")
-              else if (tab === "categories") setCategoryModal("create")
+              else if (tab === "categories") setCategoryCreating(true)
               else if (tab === "levels")     setLevelModal("create")
               else if (tab === "facilitators") setFacilitatorCreate(n => n + 1)
               else if (tab === "rubrics")    setRubricCreate(n => n + 1)
@@ -1127,106 +1041,16 @@ export default function AdminProgramsPage() {
 
       {/* ── CATEGORIES TAB ────────────────────────────────────────────────────── */}
       {tab === "categories" && (
-        <div className="rounded-[16px] border border-[#DFE2ED] overflow-hidden">
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 px-3 sm:px-4 py-3 bg-white border-b border-[#DFE2ED]">
-            <div className="relative w-full sm:w-64">
-              <svg className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8A90A6]" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-              <input value={categorySearch} onChange={e => setCategorySearch(e.target.value)} placeholder="Search categories…" className="w-full pl-8 pr-3 py-2 text-[13px] bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors" />
-            </div>
-          </div>
-
-          <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-[13px]">
-              <thead>
-                <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                  {["Name", "Slug", "Programs", "Created", ""].map(col => (
-                    <th key={col} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{col}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {categoriesLoading ? (
-                  <TableSkeletonRows colSpan={5} />
-                ) : filteredCategories.length === 0 ? (
-                  <tr><td colSpan={5} className="px-4 py-10 text-center text-[#8A90A6]">No categories yet.</td></tr>
-                ) : paginatedCategories.map(cat => (
-                  <tr key={cat.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">
-                    <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{cat.name}</td>
-                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{cat.slug}</td>
-                    <td className="px-4 py-3 whitespace-nowrap"><span className="px-2 py-0.5 rounded-full bg-[#F5F6FB] text-[#69708A] text-[11px] font-semibold">{cat._count.courses}</span></td>
-                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(cat.createdAt)}</td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-1">
-                        <button onClick={() => setCategoryModal(cat)} className="w-7 h-7 flex items-center justify-center rounded-[8px] border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] hover:bg-amber-50 cursor-pointer transition-colors">
-                          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                        </button>
-                        <button onClick={() => setDeleteCategory(cat)} className="w-7 h-7 flex items-center justify-center rounded-[8px] border border-red-200 bg-red-50 text-red-500 hover:border-red-400 hover:text-red-600 hover:bg-red-100 cursor-pointer transition-colors">
-                          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-
-          {/* Cards — mobile */}
-          <div className="md:hidden flex flex-col">
-            {categoriesLoading ? (
-              <SkeletonCardList />
-            ) : filteredCategories.length === 0 ? (
-              <div className="px-4 py-10 text-center text-[#8A90A6] text-[13px]">No categories yet.</div>
-            ) : paginatedCategories.map(cat => (
-              <div key={cat.id} className="px-4 py-4 border-b border-[#F0EFFA] last:border-none flex flex-col gap-3">
-                <p className="font-semibold text-[#171C35] text-[14px] leading-tight">{cat.name}</p>
-
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="px-2 py-0.5 rounded-full bg-[#F5F6FB] text-[#69708A] text-[11px] font-semibold">
-                    {cat._count.courses} {cat._count.courses === 1 ? "program" : "programs"}
-                  </span>
-                </div>
-
-                <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Slug</dt>
-                    <dd className="text-[#171C35] font-medium truncate">{cat.slug}</dd>
-                  </div>
-                  <div>
-                    <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Created</dt>
-                    <dd className="text-[#171C35] font-medium">{fmtDate(cat.createdAt)}</dd>
-                  </div>
-                </dl>
-
-                <RowActions
-                  label={`Actions for ${cat.name}`}
-                  items={[
-                    { label: "Edit category",   icon: RowIcon.edit,  onSelect: () => setCategoryModal(cat) },
-                    { type: "separator" },
-                    { label: "Delete category", icon: RowIcon.trash, danger: true, onSelect: () => setDeleteCategory(cat) },
-                  ]}
-                />
-              </div>
-            ))}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#FAFAFF] border-t border-[#DFE2ED]">
-            <p className="text-[11px] text-[#8A90A6]">
-              {filteredCategories.length === 0 ? (
-                <>Showing <span className="font-semibold text-[#69708A]">0</span> of <span className="font-semibold text-[#69708A]">{categories.length}</span> categories</>
-              ) : (
-                <>Showing <span className="font-semibold text-[#69708A]">{(categoriesPage - 1) * PAGE_SIZE + 1}</span>–<span className="font-semibold text-[#69708A]">{Math.min(categoriesPage * PAGE_SIZE, filteredCategories.length)}</span> of <span className="font-semibold text-[#69708A]">{filteredCategories.length}</span> {filteredCategories.length === 1 ? "category" : "categories"}</>
-              )}
-            </p>
-            {filteredCategories.length > 0 && (
-              <div className="flex items-center gap-1.5">
-                <button onClick={() => setCategoriesPage(p => Math.max(1, p - 1))} disabled={categoriesPage === 1} className="px-3 py-1 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] bg-white text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">Prev</button>
-                <span className="text-[11px] font-semibold text-[#69708A] px-2">{categoriesPage} / {totalCategoryPages}</span>
-                <button onClick={() => setCategoriesPage(p => Math.min(totalCategoryPages, p + 1))} disabled={categoriesPage >= totalCategoryPages} className="px-3 py-1 rounded-[8px] text-[12px] font-semibold border border-[#DFE2ED] bg-white text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors">Next</button>
-              </div>
-            )}
-          </div>
-        </div>
+        <CategoriesManager
+          categories={categories.map(c => ({ ...c, count: c._count.courses }))}
+          loading={categoriesLoading}
+          endpoint="/api/programs/categories"
+          noun={{ one: "program", many: "programs" }}
+          placeholder="e.g. Policy Research"
+          creating={categoryCreating}
+          onCreateClose={() => setCategoryCreating(false)}
+          onChanged={fetchCategories}
+        />
       )}
 
       {tab === "levels" && (
@@ -1305,9 +1129,6 @@ export default function AdminProgramsPage() {
           }}
         />
       )}
-      {categoryModal !== null && (
-        <CategoryModal category={categoryModal === "create" ? null : categoryModal} onSave={handleSaveCategory} onClose={() => setCategoryModal(null)} />
-      )}
       {levelModal !== null && (
         <LookupModal kind="level" item={levelModal === "create" ? null : levelModal} onSave={(name) => handleSaveLookup("level", name)} onClose={() => setLevelModal(null)} />
       )}
@@ -1322,9 +1143,6 @@ export default function AdminProgramsPage() {
       )}
       {deleteProgram && (
         <ConfirmDialog message={`Delete "${deleteProgram.title}"? This cannot be undone.`} onConfirm={handleDeleteProgram} onCancel={() => setDeleteProgram(null)} />
-      )}
-      {deleteCategory && (
-        <ConfirmDialog message={`Delete category "${deleteCategory.name}"? This cannot be undone.`} onConfirm={handleDeleteCategory} onCancel={() => setDeleteCategory(null)} />
       )}
       {deleteLevel && (
         <ConfirmDialog message={`Delete level "${deleteLevel.name}"? This cannot be undone.`} onConfirm={() => handleDeleteLookup("level")} onCancel={() => setDeleteLevel(null)} />
