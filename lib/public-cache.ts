@@ -9,6 +9,8 @@ import { revalidatePath, revalidateTag } from "next/cache"
 export const WORKSHOPS_PUBLIC_TAG = "workshops-public"
 export const TEAM_PUBLIC_TAG      = "team-public"
 export const CAREERS_PUBLIC_TAG   = "careers-public"
+export const OFFICES_PUBLIC_TAG   = "offices-public"
+export const SITE_SETTINGS_TAG    = "site-settings"
 
 /** Longest a public payload is served before it's rebuilt anyway. */
 export const PUBLIC_REVALIDATE_SECONDS = 300
@@ -20,3 +22,5 @@ export const bumpWorkshopsPublicCache = () => {
 }
 export const bumpTeamPublicCache      = () => revalidateTag(TEAM_PUBLIC_TAG, "max")
 export const bumpCareersPublicCache   = () => revalidateTag(CAREERS_PUBLIC_TAG, "max")
+export const bumpOfficesPublicCache   = () => revalidateTag(OFFICES_PUBLIC_TAG, "max")
+export const bumpSiteSettingsCache    = () => revalidateTag(SITE_SETTINGS_TAG, "max")

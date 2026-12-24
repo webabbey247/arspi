@@ -1,5 +1,6 @@
 import { db } from "@/lib/db"
 import { OfficeRegion } from "@prisma/client"
+import { bumpOfficesPublicCache } from "@/lib/public-cache"
 
 export type { OfficeRegion }
 
@@ -80,6 +81,7 @@ export async function createGlobalOffice(
       active:       input.active        ?? true,
     },
   })
+  bumpOfficesPublicCache()
   return { success: true, data: row }
 }
 
@@ -107,6 +109,7 @@ export async function updateGlobalOffice(
       ...(input.active       !== undefined && { active:       input.active }),
     },
   })
+  bumpOfficesPublicCache()
   return { success: true, data: row }
 }
 
@@ -117,5 +120,6 @@ export async function deleteGlobalOffice(
   if (!existing) return { success: false, error: "Office not found." }
 
   await db.globalOffice.delete({ where: { id } })
+  bumpOfficesPublicCache()
   return { success: true, data: null }
 }

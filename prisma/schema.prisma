@@ -1165,6 +1165,38 @@ model ContactMessage {
   @@map("contact_messages")
 }
 
+/// "Request a proposal" submissions from the public Consulting page.
+/// Service area, timeline and budget are stored as the label the visitor
+/// picked (see lib/consulting.ts), so old rows still read correctly if the
+/// options change.
+model ConsultationRequest {
+  id           String        @id @default(cuid())
+  fullName     String
+  organisation String
+  email        String
+  phone        String?
+  serviceArea  String
+  timeline     String
+  budget       String
+  message      String        @db.Text
+  status       ContactStatus @default(NEW)
+  createdAt    DateTime      @default(now())
+
+  @@index([createdAt])
+  @@map("consultation_requests")
+}
+
+/// Site-wide settings admins edit under Settings. One row, id "default".
+model SiteSetting {
+  id           String   @id @default("default")
+  /// Shown under "Contact details" on the public Contact page.
+  contactEmail String?
+  contactPhone String?
+  updatedAt    DateTime @updatedAt
+
+  @@map("site_settings")
+}
+
 // ============================================================
 // NEWSLETTER
 // ============================================================

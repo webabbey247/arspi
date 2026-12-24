@@ -1,4 +1,5 @@
-import { getGlobalOffices, type OfficeRegion } from "@/services/global-office.service"
+import type { OfficeRegion } from "@/services/global-office.service"
+import { getPublicGlobalOffices } from "@/lib/public-data"
 
 const REGION_LABELS: Record<OfficeRegion, string> = {
   AFRICA:      "Africa",
@@ -10,7 +11,7 @@ const REGION_LABELS: Record<OfficeRegion, string> = {
 }
 
 export default async function GlobalOfficesSection() {
-  const offices = await getGlobalOffices({ activeOnly: true })
+  const offices = await getPublicGlobalOffices()
 
   return (
     <section className="px-4 sm:px-6 md:px-10 lg:px-16 py-10 md:py-14 lg:py-16 bg-[#EDF2FB] w-full">

@@ -22,6 +22,7 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Entry["c
   { path: "/our-research/research-training",   priority: 0.8, changeFrequency: "weekly"  },
   { path: "/our-research/research-projects",   priority: 0.8, changeFrequency: "weekly"  },
   { path: "/solutions",                        priority: 0.7, changeFrequency: "monthly" },
+  { path: "/consulting",                       priority: 0.7, changeFrequency: "monthly" },
   { path: "/solutions/mentortrack",            priority: 0.6, changeFrequency: "monthly" },
   { path: "/solutions/resolverite",            priority: 0.6, changeFrequency: "monthly" },
   { path: "/about",                            priority: 0.6, changeFrequency: "monthly" },

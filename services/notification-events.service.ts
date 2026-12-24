@@ -11,7 +11,7 @@ import { verifyPath, certificateDownloadPath } from "@/lib/certificate-ref"
  * notifySafely() — an alert must never break the action it reports.
  *
  * Who hears what:
- *   admins       — enquiries, career applications, workshop registrations,
+ *   admins       — enquiries, consulting requests, career applications, workshop registrations,
  *                  new students, programme enrolments
  *   instructors  — work to mark and enrolments on their assigned programmes
  *                  (admins instead, while a programme is unassigned)
@@ -39,6 +39,16 @@ export async function notifyNewEnquiry(e: { firstName: string; lastName: string;
     body: `${e.subject.replace(/_/g, " ").toLowerCase().replace(/^\w/, c => c.toUpperCase())} · ${e.email}`,
     link: "/administrator/enquiries",
     context: who,
+  })
+}
+
+export async function notifyNewConsultation(c: { fullName: string; organisation: string; email: string; serviceArea: string }) {
+  await notifyAdmins({
+    type: "consultation",
+    title: `New proposal request from ${c.fullName}`,
+    body: `${c.organisation} · ${c.serviceArea} · ${c.email}`,
+    link: "/administrator/consultations",
+    context: c.organisation,
   })
 }
 

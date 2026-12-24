@@ -1,5 +1,5 @@
 import {
-  Bell, ClipboardCheck, UserPlus, Repeat, BadgeCheck, MessageSquare, Briefcase, CalendarCheck,
+  Bell, Handshake, ClipboardCheck, UserPlus, Repeat, BadgeCheck, MessageSquare, Briefcase, CalendarCheck,
   UserRound, GraduationCap, FileUp, CheckCircle2, Award, FilePen, XCircle,
 } from "lucide-react"
 import { cn } from "@/lib/utils"
@@ -40,6 +40,7 @@ export const NOTIFICATION_TYPES: Record<string, TypeMeta> = {
   program_edit_rejected:  { label: "Edit rejected",    icon: XCircle,        ...ROSE },
   // Admin inbox
   enquiry:               { label: "Enquiry",           icon: MessageSquare,  ...SKY },
+  consultation:          { label: "Consulting",        icon: Handshake,      ...EMERALD },
   career_application:    { label: "Career",            icon: Briefcase,      ...AMBER },
   workshop_registration: { label: "Workshop",          icon: CalendarCheck,  ...ROSE },
   new_student:           { label: "New student",       icon: UserRound,      ...BRAND },

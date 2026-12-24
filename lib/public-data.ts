@@ -6,7 +6,9 @@ import { getProgramsForListing, PROGRAMS_PUBLIC_TAG, type CourseLevel } from "@/
 import { getWorkshops } from "@/services/workshop.service"
 import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
 import { getInsightsForListing, INSIGHTS_PUBLIC_TAG, type InsightListingRow } from "@/services/insight.service"
-import { PUBLIC_REVALIDATE_SECONDS, WORKSHOPS_PUBLIC_TAG } from "@/lib/public-cache"
+import { OFFICES_PUBLIC_TAG, PUBLIC_REVALIDATE_SECONDS, SITE_SETTINGS_TAG, WORKSHOPS_PUBLIC_TAG } from "@/lib/public-cache"
+import { getGlobalOffices } from "@/services/global-office.service"
+import { getContactDetails } from "@/services/site-settings.service"
 import { sanitizeHtml } from "@/lib/sanitize"
 
 /**
@@ -156,3 +158,30 @@ export const getPublicInsightsPayload = unstable_cache(
 )
 
 // ── Programme lookups ────────────────────────────────────────────────────────
+
+// ── Contact page ─────────────────────────────────────────────────────────────
+
+/** Active offices, as the Contact page and /api/global-offices/public show
+ *  them. Cleared on every office write, so admin edits appear straight away
+ *  even though the Contact page itself is built ahead of time. */
+export const getPublicGlobalOffices = unstable_cache(async () => {
+  const offices = await getGlobalOffices({ activeOnly: true })
+  return offices.map(o => ({
+    id:           o.id,
+    city:         o.city,
+    country:      o.country,
+    region:       o.region,
+    addressLine1: o.addressLine1,
+    addressLine2: o.addressLine2,
+    postalCode:   o.postalCode,
+    phone:        o.phone,
+    email:        o.email,
+    mapUrl:       o.mapUrl,
+    coverImage:   o.coverImage,
+  }))
+}, ["offices-public-v1"], { tags: [OFFICES_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })
+
+/** The email and phone under "Contact details"; cleared when an admin saves them. */
+export const getPublicContactDetails = unstable_cache(() => getContactDetails(), ["contact-details-v1"], {
+  tags: [SITE_SETTINGS_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS,
+})

@@ -3,6 +3,7 @@ import type { AccountProfile } from "@/services/profile.service"
 import type { AvatarApi } from "./AvatarUploader"
 import { ChangePasswordModal } from "./ChangePasswordForm"
 import { SessionsCard } from "./SessionsCard"
+import { SiteContactCard } from "./SiteContactCard"
 import { useProfileForm, type ProfileValues } from "./useProfileForm"
 import { Fact, OpsCard, PencilIcon, ROLE_LABELS, fmtDay, inputCls, labelCls, primaryBtnCls, type Role } from "./settings-ui"
 
@@ -123,6 +124,7 @@ export function OperatorSettings({ profile, setProfile, role, fullName, profileD
         </OpsCard>
 
         <div className="min-w-0 space-y-5">
+          {role === "ADMIN" && <SiteContactCard />}
           <SessionsCard />
         </div>
       </div>

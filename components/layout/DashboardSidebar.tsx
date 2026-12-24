@@ -203,6 +203,17 @@ const NAV: NavSection[] = [
         ),
       },
       {
+        label: "Consultations",
+        href: "/administrator/consultations",
+        icon: (
+          <>
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+            <path d="M16 3.5a4 4 0 0 1 0 7" />
+          </>
+        ),
+      },
+      {
         label: "Subscribers",
         href: "/administrator/subscribers",
         icon: (

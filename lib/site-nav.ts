@@ -12,7 +12,8 @@ export const navLinks: NavItem[] = [
       { label: "Join Us",    href: "/careers" },
     ],
   },
-  { label: "Solutions", href: "/solutions" },
+  { label: "Solutions",  href: "/solutions" },
+  { label: "Consulting", href: "/consulting" },
   {
     label: "Our Research",
     children: [
@@ -30,6 +31,7 @@ export const footerLinks = {
   Company: [
     { label: "About Us", href: "/about" },
     { label: "Solutions", href: "/solutions" },
+    { label: "Consulting", href: "/consulting" },
     { label: "Workshops", href: "/workshop" },
     { label: "Programs", href: "/programs" },
     { label: "Insights", href: "/insights" },
