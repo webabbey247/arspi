@@ -4,21 +4,9 @@
  * added / removed / moved / changed items marked. Client-safe.
  */
 import { EDITABLE_FIELDS, sameValue, type ProgramContent } from "@/lib/program-edit"
+import { htmlToText } from "@/lib/html-text"
 
 export type DiffSeg = { type: "same" | "add" | "del"; text: string }
-
-/** Rich text to plain words, so a diff shows wording rather than markup. */
-export function htmlToText(v: unknown): string {
-  if (v === null || v === undefined) return ""
-  if (typeof v !== "string") return typeof v === "object" ? JSON.stringify(v) : String(v)
-  return v
-    .replace(/<\/(p|div|h[1-6]|li|blockquote|tr)>/gi, "\n")
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<[^>]*>/g, "")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-    .replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim()
-}
 
 /** Word-level diff (longest common subsequence over words and spaces). */
 export function wordDiff(before: string, after: string): DiffSeg[] {

@@ -1,37 +1,8 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getProjectById, getProjectBySlug, updateProject, deleteProject } from "@/services/project.service"
-import { z } from "zod"
+import { projectUpdateSchema } from "@/lib/validators/project"
 import { slugify } from "@/lib/slug"
 import { requireApiRole } from "@/lib/guard"
-
-const updateSchema = z.object({
-  title:        z.string().min(3).max(255).optional(),
-  slug:         z.string().min(2).max(255)
-    .check(z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase with hyphens only"))
-    .optional(),
-  excerpt:      z.string().min(10).optional(),
-  description:  z.string().min(10).optional(),
-  coverImage:   z.string().nullable().optional(),
-  status:       z.enum(["COMPLETE", "ACTIVE"]).optional(),
-  client:       z.string().min(1).optional(),
-  clientLogo:   z.string().nullable().optional(),
-  startDate:    z.string().nullable().optional(),
-  endDate:      z.string().nullable().optional(),
-  displayOrder: z.number().int().min(0).optional(),
-  divisionId:   z.string().nullable().optional(),
-  departmentId: z.string().nullable().optional(),
-  serviceIds:   z.array(z.string()).optional(),
-  investigators: z.array(z.object({
-    imageUrl: z.string().nullable().optional(),
-    name:     z.string().min(1, "Name is required"),
-    role:     z.string().nullable().optional(),
-  })).min(1, "At least one project investigator is required").optional(),
-  members:       z.array(z.object({
-    imageUrl: z.string().nullable().optional(),
-    name:     z.string().min(1, "Name is required"),
-    role:     z.string().nullable().optional(),
-  })).optional(),
-})
 
 function toDate(v: string | null | undefined): Date | null | undefined {
   if (v === undefined) return undefined
@@ -68,7 +39,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
 
     const { id } = await params
     const body   = await req.json()
-    const parsed = updateSchema.safeParse(body)
+    const parsed = projectUpdateSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },

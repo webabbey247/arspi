@@ -14,6 +14,7 @@ import PageHero from "@/components/sections/PageHero";
 import OrganizationsStrip from "@/components/sections/OrganizationsStrip";
 import FilterAccordion from "@/components/listing/FilterAccordion"
 import { pageWindow, toggleIn } from "@/lib/listing"
+import { fmtProjectPeriod } from "@/lib/project-story"
 
 const PAGE_SIZE = 20;
 
@@ -28,16 +29,6 @@ const STATUS_COLORS: Record<"ACTIVE" | "COMPLETE", string> = {
 }
 
 // ── Filter accordion (matches programs/workshops pattern) ─────────────────────
-
-// ── Pagination helper ─────────────────────────────────────────────────────────
-
-function fmtRange(start: string | null, end: string | null): string | null {
-  if (!start && !end) return null
-  const fmt = (d: string) => new Date(d).toLocaleDateString("en-GB", { month: "short", year: "numeric" })
-  if (start && end) return `${fmt(start)} – ${fmt(end)}`
-  if (start)        return `Started ${fmt(start)}`
-  return end ? `Through ${fmt(end)}` : null
-}
 
 // ── Page ─────────────────────────────────────────────────────────────────────
 
@@ -114,7 +105,7 @@ const ResearchProjectsPage = () => {
     <>
       {/* Hero */}
       <PageHero
-        tagline="Our Research"
+        tagline="Projects"
         captionTextOne="Evidence-led "
         highlightText="Projects."
         captionTextTwo="Real-World Impact."
@@ -214,7 +205,7 @@ const ResearchProjectsPage = () => {
             ) : paginated.length > 0 ? (
               <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">
                 {paginated.map(proj => {
-                  const range    = fmtRange(proj.startDate, proj.endDate)
+                  const range    = fmtProjectPeriod(proj.startDate, proj.endDate)
                   const initials = proj.client.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("")
 
                   return (

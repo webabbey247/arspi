@@ -11,7 +11,7 @@ import StarterKit from "@tiptap/starter-kit"
 import Placeholder from "@tiptap/extension-placeholder"
 import LinkExtension from "@tiptap/extension-link"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, StatTile, EmptyState, RowActions, RowIcon, inputCls } from "@/components/admin/AdminKit"
+import { AdminPageHeader, StatTile, EmptyState, RowActions, RowIcon, inputCls, Toggle } from "@/components/admin/AdminKit"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { slugify } from "@/lib/slug"
 import { fmtDate } from "@/lib/format"
@@ -19,6 +19,7 @@ import { downloadCsvRows, datedCsvName } from "@/lib/csv"
 import { toast } from "sonner"
 import ImageUploadField from "@/components/ui/ImageUploadField"
 import { useImageUpload } from "@/hooks/useImageUpload"
+import { PROJECT_STORY, type ProjectStory, type ProjectStoryKey } from "@/lib/project-story"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -38,12 +39,11 @@ type ProjectPerson = {
   role:     string | null
 }
 
-type Project = {
+type Project = ProjectStory & {
   id:           string
   title:        string
   slug:         string
   excerpt:      string
-  description:  string
   coverImage:   string | null
   status:       ProjectStatus
   client:       string
@@ -51,6 +51,7 @@ type Project = {
   startDate:    string | null
   endDate:      string | null
   displayOrder: number
+  showOnConsulting: boolean
 
   divisionId:   string | null
   division:     Taxonomy | null
@@ -414,11 +415,10 @@ type PersonFormValues = {
   role:     string
 }
 
-type ProjectFormValues = {
+type ProjectFormValues = ProjectStory & {
   title:        string
   slug:         string
   excerpt:      string
-  description:  string
   coverImage:   string
   status:       ProjectStatus
   client:       string
@@ -430,22 +430,32 @@ type ProjectFormValues = {
   members:       PersonFormValues[]
   startDate:    string
   endDate:      string
+  showOnConsulting: boolean
 }
 
 const EMPTY_PROJECT: ProjectFormValues = {
-  title: "", slug: "", excerpt: "", description: "", coverImage: "",
+  title: "", slug: "", excerpt: "", challenge: "", approach: "", outcome: "", coverImage: "",
   status: "ACTIVE", client: "", clientLogo: "",
   divisionId: "", departmentId: "", serviceIds: [],
   investigators: [{ imageUrl: "", name: "", role: "" }],
   members:       [],
   startDate: "", endDate: "",
+  showOnConsulting: false,
+}
+
+const STORY_PLACEHOLDER: Record<ProjectStoryKey, string> = {
+  challenge: "The problem the client faced and why it mattered…",
+  approach:  "The research or work we carried out…",
+  outcome:   "What changed, what was found or delivered…",
 }
 
 const projectSchema = yup.object({
   title:        yup.string().min(3, "Title must be at least 3 characters").max(255).required("Title is required"),
   slug:         yup.string().test("slug-format", "Slug must be lowercase with hyphens only", v => !v || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)).max(255),
   excerpt:      yup.string().min(10, "Excerpt must be at least 10 characters").required("Excerpt is required"),
-  description:  yup.string().min(10, "Description must be at least 10 characters").required("Description is required"),
+  ...Object.fromEntries(PROJECT_STORY.map(({ key, label }) => [
+    key, yup.string().min(10, `${label} must be at least 10 characters`).required(`${label} is required`),
+  ])),
   coverImage:   yup.string(),
   status:       yup.string().oneOf(["COMPLETE", "ACTIVE"]).required(),
   client:       yup.string().min(1, "Client is required").required("Client is required"),
@@ -465,6 +475,7 @@ const projectSchema = yup.object({
   serviceIds:   yup.array(yup.string().default("")),
   startDate:    yup.string(),
   endDate:      yup.string(),
+  showOnConsulting: yup.boolean().required(),
 })
 
 function ProjectDrawer({
@@ -484,7 +495,9 @@ function ProjectDrawer({
     title:        project.title,
     slug:         project.slug,
     excerpt:      project.excerpt,
-    description:  project.description,
+    challenge:    project.challenge,
+    approach:     project.approach,
+    outcome:      project.outcome,
     coverImage:   project.coverImage   ?? "",
     status:       project.status,
     client:       project.client,
@@ -498,6 +511,7 @@ function ProjectDrawer({
     members: project.members.map(p => ({ imageUrl: p.imageUrl ?? "", name: p.name, role: p.role ?? "" })),
     startDate:    project.startDate ? project.startDate.slice(0, 10) : "",
     endDate:      project.endDate   ? project.endDate.slice(0, 10)   : "",
+    showOnConsulting: project.showOnConsulting,
   } : EMPTY_PROJECT
 
   const { register, control, handleSubmit, setValue, watch, formState: { errors } } =
@@ -552,20 +566,18 @@ function ProjectDrawer({
             <FieldError msg={errors.excerpt?.message} />
           </Field>
 
-          <Field label="Full Description" required>
-            <Controller
-              name="description"
-              control={control}
-              render={({ field }) => (
-                <RichTextEditor
-                  value={field.value ?? ""}
-                  onChange={field.onChange}
-                  placeholder="Detailed case study content — headings, lists, links, quotes, code…"
-                />
-              )}
-            />
-            <FieldError msg={errors.description?.message} />
-          </Field>
+          {PROJECT_STORY.map(({ key, label }) => (
+            <Field key={key} label={label} required>
+              <Controller
+                name={key}
+                control={control}
+                render={({ field }) => (
+                  <RichTextEditor value={field.value ?? ""} onChange={field.onChange} placeholder={STORY_PLACEHOLDER[key]} />
+                )}
+              />
+              <FieldError msg={errors[key]?.message} />
+            </Field>
+          ))}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Project Status" required>
@@ -643,6 +655,16 @@ function ProjectDrawer({
               <input type="date" {...register("endDate")} className={inputCls} />
             </Field>
           </div>
+
+          <Field label="Consulting page" hint="listed under Selected engagements">
+            <div className="pt-1.5">
+              <Controller
+                name="showOnConsulting"
+                control={control}
+                render={({ field }) => <Toggle label={field.value ? "Shown on Consulting page" : "Not shown"} checked={!!field.value} onChange={field.onChange} />}
+              />
+            </div>
+          </Field>
         </form>
 
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-[#DFE2ED] bg-[#FAFAFF] shrink-0">
@@ -940,7 +962,9 @@ export default function AdminProjectsPage() {
       title:        values.title,
       slug:         values.slug || slugify(values.title),
       excerpt:      values.excerpt,
-      description:  values.description,
+      challenge:    values.challenge,
+      approach:     values.approach,
+      outcome:      values.outcome,
       coverImage:   values.coverImage  || null,
       status:       values.status,
       client:       values.client,
@@ -964,6 +988,7 @@ export default function AdminProjectsPage() {
         })),
       startDate:    values.startDate    || null,
       endDate:      values.endDate      || null,
+      showOnConsulting: values.showOnConsulting,
     }
     const res  = await fetch(editing ? `/api/projects/${editing.id}` : "/api/projects", {
       method:  editing ? "PUT" : "POST",

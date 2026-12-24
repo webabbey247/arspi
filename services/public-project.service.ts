@@ -11,7 +11,6 @@ export type PublicProject = {
   title:         string
   slug:          string
   excerpt:       string
-  description:   string
   coverImage:    string | null
   status:        "COMPLETE" | "ACTIVE"
   client:        string

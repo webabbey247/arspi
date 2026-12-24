@@ -72,39 +72,6 @@ export const STEPS = [
   { title: "Report and handover",  body: "You receive the findings, a presentation to your team, and the data and tools to build on the work." },
 ]
 
-/** Selected engagements. Each links to its page under Research Projects. */
-export type CaseStudy = {
-  slug: string; title: string; client: string; active: boolean; period: string; service: string
-  challenge: string; whatWeDid: string; outcome: string
-}
-
-export const CASE_STUDIES: CaseStudy[] = [
-  {
-    slug: "customer-experience-and-organizational-success-in-fintech-service-environments",
-    title: "Customer experience and organisational success in fintech", client: "PadiePay Global Payment",
-    active: false, period: "Oct 2025 to Apr 2026", service: "Business and customer insight",
-    challenge: "PadiePay, like many fintech companies, faced pressure to keep customers satisfied, trusting and loyal in a crowded digital market, while support systems were fragmented and service performance was hard to monitor.",
-    whatWeDid: "We studied how digital platforms, customer analytics, automated engagement and real-time support could improve satisfaction, trust and efficiency, and proposed a central framework for managing customer relationships and service performance.",
-    outcome:   "The study showed that integrated, technology-supported engagement and service management improve customer satisfaction, trust, responsiveness and efficiency, and gave PadiePay a framework for data-driven service decisions.",
-  },
-  {
-    slug: "transformation-of-mentorship-and-learning-management-practices",
-    title: "Transformation of mentorship and learning management practices", client: "ERRCD Forum",
-    active: true, period: "Since Nov 2025", service: "Digital transformation advisory",
-    challenge: "Postgraduate supervision and academic mentorship often depend on manual coordination, leading to delayed feedback, unclear progress tracking and heavy supervisor workloads.",
-    whatWeDid: "We are studying how a central digital system can support structured mentorship, supervision coordination, communication and milestone tracking, and building an integrated framework for it.",
-    outcome:   "The framework from this research shapes MentorTrack, our mentorship and learning management platform.",
-  },
-  {
-    slug: "a-technology-driven-approach-to-transparent-case-and-complaint-management",
-    title: "Transparent case and complaint management", client: "ERRCD Forum",
-    active: false, period: "Jan 2024 to Dec 2025", service: "Institutional and governance review",
-    challenge: "Institutions handling complaints and disputes by hand faced poor documentation, slow responses, weak accountability and no reliable reporting, which eroded trust.",
-    whatWeDid: "We examined governance principles, workflow efficiency and accessibility, and developed a conceptual and operational model for transparent case management with digital workflows, central records, automated tracking and secure reporting.",
-    outcome:   "The model from this research shapes ResolveRite, our dispute and case management platform.",
-  },
-]
-
 export const FAQS = [
   { q: "How long does a typical project take?",                 a: "Most studies and evaluations take six weeks to six months, depending on scope and data collection. We agree the timeline with you in the proposal." },
   { q: "How much does a consulting project cost?",              a: "Every project is priced to its scope. After a free scoping call, we send a written proposal with a fixed fee or a day rate, so you know the cost before work begins." },

@@ -57,13 +57,7 @@ const ConsultingPage = () => (
       <ProcessSteps />
     </section>
 
-    <section id="work" className={`${BAND} bg-[#f3f6fa] scroll-mt-20`}>
-      <SectionHeading
-        label="Selected engagements" title="Work we have" accent="delivered."
-        intro="A selection of the work we deliver. Each links to its full page on Research Projects."
-      />
-      <CaseStudies />
-    </section>
+    <CaseStudies />
 
     <section className={`${BAND} bg-white`}>
       <SectionHeading label="Frequently asked questions" title="Before you" accent="get in touch." />

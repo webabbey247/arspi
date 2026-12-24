@@ -1395,7 +1395,10 @@ model Project {
   title        String
   slug         String        @unique
   excerpt      String        @db.Text
-  description  String        @db.Text
+  // The project story, one rich-text section each.
+  challenge    String        @db.Text // "The challenge"
+  approach     String        @db.Text // "What we did"
+  outcome      String        @db.Text // "Outcome"
   coverImage   String?
   status       ProjectStatus @default(ACTIVE)
   client       String
@@ -1403,6 +1406,8 @@ model Project {
   startDate    DateTime?
   endDate      DateTime?
   displayOrder Int           @default(0)
+  /// Shown under "Selected engagements" on the Consulting page.
+  showOnConsulting Boolean   @default(false)
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
 
@@ -1461,12 +1466,15 @@ model GlobalOffice {
   addressLine1 String
   addressLine2 String?
   postalCode   String?
-  phone        String?
-  email        String?
+  phone          String?
+  email          String?
+  secondaryEmail String?
   mapUrl       String?
   coverImage   String?
   displayOrder Int          @default(0)
   active       Boolean      @default(true)
+  /// The one office shown beside the Contact page form; the rest are listed below it.
+  isMain       Boolean      @default(false)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
 

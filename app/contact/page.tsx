@@ -2,6 +2,7 @@
 import GeneralContactForm from "@/components/forms/GeneralContactForm";
 import PageHero from "@/components/sections/PageHero";
 import GlobalOfficesSection from "@/components/sections/GlobalOfficesSection";
+import MainOffice from "@/components/sections/MainOffice";
 import ContactDetails from "@/components/sections/ContactDetails";
 import withLayout from "@/hooks/useLayout";
 
@@ -17,8 +18,9 @@ const ContactPage = () => {
         imageUrl="/images/customer-care-support.jpg"
       />
 
-      <section className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] max-w-360 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-8 gap-y-6 md:gap-y-4 lg:gap-x-10">
-        <div className="pt-8 pb-2 md:pt-12 md:pb-4 lg:py-16 flex flex-col justify-start gap-4 w-full max-w-none md:max-w-xl lg:max-w-md">
+      <section className="grid grid-cols-1 lg:grid-cols-[1fr_2fr] max-w-360 mx-auto w-full px-4 sm:px-6 md:px-8 lg:px-8 gap-y-6 md:gap-y-4 lg:gap-x-10 lg:gap-y-8 lg:items-start lg:grid-rows-[auto_1fr]">
+        {/* Left column, top: intro and contact details */}
+        <div className="pt-8 pb-2 md:pt-12 md:pb-4 lg:pt-16 lg:pb-0 lg:col-start-1 lg:row-start-1 flex flex-col justify-start gap-4 w-full max-w-none md:max-w-xl lg:max-w-md">
           <h2 className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#0474C4]">
             Get in touch
           </h2>
@@ -32,7 +34,8 @@ const ContactPage = () => {
 
           <ContactDetails />
         </div>
-        <div className="pb-10 md:pb-12 md:pt-4 lg:py-16 w-full relative lg:max-w-2xl lg:ms-auto">
+        {/* Right column: the form. On phones it comes before the main office. */}
+        <div className="pb-6 md:pb-8 md:pt-4 lg:py-16 lg:col-start-2 lg:row-start-1 lg:row-span-2 w-full relative lg:max-w-2xl lg:ms-auto">
           <div className="bg-[#F9F9FB] rounded flex flex-col justify-start gap-5 sm:gap-6 md:gap-8 items-start p-4 sm:p-6 md:p-8 lg:p-10 w-full relative z-10">
             <div className="block space-y-3 sm:space-y-4">
               <h2 className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#0474C4]">
@@ -48,9 +51,12 @@ const ContactPage = () => {
             <GeneralContactForm />
           </div>
         </div>
+
+        {/* Left column, below the intro: the main office */}
+        <MainOffice className="pb-10 md:pb-12 lg:pb-16 lg:col-start-1 lg:row-start-2 w-full max-w-none lg:max-w-md" />
       </section>
 
-      {/* Global Offices — sourced from getPublicGlobalOffices() */}
+      {/* Every other office */}
       <GlobalOfficesSection />
     </>
   );

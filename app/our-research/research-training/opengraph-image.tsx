@@ -7,7 +7,7 @@ export const contentType = "image/png"
 
 export default function Image() {
   return ogCard({
-    eyebrow:  "Our Research",
+    eyebrow:  "Training",
     title:    "Research Trainings",
     subtitle: "Methods training for researchers, from paradigm and design to analysis and writing.",
   })

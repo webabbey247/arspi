@@ -1,22 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { getGlobalOfficeById, updateGlobalOffice, deleteGlobalOffice } from "@/services/global-office.service"
-import { z } from "zod"
+import { officeUpdateSchema } from "@/lib/validators/global-office"
 import { requireApiRole } from "@/lib/guard"
-
-const updateSchema = z.object({
-  city:         z.string().min(1).max(100).optional(),
-  country:      z.string().min(1).max(100).optional(),
-  region:       z.enum(["AFRICA", "AMERICAS", "ASIA", "EUROPE", "OCEANIA", "MIDDLE_EAST"]).optional(),
-  addressLine1: z.string().min(1).max(255).optional(),
-  addressLine2: z.string().nullable().optional(),
-  postalCode:   z.string().nullable().optional(),
-  phone:        z.string().nullable().optional(),
-  email:        z.string().email().nullable().optional(),
-  mapUrl:       z.string().url().nullable().optional(),
-  coverImage:   z.string().nullable().optional(),
-  displayOrder: z.number().int().min(0).optional(),
-  active:       z.boolean().optional(),
-})
 
 type Context = { params: Promise<{ id: string }> }
 
@@ -45,7 +30,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
 
     const { id } = await params
     const body   = await req.json()
-    const parsed = updateSchema.safeParse(body)
+    const parsed = officeUpdateSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },

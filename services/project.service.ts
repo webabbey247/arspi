@@ -2,6 +2,7 @@ import { db } from "@/lib/db"
 import { revalidateTag } from "next/cache"
 import { ProjectStatus } from "@prisma/client"
 import { slugify } from "@/lib/slug"
+import type { ProjectStory } from "@/lib/project-story"
 
 export type { ProjectStatus }
 
@@ -33,12 +34,11 @@ export type ProjectPerson = {
   role?:     string | null
 }
 
-export type ProjectRow = {
+export type ProjectRow = ProjectStory & {
   id:           string
   title:        string
   slug:         string
   excerpt:      string
-  description:  string
   coverImage:   string | null
   status:       ProjectStatus
   client:       string
@@ -46,6 +46,7 @@ export type ProjectRow = {
   startDate:    Date | null
   endDate:      Date | null
   displayOrder: number
+  showOnConsulting: boolean
 
   divisionId:   string | null
   division:     ProjectDivisionRow | null
@@ -62,11 +63,10 @@ export type ProjectRow = {
   updatedAt:    Date
 }
 
-export type ProjectInput = {
+export type ProjectInput = ProjectStory & {
   title:         string
   slug?:         string
   excerpt:       string
-  description:   string
   coverImage?:   string | null
   status?:       ProjectStatus
   client:        string
@@ -74,6 +74,7 @@ export type ProjectInput = {
   startDate?:    Date | null
   endDate?:      Date | null
   displayOrder?: number
+  showOnConsulting?: boolean
   divisionId?:   string | null
   departmentId?: string | null
   /** Full set of service IDs to associate (replaces any existing on update). */
@@ -241,6 +242,7 @@ export async function getProjectsForListing(filters?: {
   divisionId?:   string
   departmentId?: string
   serviceId?:    string
+  showOnConsulting?: boolean
 }): Promise<ProjectRow[]> {
   const rows = await db.project.findMany({
     where: {
@@ -248,13 +250,16 @@ export async function getProjectsForListing(filters?: {
       ...(filters?.divisionId   !== undefined && { divisionId:   filters.divisionId }),
       ...(filters?.departmentId !== undefined && { departmentId: filters.departmentId }),
       ...(filters?.serviceId    !== undefined && { services: { some: { id: filters.serviceId } } }),
+      ...(filters?.showOnConsulting !== undefined && { showOnConsulting: filters.showOnConsulting }),
     },
     select: {
       id:           true,
       title:        true,
       slug:         true,
       excerpt:      true,
-      description:  true,
+      challenge:    true,
+      approach:     true,
+      outcome:      true,
       coverImage:   true,
       status:       true,
       client:       true,
@@ -262,6 +267,7 @@ export async function getProjectsForListing(filters?: {
       startDate:    true,
       endDate:      true,
       displayOrder: true,
+      showOnConsulting: true,
       divisionId:   true,
       departmentId: true,
       investigators: true,
@@ -299,7 +305,9 @@ export async function createProject(
       title:        input.title,
       slug,
       excerpt:      input.excerpt,
-      description:  input.description,
+      challenge:    input.challenge,
+      approach:     input.approach,
+      outcome:      input.outcome,
       coverImage:   input.coverImage   ?? null,
       status:       input.status       ?? "ACTIVE",
       client:       input.client,
@@ -307,6 +315,7 @@ export async function createProject(
       startDate:    input.startDate    ?? null,
       endDate:      input.endDate      ?? null,
       displayOrder: input.displayOrder ?? 0,
+      showOnConsulting: input.showOnConsulting ?? false,
       divisionId:   input.divisionId   ?? null,
       departmentId: input.departmentId ?? null,
       ...(input.serviceIds && input.serviceIds.length > 0 && {
@@ -339,7 +348,9 @@ export async function updateProject(
       ...(input.title        !== undefined && { title:        input.title }),
       ...(input.slug         !== undefined && { slug:         input.slug }),
       ...(input.excerpt      !== undefined && { excerpt:      input.excerpt }),
-      ...(input.description  !== undefined && { description:  input.description }),
+      ...(input.challenge    !== undefined && { challenge:    input.challenge }),
+      ...(input.approach     !== undefined && { approach:     input.approach }),
+      ...(input.outcome      !== undefined && { outcome:      input.outcome }),
       ...(input.coverImage   !== undefined && { coverImage:   input.coverImage }),
       ...(input.status       !== undefined && { status:       input.status }),
       ...(input.client       !== undefined && { client:       input.client }),
@@ -347,6 +358,7 @@ export async function updateProject(
       ...(input.startDate    !== undefined && { startDate:    input.startDate }),
       ...(input.endDate      !== undefined && { endDate:      input.endDate }),
       ...(input.displayOrder !== undefined && { displayOrder: input.displayOrder }),
+      ...(input.showOnConsulting !== undefined && { showOnConsulting: input.showOnConsulting }),
       ...(input.divisionId   !== undefined && { divisionId:   input.divisionId }),
       ...(input.departmentId !== undefined && { departmentId: input.departmentId }),
       ...(input.serviceIds   !== undefined && {

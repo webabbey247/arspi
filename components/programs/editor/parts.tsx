@@ -29,6 +29,7 @@ export const AuthoringTools = createContext({ aiTools: false })
 export type { CourseLevel } from "@/lib/levels"
 export { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
 import type { CourseLevel } from "@/lib/levels"
+export { Toggle } from "@/components/admin/AdminKit"
 
 export type Category = {
   id:        string
@@ -90,16 +91,6 @@ export function AiBuilderTrigger({ onClick }: { onClick: () => void }) {
   )
 }
 
-export function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" onClick={() => onChange(!checked)} className="flex items-center gap-2 cursor-pointer">
-      <span className={`relative w-9 h-5 rounded-full transition-colors ${checked ? "bg-[#6655DF]" : "bg-[#D8DAE5]"}`}>
-        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`} />
-      </span>
-      <span className="text-[13px] font-medium text-[#171C35]">{label}</span>
-    </button>
-  )
-}
 
 export type LessonFocus = "teach" | "practice" | "assess" | "reflect"
 

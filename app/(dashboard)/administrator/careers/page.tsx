@@ -8,7 +8,7 @@ import { DatePicker, toISODate } from "@/components/ui/DatePicker"
 import dynamic from "next/dynamic"
 import { isCareerClosed } from "@/lib/career-closing"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls, Toggle } from "@/components/admin/AdminKit"
 import { useRouter } from "next/navigation"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { slugify } from "@/lib/slug"
@@ -95,16 +95,6 @@ function Field({ label, hint, required, children }: { label: string; hint?: stri
   )
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" onClick={() => onChange(!checked)} className="flex items-center gap-2 cursor-pointer">
-      <span className={`relative w-9 h-5 rounded-full transition-colors ${checked ? "bg-[#6655DF]" : "bg-[#D8DAE5]"}`}>
-        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`} />
-      </span>
-      <span className="text-[13px] font-medium text-[#171C35]">{label}</span>
-    </button>
-  )
-}
 
 // ── Tag-list input (used for responsibilities, requirements, benefits) ────────
 

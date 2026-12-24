@@ -36,7 +36,6 @@ const getCachedProjectsPayload = unstable_cache(
       title:        p.title,
       slug:         p.slug,
       excerpt:      p.excerpt,
-      description:  p.description,
       coverImage:   p.coverImage,
       status:       p.status,
       client:       p.client,

@@ -12,17 +12,17 @@ export const navLinks: NavItem[] = [
       { label: "Join Us",    href: "/careers" },
     ],
   },
-  { label: "Solutions",  href: "/solutions" },
   { label: "Consulting", href: "/consulting" },
   {
-    label: "Our Research",
+    label: "Training",
     children: [
       { label: "Research Training", href: "/our-research/research-training" },
-      { label: "Research Projects", href: "/our-research/research-projects" },
+      { label: "Workshops",         href: "/workshop" },
     ],
   },
   { label: "Programs",  href: "/programs" },
-  { label: "Workshop",  href: "/workshop" },
+  { label: "Solutions", href: "/solutions" },
+  { label: "Projects",  href: "/our-research/research-projects" },
   { label: "Insights",  href: "/insights" },
   { label: "Contact",   href: "/contact" },
 ];

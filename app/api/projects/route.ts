@@ -7,36 +7,9 @@ import {
   getProjectServiceList,
   ProjectStatus,
 } from "@/services/project.service"
-import { z } from "zod"
+import { projectCreateSchema } from "@/lib/validators/project"
 import { slugify } from "@/lib/slug"
 import { requireApiRole } from "@/lib/guard"
-
-const personSchema = z.object({
-  imageUrl: z.string().nullable().optional(),
-  name:     z.string().min(1, "Name is required"),
-  role:     z.string().nullable().optional(),
-})
-
-const createSchema = z.object({
-  title:        z.string().min(3).max(255),
-  slug:         z.string().min(2).max(255)
-    .check(z.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug must be lowercase with hyphens only"))
-    .optional(),
-  excerpt:      z.string().min(10),
-  description:  z.string().min(10),
-  coverImage:   z.string().nullable().optional(),
-  status:       z.enum(["COMPLETE", "ACTIVE"]).optional(),
-  client:       z.string().min(1),
-  clientLogo:   z.string().nullable().optional(),
-  startDate:    z.string().nullable().optional(),
-  endDate:      z.string().nullable().optional(),
-  displayOrder: z.number().int().min(0).optional(),
-  divisionId:   z.string().nullable().optional(),
-  departmentId: z.string().nullable().optional(),
-  serviceIds:   z.array(z.string()).optional(),
-  investigators: z.array(personSchema).min(1, "At least one project investigator is required"),
-  members:       z.array(personSchema).optional(),
-})
 
 function toDate(v: string | null | undefined): Date | null | undefined {
   if (v === undefined) return undefined
@@ -49,7 +22,7 @@ function toDate(v: string | null | undefined): Date | null | undefined {
  *  Returns everything the admin Projects screen needs in a single round-trip:
  *  projects (with relations), divisions, departments and services lists with
  *  per-row project counts. Mirrors /api/projects/public but exposes the full
- *  ProjectRow shape (e.g. description) for the edit drawer.
+ *  ProjectRow shape (e.g. the story sections) for the edit drawer.
  */
 export async function GET(req: NextRequest) {
   try {
@@ -82,7 +55,7 @@ export async function POST(req: NextRequest) {
     if (!guard.ok) return guard.response
 
     const body   = await req.json()
-    const parsed = createSchema.safeParse(body)
+    const parsed = projectCreateSchema.safeParse(body)
     if (!parsed.success) {
       return NextResponse.json(
         { error: parsed.error.issues[0]?.message ?? "Invalid input" },

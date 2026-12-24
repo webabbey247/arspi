@@ -16,10 +16,12 @@ export type GlobalOfficeRow = {
   postalCode:   string | null
   phone:        string | null
   email:        string | null
+  secondaryEmail: string | null
   mapUrl:       string | null
   coverImage:   string | null
   displayOrder: number
   active:       boolean
+  isMain:       boolean
   createdAt:    Date
   updatedAt:    Date
 }
@@ -33,10 +35,12 @@ export type GlobalOfficeInput = {
   postalCode?:   string | null
   phone?:        string | null
   email?:        string | null
+  secondaryEmail?: string | null
   mapUrl?:       string | null
   coverImage?:   string | null
   displayOrder?: number
   active?:       boolean
+  isMain?:       boolean
 }
 
 export type GlobalOfficeServiceResult<T> =
@@ -44,6 +48,19 @@ export type GlobalOfficeServiceResult<T> =
   | { success: false; error: string }
 
 // ── CRUD ──────────────────────────────────────────────────────────────────────
+
+type Tx = Parameters<Parameters<typeof db.$transaction>[0]>[0]
+
+/** Runs a write; when it makes an office the main one, every other office
+ *  loses the flag in the same transaction, so there is only ever one. */
+async function setMainWith(isMain: boolean | undefined, write: (tx: Tx) => Promise<GlobalOfficeRow>) {
+  if (!isMain) return write(db as unknown as Tx)
+  return db.$transaction(async tx => {
+    const row = await write(tx)
+    await tx.globalOffice.updateMany({ where: { isMain: true, NOT: { id: row.id } }, data: { isMain: false } })
+    return row
+  })
+}
 
 export async function getGlobalOffices(opts?: {
   region?:    OfficeRegion
@@ -65,7 +82,7 @@ export async function getGlobalOfficeById(id: string): Promise<GlobalOfficeRow |
 export async function createGlobalOffice(
   input: GlobalOfficeInput
 ): Promise<GlobalOfficeServiceResult<GlobalOfficeRow>> {
-  const row = await db.globalOffice.create({
+  const row = await setMainWith(input.isMain, tx => tx.globalOffice.create({
     data: {
       city:         input.city,
       country:      input.country,
@@ -75,12 +92,14 @@ export async function createGlobalOffice(
       postalCode:   input.postalCode   ?? null,
       phone:        input.phone        ?? null,
       email:        input.email        ?? null,
+      secondaryEmail: input.secondaryEmail ?? null,
       mapUrl:       input.mapUrl       ?? null,
       coverImage:   input.coverImage   ?? null,
       displayOrder: input.displayOrder ?? 0,
       active:       input.active        ?? true,
+      isMain:       input.isMain        ?? false,
     },
-  })
+  }))
   bumpOfficesPublicCache()
   return { success: true, data: row }
 }
@@ -92,7 +111,7 @@ export async function updateGlobalOffice(
   const existing = await db.globalOffice.findUnique({ where: { id } })
   if (!existing) return { success: false, error: "Office not found." }
 
-  const row = await db.globalOffice.update({
+  const row = await setMainWith(input.isMain, tx => tx.globalOffice.update({
     where: { id },
     data: {
       ...(input.city         !== undefined && { city:         input.city }),
@@ -103,12 +122,14 @@ export async function updateGlobalOffice(
       ...(input.postalCode   !== undefined && { postalCode:   input.postalCode }),
       ...(input.phone        !== undefined && { phone:        input.phone }),
       ...(input.email        !== undefined && { email:        input.email }),
+      ...(input.secondaryEmail !== undefined && { secondaryEmail: input.secondaryEmail }),
       ...(input.mapUrl       !== undefined && { mapUrl:       input.mapUrl }),
       ...(input.coverImage   !== undefined && { coverImage:   input.coverImage }),
       ...(input.displayOrder !== undefined && { displayOrder: input.displayOrder }),
       ...(input.active       !== undefined && { active:       input.active }),
+      ...(input.isMain       !== undefined && { isMain:       input.isMain }),
     },
-  })
+  }))
   bumpOfficesPublicCache()
   return { success: true, data: row }
 }

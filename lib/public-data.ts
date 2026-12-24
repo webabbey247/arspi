@@ -10,6 +10,9 @@ import { OFFICES_PUBLIC_TAG, PUBLIC_REVALIDATE_SECONDS, SITE_SETTINGS_TAG, WORKS
 import { getGlobalOffices } from "@/services/global-office.service"
 import { getContactDetails } from "@/services/site-settings.service"
 import { sanitizeHtml } from "@/lib/sanitize"
+import { getProjectsForListing, PROJECTS_PUBLIC_TAG } from "@/services/project.service"
+import { fmtProjectPeriod, PROJECT_STORY } from "@/lib/project-story"
+import { htmlToText } from "@/lib/html-text"
 
 /**
  * The cached payloads behind the public listing APIs, shared by the routes
@@ -176,12 +179,32 @@ export const getPublicGlobalOffices = unstable_cache(async () => {
     postalCode:   o.postalCode,
     phone:        o.phone,
     email:        o.email,
+    secondaryEmail: o.secondaryEmail,
     mapUrl:       o.mapUrl,
     coverImage:   o.coverImage,
+    isMain:       o.isMain,
   }))
-}, ["offices-public-v1"], { tags: [OFFICES_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })
+}, ["offices-public-v3"], { tags: [OFFICES_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })
 
 /** The email and phone under "Contact details"; cleared when an admin saves them. */
 export const getPublicContactDetails = unstable_cache(() => getContactDetails(), ["contact-details-v1"], {
   tags: [SITE_SETTINGS_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS,
 })
+
+// ── Consulting page ──────────────────────────────────────────────────────────
+
+/** "Selected engagements": the projects switched on for the Consulting page,
+ *  in Research Projects order, with their story as plain text. Cleared on
+ *  every project write. */
+export const getPublicCaseStudies = unstable_cache(async () => {
+  const projects = await getProjectsForListing({ showOnConsulting: true })
+  return projects.map(p => ({
+    slug:    p.slug,
+    title:   p.title,
+    client:  p.client,
+    active:  p.status === "ACTIVE",
+    period:  fmtProjectPeriod(p.startDate, p.endDate),
+    service: p.services[0]?.name ?? null,
+    story:   PROJECT_STORY.map(({ key, label }) => ({ label, text: htmlToText(p[key]) })),
+  }))
+}, ["case-studies-v2"], { tags: [PROJECTS_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })

@@ -8,6 +8,7 @@ import ProjectShareCard from "@/components/sections/ProjectShareCard"
 import { getProjectBySlug, getProjects, type ProjectStatus } from "@/services/project.service"
 import { sanitizeHtml } from "@/lib/sanitize"
 import { absoluteUrl } from "@/lib/seo"
+import { PROJECT_STORY } from "@/lib/project-story"
 
 
 const STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -121,9 +122,15 @@ const ProjectDetailPage = async ({ params }: { params: Promise<{ slug: string }>
           {/* Main */}
           <div className="min-w-0">
             <article
-              className="prose prose-slate max-w-none font-body text-[0.9375rem] sm:text-[1rem] leading-[1.8] text-[#1A1916] [&_h2]:tracking-[-0.01em] [&_h2]:leading-tight [&_h2]:font-heading [&_h2]:text-[#071639] [&_h2]:mt-8 sm:[&_h2]:mt-10 [&_h2]:mb-2 [&_h2]:text-[1.375rem] sm:[&_h2]:text-[1.5rem] md:[&_h2]:text-[1.625rem] lg:[&_h2]:text-[1.75rem] [&_p]:mb-2 [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6"
-              dangerouslySetInnerHTML={{ __html: sanitizeHtml(project.description) }}
-            />
+              className="prose prose-slate max-w-none font-body text-[0.9375rem] sm:text-[1rem] leading-[1.8] text-[#1A1916] [&_h2]:tracking-[-0.01em] [&_h2]:leading-tight [&_h2]:font-heading [&_h2]:text-[#071639] [&_h2]:mt-8 sm:[&_h2]:mt-10 [&_section:first-child_h2]:mt-0! [&_h2]:mb-2 [&_h2]:text-[1.375rem] sm:[&_h2]:text-[1.5rem] md:[&_h2]:text-[1.625rem] lg:[&_h2]:text-[1.75rem] [&_p]:mb-2 [&_ul]:list-disc [&_ul]:ml-6 [&_ol]:list-decimal [&_ol]:ml-6"
+            >
+              {PROJECT_STORY.map(({ key, label }) => (
+                <section key={key}>
+                  <h2>{label}</h2>
+                  <div dangerouslySetInnerHTML={{ __html: sanitizeHtml(project[key]) }} />
+                </section>
+              ))}
+            </article>
 
             {project.investigators.length > 0 && (
               <PeopleSection title="Project Investigators" people={project.investigators} />

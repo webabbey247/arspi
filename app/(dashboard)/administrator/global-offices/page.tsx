@@ -6,7 +6,7 @@ import { useForm, Controller } from "react-hook-form"
 import { yupResolver } from "@hookform/resolvers/yup"
 import * as yup from "yup"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
-import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls } from "@/components/admin/AdminKit"
+import { AdminPageHeader, RowActions, RowIcon, StatTile, inputCls, Toggle } from "@/components/admin/AdminKit"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
 import { toast } from "sonner"
 import ImageUploadField from "@/components/ui/ImageUploadField"
@@ -25,10 +25,12 @@ type Office = {
   postalCode:   string | null
   phone:        string | null
   email:        string | null
+  secondaryEmail: string | null
   mapUrl:       string | null
   coverImage:   string | null
   displayOrder: number
   active:       boolean
+  isMain:       boolean
   createdAt:    string
   updatedAt:    string
 }
@@ -60,18 +62,22 @@ type FormValues = {
   postalCode:   string
   phone:        string
   email:        string
+  secondaryEmail: string
   mapUrl:       string
   coverImage:   string
   displayOrder: string
   active:       boolean
+  isMain:       boolean
 }
 
 const EMPTY: FormValues = {
   city: "", country: "", region: "AFRICA",
   addressLine1: "", addressLine2: "", postalCode: "",
-  phone: "", email: "", mapUrl: "", coverImage: "",
-  displayOrder: "0", active: true,
+  phone: "", email: "", secondaryEmail: "", mapUrl: "", coverImage: "",
+  displayOrder: "0", active: true, isMain: false,
 }
+
+const optionalEmail = yup.string().test("email", "Must be a valid email", v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
 
 const officeSchema = yup.object({
   city:         yup.string().min(1, "City is required").required("City is required"),
@@ -81,11 +87,13 @@ const officeSchema = yup.object({
   addressLine2: yup.string(),
   postalCode:   yup.string(),
   phone:        yup.string(),
-  email:        yup.string().test("email", "Must be a valid email", v => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)),
+  email:        optionalEmail,
+  secondaryEmail: optionalEmail,
   mapUrl:       yup.string().test("url", "Must be a valid URL", v => !v || /^https?:\/\/.+/.test(v)),
   coverImage:   yup.string(),
   displayOrder: yup.string(),
   active:       yup.boolean().required(),
+  isMain:       yup.boolean().required(),
 })
 
 // ── Shared UI ─────────────────────────────────────────────────────────────────
@@ -107,15 +115,9 @@ function FieldError({ msg }: { msg?: string }) {
   return <p className="text-[11px] text-red-600 mt-0.5">{msg}</p>
 }
 
-function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
-  return (
-    <button type="button" onClick={() => onChange(!checked)} className="flex items-center gap-2 cursor-pointer">
-      <span className={`relative w-9 h-5 rounded-full transition-colors ${checked ? "bg-[#6655DF]" : "bg-[#D8DAE5]"}`}>
-        <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white shadow transition-transform ${checked ? "translate-x-4" : "translate-x-0"}`} />
-      </span>
-      <span className="text-[13px] font-medium text-[#171C35]">{label}</span>
-    </button>
-  )
+
+function MainBadge() {
+  return <span className="ml-2 align-middle px-1.5 py-0.5 rounded-full bg-[#0474C4]/10 text-[#06457F] text-[10px] font-semibold">Main</span>
 }
 
 // ── Drawer ────────────────────────────────────────────────────────────────────
@@ -139,10 +141,12 @@ function OfficeDrawer({
     postalCode:   office.postalCode   ?? "",
     phone:        office.phone        ?? "",
     email:        office.email        ?? "",
+    secondaryEmail: office.secondaryEmail ?? "",
     mapUrl:       office.mapUrl       ?? "",
     coverImage:   office.coverImage   ?? "",
     displayOrder: String(office.displayOrder),
     active:       office.active,
+    isMain:       office.isMain,
   } : EMPTY
 
   const { register, control, handleSubmit, formState: { errors } } =
@@ -213,10 +217,16 @@ function OfficeDrawer({
             </Field>
           </div>
 
-          <Field label="Email">
-            <input type="email" {...register("email")} className={inputCls} placeholder="lagos@iarps.com" />
-            <FieldError msg={errors.email?.message} />
-          </Field>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Field label="Email">
+              <input type="email" {...register("email")} className={inputCls} placeholder="lagos@iarps.com" />
+              <FieldError msg={errors.email?.message} />
+            </Field>
+            <Field label="Secondary email" hint="optional">
+              <input type="email" {...register("secondaryEmail")} className={inputCls} placeholder="info.lagos@iarps.com" />
+              <FieldError msg={errors.secondaryEmail?.message} />
+            </Field>
+          </div>
 
           <Field label="Map URL" hint="Google Maps share link (optional)">
             <input {...register("mapUrl")} className={inputCls} placeholder="https://maps.google.com/…" />
@@ -234,10 +244,19 @@ function OfficeDrawer({
                   control={control}
                   render={({ field }) => <Toggle label={field.value ? "Active" : "Hidden"} checked={!!field.value} onChange={field.onChange} />}
                 />
-
               </div>
             </Field>
           </div>
+
+          <Field label="Main office" hint="shown beside the Contact page form; only one office can be main">
+            <div className="pt-1.5">
+              <Controller
+                name="isMain"
+                control={control}
+                render={({ field }) => <Toggle label={field.value ? "Main office" : "Listed with the other offices"} checked={!!field.value} onChange={field.onChange} />}
+              />
+            </div>
+          </Field>
         </form>
 
         <div className="flex items-center justify-end gap-2 px-6 py-4 border-t border-[#DFE2ED] bg-[#FAFAFF] shrink-0">
@@ -299,10 +318,12 @@ export default function AdminGlobalOfficesPage() {
       postalCode:   values.postalCode   || null,
       phone:        values.phone        || null,
       email:        values.email        || null,
+      secondaryEmail: values.secondaryEmail || null,
       mapUrl:       values.mapUrl       || null,
       coverImage:   values.coverImage   || null,
       displayOrder: parseInt(values.displayOrder, 10) || 0,
       active:       values.active,
+      isMain:       values.isMain,
     }
     const res = await fetch(editing ? `/api/global-offices/${editing.id}` : "/api/global-offices", {
       method:  editing ? "PUT" : "POST",
@@ -334,7 +355,8 @@ export default function AdminGlobalOfficesPage() {
       !q ||
       o.city.toLowerCase().includes(q) ||
       o.country.toLowerCase().includes(q) ||
-      (o.email ?? "").toLowerCase().includes(q)
+      (o.email ?? "").toLowerCase().includes(q) ||
+      (o.secondaryEmail ?? "").toLowerCase().includes(q)
     )
   })
 
@@ -436,7 +458,7 @@ export default function AdminGlobalOfficesPage() {
                 <tr><td colSpan={7} className="px-4 py-10 text-center text-[#8A90A6]">No offices yet.</td></tr>
               ) : paginated.map(o => (
                 <tr key={o.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">
-                  <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{o.city}</td>
+                  <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{o.city}{o.isMain && <MainBadge />}</td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{o.country}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{REGION_LABELS[o.region]}</span>
@@ -484,7 +506,7 @@ export default function AdminGlobalOfficesPage() {
                   </div>
                 )}
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-[#171C35] text-[14px] leading-tight truncate">{o.city}</p>
+                  <p className="font-semibold text-[#171C35] text-[14px] leading-tight truncate">{o.city}{o.isMain && <MainBadge />}</p>
                   <p className="text-[12px] text-[#8A90A6] mt-0.5 truncate">{o.country}</p>
                 </div>
               </div>
