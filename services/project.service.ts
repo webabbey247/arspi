@@ -2,7 +2,7 @@ import { db } from "@/lib/db"
 import { revalidateTag } from "next/cache"
 import { ProjectStatus } from "@prisma/client"
 import { slugify } from "@/lib/slug"
-import type { ProjectStory } from "@/lib/project-story"
+import type { ProjectStory, ProjectExcerpts } from "@/lib/project-story"
 
 export type { ProjectStatus }
 
@@ -34,7 +34,7 @@ export type ProjectPerson = {
   role?:     string | null
 }
 
-export type ProjectRow = ProjectStory & {
+export type ProjectRow = ProjectStory & ProjectExcerpts & {
   id:           string
   title:        string
   slug:         string
@@ -63,7 +63,7 @@ export type ProjectRow = ProjectStory & {
   updatedAt:    Date
 }
 
-export type ProjectInput = ProjectStory & {
+export type ProjectInput = ProjectStory & Partial<ProjectExcerpts> & {
   title:         string
   slug?:         string
   excerpt:       string
@@ -260,6 +260,9 @@ export async function getProjectsForListing(filters?: {
       challenge:    true,
       approach:     true,
       outcome:      true,
+      challengeExcerpt: true,
+      approachExcerpt:  true,
+      outcomeExcerpt:   true,
       coverImage:   true,
       status:       true,
       client:       true,
@@ -308,6 +311,9 @@ export async function createProject(
       challenge:    input.challenge,
       approach:     input.approach,
       outcome:      input.outcome,
+      challengeExcerpt: input.challengeExcerpt ?? null,
+      approachExcerpt:  input.approachExcerpt  ?? null,
+      outcomeExcerpt:   input.outcomeExcerpt   ?? null,
       coverImage:   input.coverImage   ?? null,
       status:       input.status       ?? "ACTIVE",
       client:       input.client,
@@ -351,6 +357,9 @@ export async function updateProject(
       ...(input.challenge    !== undefined && { challenge:    input.challenge }),
       ...(input.approach     !== undefined && { approach:     input.approach }),
       ...(input.outcome      !== undefined && { outcome:      input.outcome }),
+      ...(input.challengeExcerpt !== undefined && { challengeExcerpt: input.challengeExcerpt }),
+      ...(input.approachExcerpt  !== undefined && { approachExcerpt:  input.approachExcerpt }),
+      ...(input.outcomeExcerpt   !== undefined && { outcomeExcerpt:   input.outcomeExcerpt }),
       ...(input.coverImage   !== undefined && { coverImage:   input.coverImage }),
       ...(input.status       !== undefined && { status:       input.status }),
       ...(input.client       !== undefined && { client:       input.client }),

@@ -1399,6 +1399,10 @@ model Project {
   challenge    String        @db.Text // "The challenge"
   approach     String        @db.Text // "What we did"
   outcome      String        @db.Text // "Outcome"
+  // Optional plain-text excerpts for the Consulting page cards.
+  challengeExcerpt String?
+  approachExcerpt  String?
+  outcomeExcerpt   String?
   coverImage   String?
   status       ProjectStatus @default(ACTIVE)
   client       String

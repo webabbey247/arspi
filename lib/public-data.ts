@@ -11,8 +11,8 @@ import { getGlobalOffices } from "@/services/global-office.service"
 import { getContactDetails } from "@/services/site-settings.service"
 import { sanitizeHtml } from "@/lib/sanitize"
 import { getProjectsForListing, PROJECTS_PUBLIC_TAG } from "@/services/project.service"
-import { fmtProjectPeriod, PROJECT_STORY } from "@/lib/project-story"
-import { htmlToText } from "@/lib/html-text"
+import { fmtProjectPeriod, PROJECT_STORY, STORY_EXCERPT_MAX } from "@/lib/project-story"
+import { htmlToText, clipText } from "@/lib/html-text"
 
 /**
  * The cached payloads behind the public listing APIs, shared by the routes
@@ -205,6 +205,10 @@ export const getPublicCaseStudies = unstable_cache(async () => {
     active:  p.status === "ACTIVE",
     period:  fmtProjectPeriod(p.startDate, p.endDate),
     service: p.services[0]?.name ?? null,
-    story:   PROJECT_STORY.map(({ key, label }) => ({ label, text: htmlToText(p[key]) })),
+    // The admin's excerpt, else the start of the full section; clipped either
+    // way, so an excerpt saved under an older, longer limit still fits.
+    story:   PROJECT_STORY.map(({ key, excerpt, label }) => ({
+      label, text: clipText(p[excerpt] || htmlToText(p[key]), STORY_EXCERPT_MAX),
+    })),
   }))
-}, ["case-studies-v2"], { tags: [PROJECTS_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })
+}, ["case-studies-v5"], { tags: [PROJECTS_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })

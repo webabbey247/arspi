@@ -1,3 +1,5 @@
+import { clipText } from "@/lib/html-text"
+
 /** Canonical origin for every absolute URL this app emits — metadata,
  *  canonicals, sitemap, robots, JSON-LD, OG images.
  *
@@ -32,12 +34,8 @@ export function metaDescription(html: string | null | undefined, max = 160): str
     .replace(/&gt;/g, ">")
     .replace(/&quot;/g, '"')
     .replace(/&#39;/g, "'")
-    .replace(/\s+/g, " ")
     .trim()
-  if (!text) return undefined
-  if (text.length <= max) return text
-  // Cut on a word boundary so the snippet doesn't end mid-word.
-  return `${text.slice(0, max - 1).replace(/\s+\S*$/, "")}…`
+  return text ? clipText(text, max) : undefined
 }
 
 /** Organization schema — emitted once, site-wide, from the root layout. */

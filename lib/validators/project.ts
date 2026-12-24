@@ -1,4 +1,5 @@
 import { z } from "zod"
+import { STORY_EXCERPT_MAX } from "@/lib/project-story"
 
 /** Admin create / update payloads for /api/projects. */
 
@@ -9,6 +10,9 @@ const personSchema = z.object({
 })
 
 const storySection = (label: string) => z.string().min(10, `${label} must be at least 10 characters`)
+/** Empty string is stored as null, so the card falls back to the full section. */
+const storyExcerpt = z.string().trim().max(STORY_EXCERPT_MAX)
+  .transform(v => v || null).nullable().optional()
 
 export const projectCreateSchema = z.object({
   title:        z.string().min(3).max(255),
@@ -19,6 +23,9 @@ export const projectCreateSchema = z.object({
   challenge:    storySection("The challenge"),
   approach:     storySection("What we did"),
   outcome:      storySection("Outcome"),
+  challengeExcerpt: storyExcerpt,
+  approachExcerpt:  storyExcerpt,
+  outcomeExcerpt:   storyExcerpt,
   coverImage:   z.string().nullable().optional(),
   status:       z.enum(["COMPLETE", "ACTIVE"]).optional(),
   client:       z.string().min(1),

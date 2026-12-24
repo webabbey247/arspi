@@ -19,7 +19,10 @@ import { downloadCsvRows, datedCsvName } from "@/lib/csv"
 import { toast } from "sonner"
 import ImageUploadField from "@/components/ui/ImageUploadField"
 import { useImageUpload } from "@/hooks/useImageUpload"
-import { PROJECT_STORY, type ProjectStory, type ProjectStoryKey } from "@/lib/project-story"
+import {
+  PROJECT_STORY, STORY_EXCERPT_MAX,
+  type ProjectStory, type ProjectStoryKey, type ProjectExcerpts, type ProjectExcerptKey,
+} from "@/lib/project-story"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -39,7 +42,7 @@ type ProjectPerson = {
   role:     string | null
 }
 
-type Project = ProjectStory & {
+type Project = ProjectStory & ProjectExcerpts & {
   id:           string
   title:        string
   slug:         string
@@ -415,7 +418,7 @@ type PersonFormValues = {
   role:     string
 }
 
-type ProjectFormValues = ProjectStory & {
+type ProjectFormValues = ProjectStory & Record<ProjectExcerptKey, string> & {
   title:        string
   slug:         string
   excerpt:      string
@@ -435,6 +438,7 @@ type ProjectFormValues = ProjectStory & {
 
 const EMPTY_PROJECT: ProjectFormValues = {
   title: "", slug: "", excerpt: "", challenge: "", approach: "", outcome: "", coverImage: "",
+  challengeExcerpt: "", approachExcerpt: "", outcomeExcerpt: "",
   status: "ACTIVE", client: "", clientLogo: "",
   divisionId: "", departmentId: "", serviceIds: [],
   investigators: [{ imageUrl: "", name: "", role: "" }],
@@ -453,8 +457,9 @@ const projectSchema = yup.object({
   title:        yup.string().min(3, "Title must be at least 3 characters").max(255).required("Title is required"),
   slug:         yup.string().test("slug-format", "Slug must be lowercase with hyphens only", v => !v || /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(v)).max(255),
   excerpt:      yup.string().min(10, "Excerpt must be at least 10 characters").required("Excerpt is required"),
-  ...Object.fromEntries(PROJECT_STORY.map(({ key, label }) => [
-    key, yup.string().min(10, `${label} must be at least 10 characters`).required(`${label} is required`),
+  ...Object.fromEntries(PROJECT_STORY.flatMap(({ key, excerpt, label }) => [
+    [key, yup.string().min(10, `${label} must be at least 10 characters`).required(`${label} is required`)],
+    [excerpt, yup.string().trim().max(STORY_EXCERPT_MAX, `Keep the excerpt under ${STORY_EXCERPT_MAX} characters`)],
   ])),
   coverImage:   yup.string(),
   status:       yup.string().oneOf(["COMPLETE", "ACTIVE"]).required(),
@@ -498,6 +503,9 @@ function ProjectDrawer({
     challenge:    project.challenge,
     approach:     project.approach,
     outcome:      project.outcome,
+    challengeExcerpt: project.challengeExcerpt ?? "",
+    approachExcerpt:  project.approachExcerpt  ?? "",
+    outcomeExcerpt:   project.outcomeExcerpt   ?? "",
     coverImage:   project.coverImage   ?? "",
     status:       project.status,
     client:       project.client,
@@ -566,17 +574,23 @@ function ProjectDrawer({
             <FieldError msg={errors.excerpt?.message} />
           </Field>
 
-          {PROJECT_STORY.map(({ key, label }) => (
-            <Field key={key} label={label} required>
-              <Controller
-                name={key}
-                control={control}
-                render={({ field }) => (
-                  <RichTextEditor value={field.value ?? ""} onChange={field.onChange} placeholder={STORY_PLACEHOLDER[key]} />
-                )}
-              />
-              <FieldError msg={errors[key]?.message} />
-            </Field>
+          {PROJECT_STORY.map(({ key, excerpt, label }) => (
+            <div key={key} className="space-y-2">
+              <Field label={label} required>
+                <Controller
+                  name={key}
+                  control={control}
+                  render={({ field }) => (
+                    <RichTextEditor value={field.value ?? ""} onChange={field.onChange} placeholder={STORY_PLACEHOLDER[key]} />
+                  )}
+                />
+                <FieldError msg={errors[key]?.message} />
+              </Field>
+              <Field label={`${label} excerpt`} hint={`Consulting page card · ${(watch(excerpt) ?? "").length}/${STORY_EXCERPT_MAX} · leave empty to use the start of the full text`}>
+                <textarea {...register(excerpt)} rows={2} maxLength={STORY_EXCERPT_MAX} className={inputCls} />
+                <FieldError msg={errors[excerpt]?.message} />
+              </Field>
+            </div>
           ))}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -965,6 +979,9 @@ export default function AdminProjectsPage() {
       challenge:    values.challenge,
       approach:     values.approach,
       outcome:      values.outcome,
+      challengeExcerpt: values.challengeExcerpt,
+      approachExcerpt:  values.approachExcerpt,
+      outcomeExcerpt:   values.outcomeExcerpt,
       coverImage:   values.coverImage  || null,
       status:       values.status,
       client:       values.client,
