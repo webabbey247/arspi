@@ -4,7 +4,7 @@ import withLayout from "@/hooks/useLayout";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "ResolveRite — Dispute & Case Management",
+  title: "ResolveRite: Dispute & Case Management",
 };
 
 const ResolveRitePage = () => {
@@ -46,7 +46,7 @@ const ResolveRitePage = () => {
 
     <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] mb-10">
       A purpose-built case and dispute management platform for academic
-      institutions, NGOs, HR departments, and governance bodies — turning
+      institutions, NGOs, HR departments, and governance bodies, turning
       fragmented complaint processes into structured, transparent, and
       auditable workflows.
     </p>
@@ -124,10 +124,10 @@ const ResolveRitePage = () => {
 
         <div className="flex flex-col gap-1.5">
           {[
-            { dot: "#FCA5A5", text: "Student grievance — Dept. of Education",  status: "Open",      bg: "rgba(252,165,165,.1)", color: "#FCA5A5" },
-            { dot: "#86EFAC", text: "HR complaint — Policy violation",          status: "Resolved",  bg: "rgba(134,239,172,.1)", color: "#86EFAC" },
-            { dot: "#93C5FD", text: "Academic integrity — Investigation",        status: "In Review", bg: "rgba(147,197,253,.1)", color: "#93C5FD" },
-            { dot: "#FEBC2E", text: "Staff misconduct — Awaiting response",     status: "Pending",   bg: "rgba(254,188,46,.1)",  color: "#FEBC2E" },
+            { dot: "#FCA5A5", text: "Student grievance: Dept. of Education",  status: "Open",      bg: "rgba(252,165,165,.1)", color: "#FCA5A5" },
+            { dot: "#86EFAC", text: "HR complaint: Policy violation",          status: "Resolved",  bg: "rgba(134,239,172,.1)", color: "#86EFAC" },
+            { dot: "#93C5FD", text: "Academic integrity: Investigation",        status: "In Review", bg: "rgba(147,197,253,.1)", color: "#93C5FD" },
+            { dot: "#FEBC2E", text: "Staff misconduct: Awaiting response",     status: "Pending",   bg: "rgba(254,188,46,.1)",  color: "#FEBC2E" },
           ].map(({ dot, text, status, bg, color }) => (
             <div key={text} className="bg-[rgba(247,243,237,0.03)] border border-[rgba(247,243,237,0.06)] rounded-lg py-2.25 px-3 flex items-center gap-2.5">
               <div className="w-1.75 h-1.75 rounded-full shrink-0" style={{ background: dot }} />
@@ -158,7 +158,7 @@ const ResolveRitePage = () => {
 
     <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-(--slate)">
       ResolveRite is a purpose-built case and dispute management platform
-      that streamlines the entire resolution lifecycle — from intake and
+      that streamlines the entire resolution lifecycle, from intake and
       assignment through investigation, outcome tracking, and institutional
       reporting.
       <br /><br />
@@ -192,7 +192,7 @@ const ResolveRitePage = () => {
 
   {/* Body — DM Sans, 16px, -0.005em, lh 1.7 */}
   <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-(--slate)">
-    ResolveRite is ideal for any organisation that manages structured
+    ResolveRite is ideal for any organization that manages structured
     complaint, grievance, or dispute workflows at scale.
   </p>
 
@@ -200,7 +200,7 @@ const ResolveRitePage = () => {
     {[
       "Universities & higher education institutions",
       "HR departments & people operations teams",
-      "NGOs & international development organisations",
+      "NGOs & international development organizations",
       "Government agencies & regulatory bodies",
       "Legal compliance & governance offices",
       "School districts & education authorities",
@@ -236,7 +236,7 @@ const ResolveRitePage = () => {
     {[
       {
         title: "Structured Case Intake",
-        desc: "Customisable intake forms auto-categorise cases by type, department, and urgency on submission — no manual triage required.",
+        desc: "Customizable intake forms auto-categorize cases by type, department, and urgency on submission. No manual triage required.",
         icon: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></>,
       },
       {
@@ -251,12 +251,12 @@ const ResolveRitePage = () => {
       },
       {
         title: "Immutable Audit Trail",
-        desc: "Every action, note, and status change is timestamped and logged — ensuring accountability, legal defensibility, and regulatory compliance.",
+        desc: "Every action, note, and status change is timestamped and logged, ensuring accountability, legal defensibility, and regulatory compliance.",
         icon: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>,
       },
       {
         title: "Analytics & Reporting",
-        desc: "Real-time dashboards surface trends by case type, resolution time, and outcome — enabling data-driven governance reporting.",
+        desc: "Real-time dashboards surface trends by case type, resolution time, and outcome, enabling data-driven governance reporting.",
         icon: <><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></>,
       },
       {
@@ -302,9 +302,9 @@ const ResolveRitePage = () => {
 
     <div className="flex flex-col">
       {[
-        { n: 1, title: "Case Submitted",               body: "A complainant submits via the structured intake form. The system auto-categorises and assigns a reference number instantly." },
+        { n: 1, title: "Case Submitted",               body: "A complainant submits via the structured intake form. The system auto-categorizes and assigns a reference number instantly." },
         { n: 2, title: "Assigned & Acknowledged",       body: "The case is routed to the appropriate officer. All parties receive confirmation and SLA-based timeline expectations." },
-        { n: 3, title: "Investigation & Documentation", body: "Investigators log findings, upload evidence, and communicate through the secure portal — all actions timestamped." },
+        { n: 3, title: "Investigation & Documentation", body: "Investigators log findings, upload evidence, and communicate through the secure portal. All actions are timestamped." },
         { n: 4, title: "Decision Recorded",             body: "A formal decision is logged with supporting rationale. Outcomes are communicated to all parties through the platform." },
         { n: 5, title: "Reporting & Improvement",       body: "Aggregated data feeds into dashboards for trend analysis, policy review, and annual governance reporting." },
       ].map(({ n, title, body }) => (
@@ -387,15 +387,15 @@ const ResolveRitePage = () => {
       {[
         {
           q: "What types of cases can ResolveRite manage?",
-          a: "ResolveRite is highly configurable and can manage virtually any structured case type — including student academic appeals and grievances, staff HR complaints and misconduct cases, research integrity investigations, policy violation reports, safeguarding concerns, and institutional governance disputes. Case categories, workflows, and fields are all fully customisable by your administrators.",
+          a: "ResolveRite is highly configurable and can manage virtually any structured case type, including student academic appeals and grievances, staff HR complaints and misconduct cases, research integrity investigations, policy violation reports, safeguarding concerns, and institutional governance disputes. Case categories, workflows, and fields are all fully customizable by your administrators.",
         },
         {
           q: "How does ResolveRite protect the confidentiality of sensitive cases?",
           a: "Confidentiality is central to ResolveRite's architecture. Access is strictly role-based. All data is encrypted at rest and in transit. The platform is designed to comply with GDPR, FERPA, and equivalent data protection frameworks, and includes full audit logging for compliance. Anonymous reporting is also fully supported.",
         },
         {
-          q: "Can we customise the case workflow and intake forms?",
-          a: "Absolutely. ResolveRite's workflow builder allows administrators to design multi-stage resolution processes that match your policies exactly. Intake forms are fully configurable with conditional logic, required fields, and document upload. Different workflows can be created for different case types — each with its own SLAs, escalation paths, and notification rules.",
+          q: "Can we customize the case workflow and intake forms?",
+          a: "Absolutely. ResolveRite's workflow builder allows administrators to design multi-stage resolution processes that match your policies exactly. Intake forms are fully configurable with conditional logic, required fields, and document upload. Different workflows can be created for different case types, each with its own SLAs, escalation paths, and notification rules.",
         },
         {
           q: "Does ResolveRite support anonymous reporting?",
@@ -407,15 +407,15 @@ const ResolveRitePage = () => {
         },
         {
           q: "Is there a free trial available?",
-          a: "Yes — a 14-day fully featured free trial with no credit card required. Trials include access to all core features, sample case data for exploration, and a guided onboarding session with a product specialist. Your configuration is preserved if you convert to a paid licence.",
+          a: "Yes, there is a 14-day fully featured free trial with no credit card required. Trials include access to all core features, sample case data for exploration, and a guided onboarding session with a product specialist. Your configuration is preserved if you convert to a paid license.",
         },
         {
           q: "Is ResolveRite cloud-based or can it be self-hosted?",
-          a: "ResolveRite is available as a cloud-hosted SaaS solution for rapid deployment. For organisations with data sovereignty requirements, self-hosted and private cloud options are available. Contact our team to discuss the right deployment model for your institution.",
+          a: "ResolveRite is available as a cloud-hosted SaaS solution for rapid deployment. For organizations with data sovereignty requirements, self-hosted and private cloud options are available. Contact our team to discuss the right deployment model for your institution.",
         },
         {
           q: "Do you offer discounts for NGOs or academic institutions?",
-          a: "Yes. ARPS Institute offers preferential pricing for registered non-profits, publicly funded academic institutions, and development sector organisations in low- and middle-income countries. Contact our team with your organisation details to discuss eligibility and applicable rates.",
+          a: "Yes. ARPS Institute offers preferential pricing for registered non-profits, publicly funded academic institutions, and development sector organizations in low- and middle-income countries. Contact our team with your organization details to discuss eligibility and applicable rates.",
         },
       ].map(({ q, a }) => (
         <AccordionItem
@@ -453,8 +453,8 @@ const ResolveRitePage = () => {
     </h2>
 
     <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-slate-300 mb-10">
-      Book a personalised demo and see exactly how ResolveRite fits your
-      institution&apos;s workflow — no commitment required.
+      Book a personalized demo and see exactly how ResolveRite fits your
+      institution&apos;s workflow. No commitment required.
     </p>
 
     <div className="flex gap-4 justify-center flex-wrap">

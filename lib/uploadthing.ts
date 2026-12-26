@@ -41,7 +41,7 @@ export const ourFileRouter = {
   })
     .middleware(async ({ req }) => {
       const r = rateLimit({ key: `document-upload:${getClientIp(req)}`, limit: 10, windowMs: 60 * 60_000 })
-      if (!r.allowed) throw new UploadThingError("Too many uploads — please try again later.")
+      if (!r.allowed) throw new UploadThingError("Too many uploads. Please try again later.")
       return {}
     })
     .onUploadComplete(async ({ file }) => {

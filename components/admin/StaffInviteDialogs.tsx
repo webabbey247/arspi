@@ -151,7 +151,7 @@ export function ImportInstructorsDialog({ onClose, onDone }: { onClose: () => vo
     setResults(null)
     const parsed = toRows(parseCsv(await file.text()))
     if (parsed.length === 0) toast.error("No email addresses found in that file.")
-    if (parsed.length > 200) toast.error("Up to 200 instructors per import — only the first 200 will be sent.")
+    if (parsed.length > 200) toast.error("Up to 200 instructors per import. Only the first 200 will be sent.")
     setRows(parsed.slice(0, 200))
   }
 
@@ -238,7 +238,7 @@ export function ImportInstructorsDialog({ onClose, onDone }: { onClose: () => vo
                   <span className="font-semibold text-[#171C35] break-all">{r.email}</span>
                   <span className="block text-[12px] text-[#69708A]">
                     {r.outcome === "skipped" ? r.error
-                      : !r.emailSent ? "Account created — email failed. Use “Resend invite”."
+                      : !r.emailSent ? "Account created, but the email failed. Use “Resend invite”."
                       : r.outcome === "resent" ? "Invite re-sent" : "Invited"}
                   </span>
                 </span>

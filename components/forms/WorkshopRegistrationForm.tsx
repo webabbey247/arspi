@@ -8,6 +8,7 @@ import { toast } from "sonner"
 import * as yup from "yup"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { fmtUsd } from "@/lib/format"
 
 const schema = yup.object({
   firstName:    yup.string().min(2, "At least 2 characters").required("Required").trim(),
@@ -158,7 +159,7 @@ export default function WorkshopRegistrationForm({ modalEvent, setModalOpen }: P
         <div className="bg-[#0474C4] px-6 py-5 flex items-start justify-between gap-4">
           <div>
             <p className="font-body text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-white/65 mb-1">
-              {isPaid ? "Enrol" : "Register"}
+              {isPaid ? "Enroll" : "Register"}
             </p>
             <h2 className="font-heading text-[1.125rem] tracking-[-0.005em] leading-tight font-semibold text-white">
               {modalEvent.title}
@@ -208,7 +209,7 @@ export default function WorkshopRegistrationForm({ modalEvent, setModalOpen }: P
                 <div>
                   <p className="font-body text-[0.9375rem] font-semibold text-ink mb-1">Payment pending</p>
                   <p className="font-body text-[0.8125rem] text-slate-600">
-                    You started a registration on {fmtPaymentDate(pendingInfo.paymentDate)} — reference{" "}
+                    You started a registration on {fmtPaymentDate(pendingInfo.paymentDate)}, reference{" "}
                     <span className="font-mono text-[0.75rem]">{pendingInfo.invoiceId}</span>.
                   </p>
                 </div>
@@ -252,7 +253,7 @@ export default function WorkshopRegistrationForm({ modalEvent, setModalOpen }: P
               </div>
 
               <div>
-                <Input {...register("organisation")} placeholder="Organisation (optional)" className="font-body text-[0.875rem]" />
+                <Input {...register("organisation")} placeholder="Organization (optional)" className="font-body text-[0.875rem]" />
               </div>
 
               <div className="flex items-center justify-between gap-3 pt-2">
@@ -261,7 +262,7 @@ export default function WorkshopRegistrationForm({ modalEvent, setModalOpen }: P
                     Fee
                   </span>
                   <span className={`font-heading text-[1.25rem] font-semibold tracking-[-0.005em] ${isPaid ? "text-[#0474C4]" : "text-emerald-600"}`}>
-                    {isPaid ? `$${modalEvent.fee}` : "Free"}
+                    {isPaid ? fmtUsd(modalEvent.fee) : "Free"}
                   </span>
                 </div>
                 <Button

@@ -33,7 +33,7 @@ async function sendInvite(userId: string, email: string, firstName?: string | nu
       heading: `Welcome${firstName ? `, ${firstName}` : ""}`,
       paragraphs: [
         "You've been invited to join ARPS Institute as an instructor.",
-        "Set a password to activate your account. You'll then be able to review, edit and grade the programmes assigned to you.",
+        "Set a password to activate your account. You'll then be able to review, edit and grade the programs assigned to you.",
       ],
       cta: { label: "Set your password", url: absoluteAppUrl(`/reset-password?token=${raw}&invite=1`) },
       footnote: "This invitation expires in 7 days. If you weren't expecting it, you can ignore this email.",

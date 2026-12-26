@@ -68,7 +68,7 @@ export async function deleteCareerDepartment(
 
   const inUse = await db.career.count({ where: { department: existing.name } })
   if (inUse > 0) {
-    return { success: false, error: `Cannot delete — ${inUse} posting(s) use this department.` }
+    return { success: false, error: `Cannot delete: ${inUse} posting(s) use this department.` }
   }
 
   await db.careerDepartment.delete({ where: { id } })

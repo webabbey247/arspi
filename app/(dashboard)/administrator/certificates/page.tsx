@@ -134,7 +134,7 @@ const AdminCertificatesPage = () => {
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>}
         />
         <StatTile
-          label="Programmes" value={distinctCourses} loading={loading}
+          label="Programs" value={distinctCourses} loading={loading}
           motif="rings" accent="text-amber-600"
           hint="With at least one certificate"
           tone="bg-amber-50 text-amber-600"
@@ -155,7 +155,7 @@ const AdminCertificatesPage = () => {
           <SearchInput
             value={search}
             onChange={setSearch}
-            placeholder="Search by student, programme or number…"
+            placeholder="Search by student, program or number…"
             className="sm:w-72"
           />
           <span className={cn(metaCls, "sm:ml-auto")}>
@@ -168,7 +168,7 @@ const AdminCertificatesPage = () => {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                {["Student", "Programme", "Issued", "Certificate No.", ""].map((col, i) => (
+                {["Student", "Program", "Issued", "Certificate No.", ""].map((col, i) => (
                   <th key={i} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{col}</th>
                 ))}
               </tr>
@@ -208,7 +208,7 @@ const AdminCertificatesPage = () => {
               title={search.trim() ? "No matches" : "No certificates issued yet."}
               hint={search.trim()
                 ? `Nothing matches \u201c${search.trim()}\u201d.`
-                : "Certificates are issued automatically when a learner completes a programme."}
+                : "Certificates are issued automatically when a learner completes a program."}
               icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg>}
             />
           ) : paginated.map(c => (
@@ -219,7 +219,7 @@ const AdminCertificatesPage = () => {
               </div>
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                 <div>
-                  <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Programme</dt>
+                  <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Program</dt>
                   <dd className="text-[#171C35] font-medium">{c.course.title}</dd>
                 </div>
                 <div>
@@ -255,7 +255,7 @@ const AdminCertificatesPage = () => {
 
       {revokeTarget && (
         <ConfirmDialog confirmLabel="Revoke"
-          message={`Revoke the certificate for "${revokeTarget.user.name}" — ${revokeTarget.course.title}? This can't be undone.`}
+          message={`Revoke the certificate for "${revokeTarget.user.name}" in ${revokeTarget.course.title}? This can't be undone.`}
           onConfirm={handleRevoke}
           onCancel={() => setRevokeTarget(null)}
         />

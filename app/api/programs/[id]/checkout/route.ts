@@ -2,13 +2,16 @@ import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
 import { isStaffRole, STAFF_ENROLMENT_MESSAGE } from "@/lib/enrolment"
 import { startProgramCheckout } from "@/services/checkout.service"
+import { enrollmentRequestSchema } from "@/lib/validators/enrollment"
+import { visitorCountry } from "@/lib/blocked-countries"
 
 type Context = { params: Promise<{ id: string }> }
 
-/** POST /api/programs/[id]/checkout
+/** POST /api/programs/[id]/checkout  body { confirmEntry: true, evidence? }
+ *  Refused (400) unless the learner confirms the entry requirements.
  *  Free programme → enrols now, returns { enrolled: true }.
  *  Paid programme → returns { url }, the hosted Stripe checkout page. */
-export async function POST(_req: Request, { params }: Context) {
+export async function POST(req: Request, { params }: Context) {
   try {
     const session = await getSession()
     if (!session) {
@@ -20,8 +23,17 @@ export async function POST(_req: Request, { params }: Context) {
       return NextResponse.json({ error: STAFF_ENROLMENT_MESSAGE }, { status: 403 })
     }
 
+    const parsed = enrollmentRequestSchema.safeParse(await req.json().catch(() => ({})))
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.issues[0]?.message ?? "Invalid request." }, { status: 400 })
+    }
+
     const { id } = await params
-    const result = await startProgramCheckout({ id: session.sub, email: session.email }, id)
+    const result = await startProgramCheckout(
+      { id: session.sub, email: session.email, country: visitorCountry(req.headers) },
+      id,
+      parsed.data,
+    )
     if (!result.ok) return NextResponse.json({ error: result.error }, { status: result.status })
     return NextResponse.json(result.data)
   } catch (error) {

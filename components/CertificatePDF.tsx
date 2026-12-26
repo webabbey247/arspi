@@ -63,7 +63,7 @@ const s = StyleSheet.create({
 const KIND = {
   programme: {
     heading: "Professional Certificate",
-    body:    "has successfully completed all requirements, including the final assessment, and has demonstrated the advanced knowledge and skills required for the professional certification programme",
+    body:    "has successfully completed all requirements, including the final assessment, and has demonstrated the advanced knowledge and skills required for the professional certification program",
   },
   workshop: {
     heading: "Certificate of Participation",
@@ -115,7 +115,7 @@ export function CertificatePDF({ cert, verifyUrl, qr }: Props) {
   const nameSize   = nameLength > 36 ? 26 : nameLength > 26 ? 32 : 38
 
   return (
-    <Document title={`${kind.heading} — ${cert.recipientName}`} author="ARPS Institute" subject={cert.title}>
+    <Document title={`${kind.heading}: ${cert.recipientName}`} author="ARPS Institute" subject={cert.title}>
       <Page size="LETTER" orientation="landscape" style={s.page}>
         <View style={s.outer} fixed />
         <View style={s.inner} fixed />

@@ -28,7 +28,7 @@ export default function OverviewPanel({ program, totalLessons, totalMinutes, sec
   return (
     <div className="space-y-6">
       <div>
-        <span className="block text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF] mb-1.5">Programme</span>
+        <span className="block text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF] mb-1.5">Program</span>
         <h3 className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] tracking-[-0.035em] font-extrabold text-[#171C35]">{program.title}</h3>
         {program.tagline && <p className="text-[14px] text-[#69708A] mt-1.5">{program.tagline}</p>}
       </div>
@@ -73,7 +73,7 @@ export default function OverviewPanel({ program, totalLessons, totalMinutes, sec
 
       {program.overview && (
         <section>
-          <h4 className="text-[13px] font-bold text-[#171C35] mb-2">About this programme</h4>
+          <h4 className="text-[13px] font-bold text-[#171C35] mb-2">About this program</h4>
           <div className={proseCls} dangerouslySetInnerHTML={{ __html: sanitizeHtml(program.overview) }} />
         </section>
       )}
@@ -96,7 +96,7 @@ export default function OverviewPanel({ program, totalLessons, totalMinutes, sec
         <h4 className="text-[13px] font-bold text-[#171C35]">Certificate</h4>
         <p className="text-[12.5px] text-[#69708A] mt-1">
           {certificate
-            ? "Issued — you can download it any time."
+            ? "Issued. You can download it any time."
             : `Awarded automatically once all ${totalLessons} lessons are complete.`}
         </p>
         {certificate && (

@@ -51,6 +51,12 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       )
     }
 
+    // Disabling yourself now signs you out on the spot, with no admin left
+    // in the session to undo it.
+    if (id === guard.session.sub && parsed.data.status === "DISABLED") {
+      return NextResponse.json({ error: "You can't disable your own account." }, { status: 409 })
+    }
+
     const result = await updateUser(id, parsed.data)
     if (!result.success) {
       const status = result.error === "User not found." ? 404 : 400

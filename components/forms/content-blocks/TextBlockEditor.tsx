@@ -24,7 +24,7 @@ export default function TextBlockEditor({
       />
       {aiOpen && aiContext && (
         <AiFieldBuilderModal
-          title="AI Builder — Lesson Content"
+          title="AI Builder: Lesson Content"
           kind="lesson"
           context={aiContext}
           currentValue={block.content}

@@ -42,7 +42,7 @@ export default function AssignmentBlockEditor({
       />
       {aiOpen && aiContext && (
         <AiFieldBuilderModal
-          title="AI Builder — Assignment"
+          title="AI Builder: Assignment"
           kind="assignment"
           context={{ ...aiContext, blockTitle: block.title || undefined }}
           currentValue={block.instructions}
@@ -98,7 +98,7 @@ export default function AssignmentBlockEditor({
         <RubricPicker
           value={block.rubricId}
           selectCls={inputCls}
-          emptyLabel="No rubric — accept or return by hand"
+          emptyLabel="No rubric, accept or return by hand"
           onChange={(rubricId, picked) => {
             if (!rubricId) {
               const rest: AssignmentBlock = { ...block }
@@ -111,7 +111,7 @@ export default function AssignmentBlockEditor({
         />
       </div>
       <div className="flex flex-col gap-1">
-        <label className="text-[10px] font-bold text-[#69708A] uppercase tracking-[0.4px]">Due (days after lesson — optional)</label>
+        <label className="text-[10px] font-bold text-[#69708A] uppercase tracking-[0.4px]">Due (days after lesson, optional)</label>
         <input
           type="number"
           min="0"

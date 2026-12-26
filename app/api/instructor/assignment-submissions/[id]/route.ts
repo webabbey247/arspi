@@ -37,7 +37,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     // stay inside each level's range.
     const block = findAssignment(existing.course.curriculum, existing.blockId)
     if (block?.rubricId) {
-      return NextResponse.json({ error: "This assignment uses a rubric — mark it level by level." }, { status: 409 })
+      return NextResponse.json({ error: "This assignment uses a rubric. Mark it level by level." }, { status: 409 })
     }
 
     const parsed = reviewSchema.safeParse(await req.json())

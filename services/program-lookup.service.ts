@@ -109,7 +109,7 @@ async function deleteLookup(
   if (existing._count.courses > 0) {
     return {
       success: false,
-      error:   `Cannot delete — ${existing._count.courses} program(s) are assigned to this ${LABEL_FOR[kind].toLowerCase()}.`,
+      error:   `Cannot delete: ${existing._count.courses} program(s) are assigned to this ${LABEL_FOR[kind].toLowerCase()}.`,
     }
   }
 

@@ -7,12 +7,12 @@ import { startAttempt } from "@/services/assessment.service"
 type Context = { params: Promise<{ slug: string; assessmentId: string }> }
 
 const BLOCK_MESSAGES: Record<string, string> = {
-  "not-enrolled":     "You are not enrolled in this programme.",
-  "grading-disabled": "Assessments aren't enabled for this programme.",
+  "not-enrolled":     "You are not enrolled in this program.",
+  "grading-disabled": "Assessments aren't enabled for this program.",
   "already-passed":   "You've already passed this assessment.",
   "in-progress":      "You already have an attempt open.",
   "no-attempts-left": "You've used all your attempts. Ask your instructor for another.",
-  "cooldown":         "You can retake this shortly — the cooldown hasn't elapsed.",
+  "cooldown":         "You can retake this shortly. The cooldown hasn't elapsed yet.",
 }
 
 /** POST — open an attempt. The response carries the pinned, answer-stripped

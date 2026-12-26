@@ -76,7 +76,7 @@ function fmtBytes(n?: number) {
 }
 
 function fmtWhen(iso: string | null) {
-  if (!iso) return "—"
+  if (!iso) return "–"
   return new Date(iso).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
@@ -216,7 +216,7 @@ function GradePanel({ sub, onDone }: { sub: ProjectRow; onDone: () => void }) {
     toast.success(
       d.passed
         ? `Passed at ${d.pct}%.${d.courseCompleted ? " Certificate issued." : ""}`
-        : d.mayResubmit ? `Returned at ${d.pct}% — the student can resubmit.` : `Failed at ${d.pct}%.`,
+        : d.mayResubmit ? `Returned at ${d.pct}%. The student can resubmit.` : `Failed at ${d.pct}%.`,
     )
     onDone()
   }
@@ -251,7 +251,7 @@ function GradePanel({ sub, onDone }: { sub: ProjectRow; onDone: () => void }) {
           "px-2.5 py-1 rounded-full text-[12px] font-extrabold",
           willPass ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700",
         )}>
-          {pct}% — {willPass ? "pass" : `below ${sub.assessment.course.componentPassMark}%`}
+          {pct}%, {willPass ? "pass" : `below ${sub.assessment.course.componentPassMark}%`}
         </span>
       </div>
 
@@ -371,13 +371,13 @@ function ProjectQueue() {
     const res = await fetch(`/api/instructor/submissions/${sub.id}`, { method: "POST" })
     const d   = await res.json().catch(() => ({}))
     if (!res.ok) return toast.error(d.error ?? "Could not grant an attempt.")
-    toast.success(`Attempt ${d.voidedAttemptNo} voided — ${sub.student.name} has another try.`)
+    toast.success(`Attempt ${d.voidedAttemptNo} voided. ${sub.student.name} has another try.`)
     load()
   }
 
   function exportCsv() {
     downloadCsvRows(datedCsvName("project-grades"),
-      ["Learner", "Email", "Programme", "Project", "Attempt", "Status", "Score", "Out of", "Percent", "Grade band", "Rubric", "Submitted", "Released"],
+      ["Learner", "Email", "Program", "Project", "Attempt", "Status", "Score", "Out of", "Percent", "Grade band", "Rubric", "Submitted", "Released"],
       rows.map(s => {
         const v = s.rubricVersionId ? rubrics[s.rubricVersionId] : undefined
         const released = s.status === "GRADED" || s.status === "CHANGES_REQUESTED"
@@ -496,7 +496,7 @@ function ProjectQueue() {
                     ) : (
                       <div className="rounded-[14px] border border-[#DFE2ED] bg-white p-4">
                         <p className={cn(metaCls, "mb-1")}>Feedback given</p>
-                        <p className="text-[13.5px] text-[#171C35] whitespace-pre-line">{sub.feedback || "— none —"}</p>
+                        <p className="text-[13.5px] text-[#171C35] whitespace-pre-line">{sub.feedback || "None"}</p>
                       </div>
                     )}
                   </MarkingWorkspace>
@@ -542,7 +542,7 @@ function AssignmentQueue() {
 
   function exportCsv() {
     downloadCsvRows(datedCsvName("assignment-grades"),
-      ["Learner", "Email", "Programme", "Lesson", "Assignment", "Status", "Score", "Out of", "Grade band", "Rubric", "Submitted", "Released"],
+      ["Learner", "Email", "Program", "Lesson", "Assignment", "Status", "Score", "Out of", "Grade band", "Rubric", "Submitted", "Released"],
       rows.map(s => {
         const v = s.rubricVersionId ? rubrics[s.rubricVersionId] : undefined
         const released = s.status !== "SUBMITTED"

@@ -13,6 +13,7 @@ import PageHero from "@/components/sections/PageHero";
 import FilterAccordion from "@/components/listing/FilterAccordion"
 import { pageWindow } from "@/lib/listing"
 import { WORKSHOP_LEVEL_LABELS } from "@/lib/levels"
+import { fmtUsd } from "@/lib/format"
 
 type PublicWorkshop = {
   id:             string
@@ -316,7 +317,7 @@ const WorkshopPage = () => {
                   captionTextOne="Workshops & "
                   highlightText="Expert Sessions"
                   captionTextTwo="Open to All"
-                  description="Join ARPS Institute's live workshops and short learning events — ranging from free introductory sessions to premium in-depth boot camps. Led by expert facilitators, built for immediate application."
+                  description="Join ARPS Institute's live workshops and short learning events, ranging from free introductory sessions to premium in-depth boot camps. Led by expert facilitators, built for immediate application."
                   pageType="workshops"
                   imageUrl="/images/workshop-page-banner.jpg"
                 />
@@ -356,7 +357,7 @@ const WorkshopPage = () => {
               Upcoming Workshops &amp; Events
             </h2>
             <p className="font-body text-[0.8125rem] sm:text-[0.875rem] tracking-[0em] leading-[1.6] font-normal text-[#637AA3]">
-              Register now to secure your seat — free events fill up fast.
+              Register now to secure your seat. Free events fill up fast.
             </p>
 
           </div>
@@ -558,7 +559,7 @@ const WorkshopPage = () => {
                   <div className="sm:col-span-2 bg-white flex flex-col justify-center items-center p-6 sm:p-8 md:p-10 text-center">
                     <p className="font-heading text-[0.9375rem] sm:text-[1rem] font-semibold text-ink mb-1.5">No workshops match your filters</p>
                     <p className="font-body text-[0.75rem] sm:text-[0.8125rem] text-slate-500">
-                      {hasActiveFilter ? "Try clearing some filters to see more events." : "Check back soon — new events are added regularly."}
+                      {hasActiveFilter ? "Try clearing some filters to see more events." : "Check back soon. New events are added regularly."}
                     </p>
                   </div>
                 ) : (
@@ -607,7 +608,7 @@ const WorkshopPage = () => {
 
                     <div className="px-4 sm:px-5 py-3 sm:py-3.5 border-t border-[#0474C4]/18 bg-[#EBF3FC] flex items-center justify-between gap-3">
                       <span className={`font-heading text-[1.125rem] sm:text-[1.25rem] md:text-[1.375rem] tracking-[-0.005em] leading-[1.3] font-medium ${w.type === "FREE" ? "text-emerald-600" : "text-[#0474C4]"}`}>
-                        {w.type === "FREE" ? "Free" : `$${w.fee}`}
+                        {w.type === "FREE" ? "Free" : fmtUsd(w.fee)}
                       </span>
                       <Link
                         href={`/workshop/${w.slug}`}

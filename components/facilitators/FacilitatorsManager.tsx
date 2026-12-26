@@ -65,7 +65,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
       if (!res.ok) { toast.error(d.error ?? "Could not delete the facilitator."); return }
       toast.success(
         d.programmesUpdated
-          ? `${deleting.name} was deleted and removed from ${d.programmesUpdated} programme${d.programmesUpdated === 1 ? "" : "s"}.`
+          ? `${deleting.name} was deleted and removed from ${d.programmesUpdated} program${d.programmesUpdated === 1 ? "" : "s"}.`
           : `${deleting.name} was deleted.`,
       )
       setDeleting(null)
@@ -81,7 +81,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
         <div className="min-w-0">
           <h2 className="text-[14px] font-bold text-[#171C35]">Facilitator directory</h2>
           <p className="text-[12px] font-bold text-[#8A90A6] mt-0.5">
-            Everyone who can be credited on a programme. Edits update every programme that lists them.
+            Everyone who can be credited on a program. Edits update every program that lists them.
           </p>
         </div>
         <SearchInput value={search} onChange={setSearch} placeholder="Search facilitators…" className="lg:ml-auto lg:w-64" />
@@ -93,7 +93,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
         <EmptyState
           className="border-0 rounded-none"
           title={rows.length === 0 ? "No facilitators yet." : "No facilitators match your search."}
-          hint={rows.length === 0 ? "Add the people who teach your programmes." : undefined}
+          hint={rows.length === 0 ? "Add the people who teach your programs." : undefined}
           action={rows.length === 0 ? (
             <button type="button" onClick={() => setEditing("create")} className="px-4 py-2 rounded-[10px] text-[13px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] cursor-pointer">
               Add facilitator
@@ -107,7 +107,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
               <tr className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#8A90A6] border-b border-[#F0EFFA]">
                 <th className="px-5 py-3 font-bold">Facilitator</th>
                 <th className="px-5 py-3 font-bold hidden md:table-cell">Credentials</th>
-                <th className="px-5 py-3 font-bold">Programmes</th>
+                <th className="px-5 py-3 font-bold">Programs</th>
                 <th className="px-5 py-3 w-12"><span className="sr-only">Actions</span></th>
               </tr>
             </thead>
@@ -129,7 +129,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
                     </div>
                   </td>
                   <td className="px-5 py-3 hidden md:table-cell">
-                    <p className="text-[12px] text-[#69708A] line-clamp-2 max-w-[36ch] whitespace-pre-line">{f.credentials || "—"}</p>
+                    <p className="text-[12px] text-[#69708A] line-clamp-2 max-w-[36ch] whitespace-pre-line">{f.credentials || "–"}</p>
                   </td>
                   <td className="px-5 py-3">
                     <span className="text-[13px] font-bold text-[#171C35] tabular-nums">{f.programmes}</span>
@@ -163,7 +163,7 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
             toast.success(created
               ? `${f.name} was added to the directory.`
               : programmesUpdated
-                ? `${f.name} was updated on ${programmesUpdated} programme${programmesUpdated === 1 ? "" : "s"}.`
+                ? `${f.name} was updated on ${programmesUpdated} program${programmesUpdated === 1 ? "" : "s"}.`
                 : `${f.name} was updated.`)
             void load()
           }}
@@ -176,8 +176,8 @@ export default function FacilitatorsManager({ createRequest, onCount }: {
             <h3 id="delete-facilitator-title" className="text-[15px] font-extrabold text-[#171C35]">Delete {deleting.name}?</h3>
             <p className="text-[13px] text-[#69708A] mt-2 leading-relaxed">
               {deleting.programmes > 0
-                ? `They'll be removed from ${deleting.programmes} programme${deleting.programmes === 1 ? "" : "s"}. A programme left without facilitators will credit the institute instead.`
-                : "They aren't on any programme."}
+                ? `They'll be removed from ${deleting.programmes} program${deleting.programmes === 1 ? "" : "s"}. A program left without facilitators will credit the institute instead.`
+                : "They aren't on any program."}
               {" "}This can&apos;t be undone.
             </p>
             <div className="flex justify-end gap-2 mt-5">

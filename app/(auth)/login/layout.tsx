@@ -6,7 +6,7 @@ import { ROLE_HOME } from "@/lib/roles"
 export const metadata: Metadata = {
   title: "Sign In",
   description:
-    "Sign in to access your programmes, certificates, and dashboard.",
+    "Sign in to access your programs, certificates, and dashboard.",
 };
 
 export default async function LoginLayout({

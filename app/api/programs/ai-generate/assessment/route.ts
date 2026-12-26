@@ -25,7 +25,7 @@ const requestSchema = z.object({
 
 const quizSchema = z.object({
   questions: z.array(z.object({
-    prompt:  z.string().describe("The question. Self-contained — no 'as mentioned above'."),
+    prompt:  z.string().describe("The question. Self-contained, no 'as mentioned above'."),
     options: z.array(z.string()).min(3).max(5).describe(
       "Answer choices. Distractors must be plausible to someone who half-learned the " +
       "material, never absurd. All roughly the same length, so length isn't a tell. " +
@@ -43,7 +43,7 @@ const projectSchema = z.object({
     "and length, and what 'done' looks like. Plain text, blank lines between paragraphs."
   ),
   rubric: z.array(z.object({
-    criterion: z.string().describe("What is being judged — observable, not a vibe"),
+    criterion: z.string().describe("What is being judged: observable, not a vibe"),
     maxPoints: z.number().int().min(5).max(40),
   })).min(3).max(6).describe("Criteria whose maxPoints sum to 100"),
 })
@@ -108,7 +108,7 @@ export async function POST(req: NextRequest) {
     if (kind === "CHAPTER_QUIZ") {
       const chapter = chapters.find((c: unknown) => (c as { id?: string })?.id === chapterId)
       if (!chapter) {
-        return NextResponse.json({ error: "That chapter no longer exists in this programme." }, { status: 400 })
+        return NextResponse.json({ error: "That chapter no longer exists in this program." }, { status: 400 })
       }
 
       const { title, body } = chapterToPlainText(chapter)
@@ -127,9 +127,9 @@ export async function POST(req: NextRequest) {
         effort:     "high",
         system:
           `${HOUSE_STYLE} You write graded assessment questions. Every question must be ` +
-          `answerable from the chapter text you are given and from nothing else — no outside ` +
+          `answerable from the chapter text you are given and from nothing else: no outside ` +
           `knowledge, no trick phrasing, no "all of the above". Test whether the student can ` +
-          `use the material, not whether they memorised its wording. Each question must have ` +
+          `use the material, not whether they memorized its wording. Each question must have ` +
           `exactly one defensible answer, and no two options may share the same wording.`,
         user:
           `Course: "${course.title}"\n` +
@@ -168,16 +168,16 @@ export async function POST(req: NextRequest) {
       maxTokens:  2500,
       effort:     "high",
       system:
-        `${HOUSE_STYLE} You design the capstone project for a programme. It must be something ` +
+        `${HOUSE_STYLE} You design the capstone project for a program. It must be something ` +
         `a student produces and submits as a file, markable by a human against a rubric. ` +
-        `Make the criteria observable — what a grader can point at in the work — rather than ` +
+        `Make the criteria observable, what a grader can point at in the work, rather than ` +
         `impressions. The rubric's maxPoints must total 100.`,
       user:
         `Course: "${course.title}"\n` +
         (course.excerpt ? `About: ${stripHtml(course.excerpt)}\n` : "") +
         `\nChapters:\n${outline}\n\n` +
         (instruction ? `Additional direction: ${instruction}\n` : "") +
-        `Design one project that requires the student to apply the programme as a whole.`,
+        `Design one project that requires the student to apply the program as a whole.`,
     })
 
     const rubric = result.rubric.map(c => ({ ...c, id: crypto.randomUUID() }))
@@ -191,7 +191,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("[POST /api/programs/ai-generate/assessment]", error)
     const message = error instanceof Error && /api[- ]key|401|authentication/i.test(error.message)
-      ? "The AI provider rejected the request — check the API key for that provider."
+      ? "The AI provider rejected the request. Check the API key for that provider."
       : "AI generation failed. Please try again."
     return NextResponse.json({ error: message }, { status: 502 })
   }

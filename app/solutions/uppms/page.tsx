@@ -9,7 +9,7 @@ import {
 import withLayout from "@/hooks/useLayout";
 
 export const metadata: Metadata = {
-  title: "UPPMS — University Publication Payment Management",
+  title: "UPPMS: University Publication Payment Management",
 };
 
 /** The product's own site — "Request a Demo" leaves ARPS for it. */
@@ -57,27 +57,27 @@ const steps = [
 const faqs = [
   {
     q: "Can we run one central process, or does each faculty need its own?",
-    a: "Either. UPPMS ships with an institutional workflow you can use as-is, or you can configure separate routes, officers, approval thresholds and budgets for individual faculties, departments, centres, institutes and schools — without exposing one unit's applications to another.",
+    a: "Either. UPPMS ships with an institutional workflow you can use as-is, or you can configure separate routes, officers, approval thresholds and budgets for individual faculties, departments, centers, institutes and schools, without exposing one unit's applications to another.",
   },
   {
     q: "How are approval thresholds handled?",
-    a: "Each workflow carries its own financial threshold. Requests below it are settled at research-leader level; anything above is automatically escalated to the configured high-value approver, typically a Dean or DVC. Thresholds are set per unit, so a well-funded faculty and a small centre can operate different limits.",
+    a: "Each workflow carries its own financial threshold. Requests below it are settled at research-leader level; anything above is automatically escalated to the configured high-value approver, typically a Dean or DVC. Thresholds are set per unit, so a well-funded faculty and a small center can operate different limits.",
   },
   {
     q: "What does Finance actually see and do in the system?",
-    a: "Finance receives only approved requests. They can raise queries back to the applicant or approver, record authorisation, enter the payment reference, and upload proof of payment. The request is not closed until that evidence is attached, so the financial record and the approval record stay together.",
+    a: "Finance receives only approved requests. They can raise queries back to the applicant or approver, record authorization, enter the payment reference, and upload proof of payment. The request is not closed until that evidence is attached, so the financial record and the approval record stay together.",
   },
   {
     q: "Is there an audit trail?",
-    a: "Yes. Every decision, return, comment, document, cancellation and payment event is retained in a timestamped history against the request. Nothing is overwritten — the full sequence of who did what, and when, remains available for internal audit and external review.",
+    a: "Yes. Every decision, return, comment, document, cancellation and payment event is retained in a timestamped history against the request. Nothing is overwritten. The full sequence of who did what, and when, remains available for internal audit and external review.",
   },
   {
     q: "Can we see what has been committed versus actually paid?",
-    a: "That distinction is built in. Dashboards show the annual allocation, amounts awaiting approval, committed funds, completed payments and the remaining balance — at institutional level and for every configured unit, so budget holders can see their position before approving more spend.",
+    a: "That distinction is built in. Dashboards show the annual allocation, amounts awaiting approval, committed funds, completed payments and the remaining balance, at institutional level and for every configured unit, so budget holders can see their position before approving more spend.",
   },
   {
     q: "How is access controlled?",
-    a: "By identity, role, unit and workflow assignment. Applicants see their own requests, approvers see only what is assigned to them, and confidential invoices and supporting records remain restricted to authorised participants and institutional oversight roles.",
+    a: "By identity, role, unit and workflow assignment. Applicants see their own requests, approvers see only what is assigned to them, and confidential invoices and supporting records remain restricted to authorized participants and institutional oversight roles.",
   },
   {
     q: "Is pricing per article?",
@@ -134,7 +134,7 @@ const UppmsPage = () => {
           </h1>
 
           <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] mb-10">
-            A publication-payment platform built for universities — replacing
+            A publication-payment platform built for universities, replacing
             emails, spreadsheets and unclear hand-offs with one controlled
             record covering applications, approvals, budgets, Finance
             processing and institutional reporting.
@@ -197,7 +197,7 @@ const UppmsPage = () => {
 
             <div className="p-6">
               <div className="font-body text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[rgba(247,243,237,0.3)] mb-2.5">
-                Publication Expenditure — 2026 Cycle
+                Publication Expenditure: 2026 Cycle
               </div>
 
               {/* Budget spotlight */}
@@ -247,10 +247,10 @@ const UppmsPage = () => {
 
               <div className="flex flex-col gap-1.5">
                 {[
-                  { dot: "#93C5FD", text: "APC — Faculty of Health Sciences",     status: "Screening", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
-                  { dot: "#FEBC2E", text: "APC — Dept. of Environmental Science", status: "Director",  statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
-                  { dot: "#C4B5FD", text: "APC — Centre for Data Innovation",     status: "Finance",   statusBg: "rgba(196,181,253,0.1)", statusColor: "#C4B5FD" },
-                  { dot: "#86EFAC", text: "APC — School of Education",            status: "Paid",      statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
+                  { dot: "#93C5FD", text: "APC: Faculty of Health Sciences",     status: "Screening", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
+                  { dot: "#FEBC2E", text: "APC: Dept. of Environmental Science", status: "Director",  statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
+                  { dot: "#C4B5FD", text: "APC: Center for Data Innovation",     status: "Finance",   statusBg: "rgba(196,181,253,0.1)", statusColor: "#C4B5FD" },
+                  { dot: "#86EFAC", text: "APC: School of Education",            status: "Paid",      statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
                 ].map(({ dot, text, status, statusBg, statusColor }) => (
                   <div key={text} className="bg-[rgba(247,243,237,0.03)] border border-[rgba(247,243,237,0.06)] rounded-lg py-2.25 px-3 flex items-center gap-2.5">
                     <div className="w-1.75 h-1.75 rounded-full shrink-0" style={{ background: dot }} />
@@ -284,7 +284,7 @@ const UppmsPage = () => {
           </h2>
 
           <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600 mb-4">
-            UPPMS is the University Publication Payment Management System — a
+            UPPMS is the University Publication Payment Management System, a
             platform for submitting, screening, approving and paying
             publication charges. Academics submit article processing charges
             with invoices, acceptance letters and subsidy declarations in one
@@ -296,7 +296,7 @@ const UppmsPage = () => {
             It connects research administration with financial control.
             Applicants can track progress, approvers see only their assigned
             work, and management gains a current view of publication
-            expenditure across the institution and every configured unit —
+            expenditure across the institution and every configured unit,
             with a timestamped audit trail behind every decision and document.
           </p>
 
@@ -319,7 +319,7 @@ const UppmsPage = () => {
             </p>
 
             <h2 className="font-heading text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#071639]">
-              Built for Central and Decentralised University Structures
+              Built for Central and Decentralized University Structures
             </h2>
 
             <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600">
@@ -332,7 +332,7 @@ const UppmsPage = () => {
             {[
               "Research offices & research administration",
               "Faculties, schools and departments",
-              "Research centres & institutes",
+              "Research centers & institutes",
               "Finance & expenditure control teams",
               "Deans, DVCs and high-value approvers",
               "Internal audit & institutional oversight",
@@ -358,7 +358,7 @@ const UppmsPage = () => {
         </p>
 
         <h2 className="font-heading text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#071639] mb-14">
-          More Than an Approval System — the Working Record for Every
+          More Than an Approval System: the Working Record for Every
           Publication Expense
         </h2>
 
@@ -377,7 +377,7 @@ const UppmsPage = () => {
             },
             {
               title: "Match Your University Structure",
-              desc: "Run one central process, or create protected workflows for faculties, departments, centres, institutes and schools.",
+              desc: "Run one central process, or create protected workflows for faculties, departments, centers, institutes and schools.",
               icon: (
                 <>
                   <circle cx="6" cy="19" r="3" />
@@ -410,7 +410,7 @@ const UppmsPage = () => {
             },
             {
               title: "Close the Finance Loop",
-              desc: "Finance can raise queries, record authorisation, enter payment references and upload proof of payment against the request.",
+              desc: "Finance can raise queries, record authorization, enter payment references and upload proof of payment against the request.",
               icon: (
                 <>
                   <rect x="2" y="5" width="20" height="14" rx="2" />
@@ -505,7 +505,7 @@ const UppmsPage = () => {
             {[
               {
                 title: "Article Processing Charges (APCs)",
-                body: "The core case — open-access publishing fees requested by academics, screened for eligibility, approved against a budget and paid by Finance.",
+                body: "The core case: open-access publishing fees requested by academics, screened for eligibility, approved against a budget and paid by Finance.",
               },
               {
                 title: "Subsidy-Eligible Publication Tracking",
@@ -520,7 +520,7 @@ const UppmsPage = () => {
                 body: "Escalate only requests above a configured threshold to a Dean or DVC, keeping senior approvers focused on material spend.",
               },
               {
-                title: "Multi-Campus & Decentralised Institutions",
+                title: "Multi-Campus & Decentralized Institutions",
                 body: "Operate separate workflows per campus or unit without exposing one unit's applications, invoices or budgets to another.",
               },
             ].map(({ title, body }) => (

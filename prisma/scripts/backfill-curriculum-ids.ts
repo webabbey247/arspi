@@ -40,7 +40,7 @@ async function main() {
     if (changed) {
       await db.course.update({ where: { id: course.id }, data: { curriculum: next } })
       updated++
-      console.log(`Backfilled curriculum ids — "${course.title}"`)
+      console.log(`Backfilled curriculum ids: "${course.title}"`)
     }
   }
 

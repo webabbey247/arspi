@@ -163,7 +163,7 @@ export async function POST(req: NextRequest, { params }: Context) {
     if (data.kind === "CHAPTER_QUIZ" && data.chapterId) {
       const chapters = Array.isArray(course.curriculum) ? course.curriculum as { id?: string }[] : []
       if (!chapters.some(c => c?.id === data.chapterId)) {
-        return NextResponse.json({ error: "That chapter no longer exists in this programme." }, { status: 400 })
+        return NextResponse.json({ error: "That chapter no longer exists in this program." }, { status: 400 })
       }
     }
 
@@ -171,7 +171,7 @@ export async function POST(req: NextRequest, { params }: Context) {
     if (data.kind === "PROJECT") {
       const existing = await db.assessment.count({ where: { courseId: id, kind: "PROJECT" } })
       if (existing > 0) {
-        return NextResponse.json({ error: "This programme already has a project." }, { status: 409 })
+        return NextResponse.json({ error: "This program already has a project." }, { status: 409 })
       }
     }
 

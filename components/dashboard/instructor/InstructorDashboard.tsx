@@ -93,10 +93,10 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
         eyebrow="Instructor workspace"
         title={`${greeting()}${firstName ? `, ${firstName}` : ""}.`}
         description={
-          !s ? "Your programmes, learners and marking in one place."
+          !s ? "Your programs, learners and marking in one place."
             : s.toMark.total > 0 ? `${s.toMark.total} submission${s.toMark.total === 1 ? " is" : "s are"} waiting for your marks.`
-            : s.programmes.total === 0 ? "No programmes have been assigned to you yet — an administrator will assign one for review."
-            : "You're up to date on marking. Here's how your programmes are doing."
+            : s.programmes.total === 0 ? "No programs have been assigned to you yet. An administrator will assign one for review."
+            : "You're up to date on marking. Here's how your programs are doing."
         }
         stats={s ? [
           { label: "To mark", value: s.toMark.total },
@@ -120,7 +120,7 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
       {/* ── Stats ─────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <StatTile
-          href="/instructor/programs" label="My programmes" value={s?.programmes.total ?? 0} loading={loading}
+          href="/instructor/programs" label="My programs" value={s?.programmes.total ?? 0} loading={loading}
           motif="dots" accent="text-[#6655DF]" tone="bg-[#EEECFF] text-[#6655DF]"
           icon={<BookOpen className="w-4 h-4" />}
           breakdown={s ? [
@@ -148,7 +148,7 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
           ] : undefined}
         />
         <StatTile
-          label="Avg. completion" value={s?.avgCompletion == null ? "—" : `${s.avgCompletion}%`} loading={loading}
+          label="Avg. completion" value={s?.avgCompletion == null ? "–" : `${s.avgCompletion}%`} loading={loading}
           motif="rings" accent="text-emerald-600" tone="bg-emerald-50 text-emerald-600"
           icon={<TrendingUp className="w-4 h-4" />}
           hint="Lessons completed, across your learners"
@@ -158,13 +158,13 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
       {/* ── Programmes + marking queue ───────────────────────────────────── */}
       <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] gap-3 mb-3">
         <Panel
-          title="My programmes" note="Assigned to you to review, edit and grade"
+          title="My programs" note="Assigned to you to review, edit and grade"
           icon={<BookOpen className="w-4 h-4" />}
           action={<PanelLink href="/instructor/programs">Manage</PanelLink>}
           bodyClassName="p-0"
         >
           {loading ? <Rows /> : !data || data.programmes.length === 0 ? (
-            <Empty>No programmes assigned yet.</Empty>
+            <Empty>No programs assigned yet.</Empty>
           ) : (
             <ul className="divide-y divide-[#F0EFFA]">
               {data.programmes.slice(0, 6).map(p => (
@@ -195,13 +195,13 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
         </Panel>
 
         <Panel
-          title="Marking queue" note="Oldest first — learners are waiting on these"
+          title="Marking queue" note="Oldest first: learners are waiting on these"
           icon={<Inbox className="w-4 h-4" />}
           action={<PanelLink href="/instructor/grading">Open grading</PanelLink>}
           bodyClassName="p-0"
         >
           {loading ? <Rows /> : !data || data.queue.length === 0 ? (
-            <Empty>All caught up — nothing to mark.</Empty>
+            <Empty>All caught up, nothing to mark.</Empty>
           ) : (
             <ul className="divide-y divide-[#F0EFFA]">
               {data.queue.map(q => (
@@ -226,13 +226,13 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
       {/* ── Enrolments · workshops · activity ────────────────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         <Panel
-          title="Recent enrolments" note="Newest learners on your programmes"
+          title="Recent enrollments" note="Newest learners on your programs"
           icon={<GraduationCap className="w-4 h-4" />}
           action={<PanelLink href="/instructor/students">All students</PanelLink>}
           bodyClassName="p-0"
         >
           {loading ? <Rows n={3} /> : !data || data.recentEnrolments.length === 0 ? (
-            <Empty>No enrolments yet.</Empty>
+            <Empty>No enrollments yet.</Empty>
           ) : (
             <ul className="divide-y divide-[#F0EFFA]">
               {data.recentEnrolments.map(e => (
@@ -264,7 +264,7 @@ export default function InstructorDashboard({ firstName }: { firstName: string |
                 return (
                   <li key={w.id} className="px-4 sm:px-5 py-3 flex items-center gap-3">
                     <span className="w-11 shrink-0 rounded-[10px] border border-[#DFE2ED] text-center py-1">
-                      <span className="block text-[10px] font-extrabold uppercase text-[#6655DF]">{d ? d.toLocaleDateString("en-GB", { month: "short" }) : "—"}</span>
+                      <span className="block text-[10px] font-extrabold uppercase text-[#6655DF]">{d ? d.toLocaleDateString("en-GB", { month: "short" }) : "–"}</span>
                       <span className="block text-[16px] font-extrabold text-[#171C35] leading-tight">{d ? d.getDate() : "?"}</span>
                     </span>
                     <span className="min-w-0 flex-1">

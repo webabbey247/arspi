@@ -44,7 +44,10 @@ export const NOTIFICATION_TYPES: Record<string, TypeMeta> = {
   career_application:    { label: "Career",            icon: Briefcase,      ...AMBER },
   workshop_registration: { label: "Workshop",          icon: CalendarCheck,  ...ROSE },
   new_student:           { label: "New student",       icon: UserRound,      ...BRAND },
-  enrolment:             { label: "Enrolment",         icon: GraduationCap,  ...EMERALD },
+  enrolment:             { label: "Enrollment",         icon: GraduationCap,  ...EMERALD },
+  payment_refunded:      { label: "Refund",            icon: XCircle,        ...ROSE },
+  enrollment_cancelled:  { label: "Cancellation",      icon: XCircle,        ...AMBER },
+  inactive_learner:      { label: "Inactive learner",  icon: UserRound,      ...AMBER },
   // Teaching
   submission:            { label: "To mark",           icon: FileUp,         ...AMBER },
   // Learners
@@ -86,7 +89,7 @@ export function relatedTo(n: Pick<NotificationItem, "link" | "context">): { labe
     const label = words.map(w => (w.length > 3 || words.indexOf(w) === 0 ? w[0].toUpperCase() + w.slice(1) : w)).join(" ")
     return { label, href: link }
   }
-  if (link.startsWith("/instructor/programs")) return { label: "My programmes", href: link }
+  if (link.startsWith("/instructor/programs")) return { label: "My programs", href: link }
   return { label: link, href: link }
 }
 

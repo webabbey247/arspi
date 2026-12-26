@@ -9,14 +9,15 @@ import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import AssessmentManager from "@/components/assessments/AssessmentManager"
 import SubmitForApprovalDialog from "@/components/programs/SubmitForApprovalDialog"
 import PreviewAsSwitch from "@/components/programs/PreviewAsSwitch"
-import { fmtDate } from "@/lib/format"
+import { fmtDate, fmtUsd } from "@/lib/format"
 import { downloadCsvRows } from "@/lib/csv"
 import { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
+import EnrollmentStatusBadge from "@/components/programs/EnrollmentStatusBadge"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type CourseLevel  = "BEGINNER" | "INTERMEDIATE" | "ADVANCED"
-type EnrollStatus = "ACTIVE" | "COMPLETED" | "DROPPED"
 
 type Program = {
   /** Set while this programme awaits an admin's approval. */
@@ -64,7 +65,7 @@ type Enrollment = {
   id:          string
   userId:      string
   courseId:    string
-  status:      EnrollStatus
+  status:      EnrollmentStatus
   enrolledAt:  string
   completedAt: string | null
   user: {
@@ -76,11 +77,6 @@ type Enrollment = {
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const STATUS_COLORS: Record<EnrollStatus, string> = {
-  ACTIVE:    "bg-blue-50 text-blue-700",
-  COMPLETED: "bg-emerald-50 text-emerald-700",
-  DROPPED:   "bg-red-50 text-red-600",
-}
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -124,7 +120,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4 py-3 border-b border-[#F0EFFA] last:border-none">
       <span className="w-28 shrink-0 text-[12px] font-medium text-[#8A90A6] uppercase tracking-wide pt-0.5">{label}</span>
-      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">—</span>}</span>
+      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">–</span>}</span>
     </div>
   )
 }
@@ -258,8 +254,8 @@ export default function InstructorProgramDetailPage() {
         <StatCard label="Total Enrolled"  value={total}     sub={`${program._count.enrollments} registered`} />
         <StatCard
           label="Revenue"
-          value={program.price > 0 ? `$${revenue.toLocaleString()}` : "—"}
-          sub={program.price > 0 ? `@ $${program.price} / seat` : "Free program"}
+          value={program.price > 0 ? fmtUsd(revenue) : "–"}
+          sub={program.price > 0 ? `@ ${fmtUsd(program.price)} / seat` : "Free program"}
           accent={program.price > 0 ? "text-emerald-700" : undefined}
         />
         <StatCard label="Active"    value={active}    sub={`${total > 0 ? Math.round((active / total) * 100) : 0}% of enrolled`}    accent="text-blue-700" />
@@ -285,7 +281,7 @@ export default function InstructorProgramDetailPage() {
                 </span>
               } />
               <InfoRow label="Category" value={program.category?.name} />
-              <InfoRow label="Price"    value={program.price > 0 ? `$${program.price}` : <span className="text-emerald-700 font-semibold">Free</span>} />
+              <InfoRow label="Price"    value={program.price > 0 ? fmtUsd(program.price) : <span className="text-emerald-700 font-semibold">Free</span>} />
             </div>
           </div>
         </div>
@@ -374,7 +370,7 @@ export default function InstructorProgramDetailPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
         <div className="rounded-[16px] border border-[#DFE2ED] bg-white overflow-hidden">
           <div className="px-5 py-3 border-b border-[#DFE2ED] bg-[#FAFAFF]">
-            <p className="text-[11px] font-bold text-[#8A90A6] uppercase tracking-wide">Programme Details</p>
+            <p className="text-[11px] font-bold text-[#8A90A6] uppercase tracking-wide">Program Details</p>
           </div>
           <div className="px-5">
             <InfoRow label="Duration"    value={program.duration} />
@@ -551,9 +547,7 @@ export default function InstructorProgramDetailPage() {
                       <td className="px-4 py-3 font-medium text-[#171C35] whitespace-nowrap">{userName(e)}</td>
                       <td className="px-4 py-3 text-[#69708A]">{e.user.email}</td>
                       <td className="px-4 py-3">
-                        <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", STATUS_COLORS[e.status])}>
-                          {e.status.charAt(0) + e.status.slice(1).toLowerCase()}
-                        </span>
+                        <EnrollmentStatusBadge status={e.status} />
                       </td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(e.enrolledAt)}</td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(e.completedAt)}</td>
@@ -571,9 +565,7 @@ export default function InstructorProgramDetailPage() {
                       <p className="font-semibold text-[#171C35] text-[14px] leading-tight truncate">{userName(e)}</p>
                       <p className="text-[12px] text-[#8A90A6] mt-0.5 truncate">{e.user.email}</p>
                     </div>
-                    <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0", STATUS_COLORS[e.status])}>
-                      {e.status.charAt(0) + e.status.slice(1).toLowerCase()}
-                    </span>
+                    <EnrollmentStatusBadge status={e.status} className="shrink-0" />
                   </div>
 
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">

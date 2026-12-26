@@ -80,7 +80,7 @@ function DetailsDrawer({ item, onClose, onMarkRead, onOpen }: {
                     <Link href={rel.href} onClick={() => onOpen(item)} className="inline-flex items-center gap-1 hover:text-[#6655DF]">
                       <span className="line-clamp-2">{rel.label}</span> <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
                     </Link>
-                  ) : rel ? <span className="line-clamp-2">{rel.label}</span> : "—"}
+                  ) : rel ? <span className="line-clamp-2">{rel.label}</span> : "–"}
                 </Fact>
                 <Fact label="Status">{item.read ? "Read" : "Unread"}</Fact>
               </dl>
@@ -254,7 +254,7 @@ export default function NotificationsPage() {
                     </td>
                     <td className="px-4 py-3.5"><TypePill type={n.type} /></td>
                     <td className="px-4 py-3.5 text-[#171C35] max-w-60">
-                      {rel ? <span className="line-clamp-2">{rel.label}</span> : <span className="text-[#8A90A6]">—</span>}
+                      {rel ? <span className="line-clamp-2">{rel.label}</span> : <span className="text-[#8A90A6]">–</span>}
                     </td>
                     <td className="px-4 py-3.5 text-[#69708A] whitespace-nowrap">{fmtReceived(n.createdAt)}</td>
                     <td className="px-4 py-3.5"><div className="flex justify-end"><RowActions label={`Actions for ${n.title}`} items={actions(n)} /></div></td>

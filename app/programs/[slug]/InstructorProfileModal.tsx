@@ -94,24 +94,24 @@ export default function InstructorProfileModal({
               <div className="px-6 py-5">
                 <div className="flex items-center gap-2">
                   <span className="text-[#F0B429] text-[13px] tracking-[2px]">★★★★★</span>
-                  <span className="font-heading text-[24px] leading-none text-[#0B2239]">{avgRating ?? "—"}</span>
+                  <span className="font-heading text-[24px] leading-none text-[#0B2239]">{avgRating ?? "–"}</span>
                 </div>
                 <div className="mt-2 font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">Average rating</div>
               </div>
               <div className="px-6 py-5 border-l border-[#EAE5DC]">
                 <div className="font-heading text-[24px] leading-none text-[#0B2239]">{totalReviews.toLocaleString()}</div>
-                <div className="mt-2 font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">Reviews across programmes</div>
+                <div className="mt-2 font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">Reviews across programs</div>
               </div>
               <div className="px-6 py-5 border-l border-[#EAE5DC]">
                 <div className="font-heading text-[24px] leading-none text-[#0B2239]">{programmeCount}</div>
-                <div className="mt-2 font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">Programmes taught</div>
+                <div className="mt-2 font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">Programs taught</div>
               </div>
             </div>
 
             {/* Body */}
             <div className="px-8 pt-6.5 pb-8">
               <RichTextView value={bio} as="p" className="mb-6.5 font-body text-[15px] leading-[1.65] text-[#3E4A59] text-pretty" />
-              <div className="font-body text-[10.5px] tracking-[0.18em] uppercase text-[#128C6E]">Programmes by this facilitator</div>
+              <div className="font-body text-[10.5px] tracking-[0.18em] uppercase text-[#128C6E]">Programs by this facilitator</div>
               <div className="mt-3.5 border-t border-[#EAE5DC]">
                 {programs.map((p) => (
                   <Link
@@ -125,7 +125,7 @@ export default function InstructorProfileModal({
                     </div>
                     <div className="text-right shrink-0">
                       <div className="font-body text-[13.5px] text-[#0B2239]">
-                        {p.rating != null ? <><span className="text-[#F0B429]">★</span> {p.rating.toFixed(1)}</> : "—"}
+                        {p.rating != null ? <><span className="text-[#F0B429]">★</span> {p.rating.toFixed(1)}</> : "–"}
                       </div>
                       <div className="mt-1.25 font-body text-[12px] text-[#5A6675]">
                         {p.reviewCount != null ? `${p.reviewCount} reviews` : "No reviews yet"}
@@ -140,7 +140,7 @@ export default function InstructorProfileModal({
                 <button
                   type="button"
                   disabled
-                  title="Coming soon — will link to this facilitator's full catalogue once the programs page supports filtering by facilitator"
+                  title="Coming soon: will link to this facilitator's full catalog once the programs page supports filtering by facilitator"
                   className="mt-5 w-full h-11 rounded-[2px] border border-[#EAE5DC] font-body text-[12.5px] tracking-[0.06em] uppercase text-[#9AA5B1] bg-[#FAF6EF] cursor-not-allowed"
                 >
                   View more

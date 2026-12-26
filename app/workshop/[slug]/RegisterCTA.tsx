@@ -4,6 +4,7 @@ import { useState } from "react"
 import { ChevronRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import WorkshopRegistrationForm from "@/components/forms/WorkshopRegistrationForm"
+import { fmtUsd } from "@/lib/format"
 
 type Props = {
   workshop: {
@@ -28,7 +29,7 @@ export default function RegisterCTA({ workshop, isPast = false }: Props) {
             Registration fee
           </span>
           <span className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.625rem] font-semibold tracking-[-0.01em] text-[#0474C4] break-all">
-            {isPaid ? `$${workshop.fee}` : "Free"}
+            {isPaid ? fmtUsd(workshop.fee) : "Free"}
           </span>
         </div>
         {!isPast && (
@@ -40,7 +41,7 @@ export default function RegisterCTA({ workshop, isPast = false }: Props) {
             }`}
             onClick={() => setOpen(true)}
           >
-            {isPaid ? "Enrol Now" : "Register Free"}
+            {isPaid ? "Enroll Now" : "Register Free"}
             <ChevronRight className="h-4 w-4" />
           </Button>
         )}

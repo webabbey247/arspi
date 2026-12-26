@@ -59,6 +59,7 @@ export const FIELD_LABELS: Record<string, string> = {
   format: "Format", programFormatId: "Format", startDate: "Start date", endDate: "End date",
   cohortSize: "Cohort size", rating: "Rating", reviewCount: "Review count", enrolledCount: "Enrolled count",
   countriesCount: "Countries count", overview: "Overview", outlineIntro: "Outline intro",
+  entryRequirements: "Entry requirements",
   welcomeNote: "Welcome note", targetAudience: "Who it's for", learningObjectives: "What you'll learn",
   whatIsIncluded: "What's included", faqs: "FAQs", facilitators: "Facilitators", curriculum: "Curriculum",
 }

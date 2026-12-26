@@ -91,10 +91,7 @@ export default function PageHero({
         {pageType === "research" && (
 <div className="flex gap-8 flex-wrap mt-8 border-t border-[#0474C4]/15">
             {[
-              { value: "500+", label: "Researchers Trained" },
               { value: "30+", label: "Training Modules" },
-              { value: "92%", label: "Completion Rate" },
-              { value: "120+", label: "Countries Reached" },
             ].map((s) => (
               <div key={s.label} className="flex flex-col gap-2">
                 <span className="font-heading text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block">
@@ -113,8 +110,7 @@ export default function PageHero({
               { value: programCountLabel(programCount), label: "Certificate Programs" },
               { value: "1–4",  label: "Months Duration" },
               { value: "100%", label: "Online & Flexible" },
-              { value: "120+", label: "Countries Served" },
-            ].map((s) => (
+            ].filter(s => s.value).map((s) => (
               <div key={s.label} className="flex flex-col gap-2">
                 <span className="font-heading text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block">
                   {s.value}

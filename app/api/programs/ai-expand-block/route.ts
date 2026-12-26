@@ -5,6 +5,7 @@ import { anthropic } from "@/lib/anthropic"
 import { openai } from "@/lib/openai"
 import { plainTextToHtml } from "@/lib/ai-text"
 import { z } from "zod"
+import { WRITING_RULES } from "@/lib/ai-course"
 
 const requestSchema = z.object({
   provider:       z.enum(["anthropic", "openai"]).default("anthropic"),
@@ -26,8 +27,8 @@ function stripHtml(html: string): string {
 function buildPrompt(input: z.infer<typeof requestSchema>): { system: string; user: string } {
   const system =
     "You write detailed, engaging teaching content for ARPS Institute, a research, leadership and " +
-    "analytics training provider. Write in clear, professional British English. Do not invent statistics, " +
-    "named facilitators, institutions, or accreditations. Return plain text only — no markdown headers, " +
+    `analytics training provider. ${WRITING_RULES} Do not invent statistics, ` +
+    "named facilitators, institutions, or accreditations. Return plain text only, no markdown headers, " +
     "no meta-commentary about what you're doing. Separate paragraphs with a blank line. You may use " +
     "'- ' prefixed lines for a bullet list where a list genuinely helps."
 
@@ -48,35 +49,35 @@ function buildPrompt(input: z.infer<typeof requestSchema>): { system: string; us
 
   const existing = input.currentContent ? stripHtml(input.currentContent) : ""
   const goal = input.kind === "lesson"
-    ? "Write the full lesson body a student would actually read to learn this material — thorough, " +
+    ? "Write the full lesson body a student would actually read to learn this material: thorough, " +
       "well-structured, and specific to the topic (aim for roughly 200-400 words)."
     : input.kind === "assignment"
-    ? "Write clear, actionable assignment instructions for a student — what to do, what to submit, and " +
+    ? "Write clear, actionable assignment instructions for a student: what to do, what to submit, and " +
       "how it will be assessed (aim for roughly 100-250 words). The assignment's title is shown separately " +
       "in the UI, so do not repeat it as an opening line or use section headers like 'Task'/'Submit' as " +
-      "their own paragraph — write it as flowing instructions instead."
+      "their own paragraph. Write it as flowing instructions instead."
     : input.kind === "faq-answer"
     ? "Answer the prospective learner's question directly and honestly, in two to four sentences " +
-      "(roughly 30-70 words). Plain prose, no bullet points and no headings \u2014 this is shown in an " +
-      "accordion on the programme page. Do not restate the question, and do not promise outcomes, " +
+      "(roughly 30-70 words). Plain prose, no bullet points and no headings. This is shown in an " +
+      "accordion on the program page. Do not restate the question, and do not promise outcomes, " +
       "accreditations or timescales that were not given to you."
     : input.kind === "lesson-orientation"
     ? "Write a short orientation that tells the learner why this lesson matters: what problem it helps " +
       "them with, what it sets up for later, and what they should have in mind while reading (roughly " +
-      "50-90 words, one or two paragraphs). Address the learner directly. Do not summarise the lesson's " +
-      "content \u2014 the short description already does that \u2014 and do not repeat the lesson title."
+      "50-90 words, one or two paragraphs). Address the learner directly. Do not summarize the lesson's " +
+      "content, since the short description already does that, and do not repeat the lesson title."
     : input.kind === "module"
-    ? "Write a short, engaging overview of this module for the programme outline — 1-2 sentences " +
+    ? "Write a short, engaging overview of this module for the program outline, 1-2 sentences " +
       "(roughly 20-40 words). This is shown as the module's own summary, not the full lesson content."
-    : "Write a single clear sentence summarising what this lesson covers, shown as a brief description " +
+    : "Write a single clear sentence summarizing what this lesson covers, shown as a brief description " +
       "beneath the lesson title (roughly 15-25 words). Do not repeat the lesson title verbatim."
 
   const user =
     `${context}\n\n` +
     (existing
-      ? `Existing content to expand and improve (do not just repeat it back — go deeper, add concrete ` +
+      ? `Existing content to expand and improve (do not just repeat it back. Go deeper, add concrete ` +
         `detail, examples, or steps, and fix anything vague):\n"""\n${existing}\n"""\n\n`
-      : `There is no content yet — write it from scratch.\n\n`) +
+      : `There is no content yet. Write it from scratch.\n\n`) +
     (input.instruction ? `Specific instruction from the author: ${input.instruction}\n\n` : "") +
     goal
 

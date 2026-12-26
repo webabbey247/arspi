@@ -65,7 +65,7 @@ function QuestionCard({
         </button>
       </div>
 
-      <label className={cn(metaCls, "block mb-1.5")}>Options — tick the correct one</label>
+      <label className={cn(metaCls, "block mb-1.5")}>Options: tick the correct one</label>
       <div className="space-y-1.5">
         {q.options.map((opt, i) => (
           <div key={i} className="flex items-center gap-2">
@@ -175,11 +175,11 @@ function AiDraft({
         toast.success(
           d.dropped > 0
             ? `Added ${d.questions.length} questions (${d.dropped} discarded as unusable).`
-            : `Added ${d.questions.length} questions — review before saving.`,
+            : `Added ${d.questions.length} questions. Review before saving.`,
         )
       } else {
         onProject({ title: d.title, instructions: d.instructions, rubric: d.rubric as Criterion[] })
-        toast.success(`Drafted a project worth ${d.rubricTotal} marks — review before saving.`)
+        toast.success(`Drafted a project worth ${d.rubricTotal} marks. Review before saving.`)
       }
       setOpen(false)
     } finally {
@@ -191,7 +191,7 @@ function AiDraft({
     return (
       <button
         type="button" onClick={() => setOpen(true)} disabled={disabled}
-        title={disabled ? "Pick a chapter first — the questions are drawn from its content" : undefined}
+        title={disabled ? "Pick a chapter first. The questions are drawn from its content" : undefined}
         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[14px] font-bold border border-[#6655DF] text-[#6655DF] hover:bg-[#EEECFF] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
       >
         <Sparkles className="w-3.5 h-3.5" />
@@ -246,7 +246,7 @@ function AiDraft({
 
           <textarea
             value={steer} onChange={e => setSteer(e.target.value)} rows={2}
-            placeholder="Optional steer — e.g. focus on application rather than recall"
+            placeholder="Optional steer, e.g. focus on application rather than recall"
             className={cn(inputCls, "resize-y")}
           />
 
@@ -259,7 +259,7 @@ function AiDraft({
             </button>
           </div>
           <p className="text-[12px] text-[#8A90A6]">
-            Drafts are appended for you to review — nothing is saved until you hit save.
+            Drafts are appended for you to review. Nothing is saved until you hit save.
           </p>
         </>
       )}
@@ -595,7 +595,7 @@ function AssessmentManagerInner({ programId }: { programId: string }) {
     if (!res.ok) return toast.error(d.error ?? "Could not save.")
     setPolicy(d.policy)
     toast.success(
-      patch.gradingEnabled === true  ? "Grading is on — students can now sit these."
+      patch.gradingEnabled === true  ? "Grading is on. Students can now sit these."
       : patch.gradingEnabled === false ? "Grading is off."
       : patch.assignmentsInCoursework === true  ? "Module assignments now count towards coursework. Learners' grades were updated."
       : patch.assignmentsInCoursework === false ? "Module assignments no longer count. Learners' grades were updated."
@@ -636,7 +636,7 @@ function AssessmentManagerInner({ programId }: { programId: string }) {
           </button>
           <button
             type="button" onClick={() => setModal("project")} disabled={!!project}
-            title={project ? "This programme already has a project" : undefined}
+            title={project ? "This program already has a project" : undefined}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] text-[14px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer transition-colors"
           >
             <Plus className="w-3.5 h-3.5" /> Project
@@ -719,7 +719,7 @@ function AssessmentManagerInner({ programId }: { programId: string }) {
           <p className="text-[13px] text-[#69708A] mt-1">
             {policy?.assignmentsInCoursework
               ? "Coursework comes from the module assignments. Add chapter quizzes here and they'll count too; flag an assignment “Final project” in the curriculum for the project half."
-              : "Add a quiz per chapter and one project to grade this programme out of 100 — or count module assignments with the switch above."}
+              : "Add a quiz per chapter and one project to grade this program out of 100, or count module assignments with the switch above."}
           </p>
         </div>
       ) : (

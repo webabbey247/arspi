@@ -54,7 +54,7 @@ const PROFILES: Record<string, Profile> = {
       "Researchers and research analysts",
       "M&E officers and data specialists",
       "Graduate students and academics",
-      "Programme and policy analysts",
+      "Program and policy analysts",
       "Consultants and evaluators",
       "Data-driven professionals across sectors",
     ],
@@ -69,12 +69,12 @@ const PROFILES: Record<string, Profile> = {
       "Verified digital certificate",
     ],
     faqs: [
-      { q: "Do I need a statistics background?", a: "Basic numeracy helps, but the programme introduces the methods you need step by step with applied examples." },
+      { q: "Do I need a statistics background?", a: "Basic numeracy helps, but the program introduces the methods you need step by step with applied examples." },
       { q: "How many hours per week should I expect?", a: "Plan for roughly 6–8 hours per week, including the live session, self-paced content, and a weekly applied task." },
       { q: "Are sessions recorded?", a: "Yes. All live sessions are recorded and posted within 24 hours so you can keep pace across time zones." },
-      { q: "Is the certificate recognised internationally?", a: "Yes — the ARPS Institute certificate includes a QR verification code and is recognised across 120+ countries." },
+      { q: "Is the certificate recognized internationally?", a: "Yes, the ARPS Institute certificate includes a QR verification code and is recognized across 120+ countries." },
     ],
-    facilitator: { name: "Dr. Rachel Osei", title: "Director, Applied Research Methods · ARPS Institute", bio: "Dr. Osei is a research methodologist with over 15 years of experience designing studies and evaluation systems for international development, government, and academic institutions across four continents.", credentials: "PhD Research Methods — University of Ghana\nMSc International Development — LSE\n15+ Years Research Practice" },
+    facilitator: { name: "Dr. Rachel Osei", title: "Director, Applied Research Methods · ARPS Institute", bio: "Dr. Osei is a research methodologist with over 15 years of experience designing studies and evaluation systems for international development, government, and academic institutions across four continents.", credentials: "PhD Research Methods, University of Ghana\nMSc International Development, LSE\n15+ Years Research Practice" },
   },
 
   "leadership-and-management-sciences": {
@@ -84,8 +84,8 @@ const PROFILES: Record<string, Profile> = {
       "Senior managers and team leaders",
       "Directors and executives",
       "Public-sector and NGO leaders",
-      "Project and programme managers",
-      "HR and organisational-development staff",
+      "Project and program managers",
+      "HR and organizational-development staff",
       "Aspiring leaders preparing for the next role",
     ],
     included: [
@@ -99,12 +99,12 @@ const PROFILES: Record<string, Profile> = {
       "Verified digital certificate",
     ],
     faqs: [
-      { q: "Do I need to be in a leadership role already?", a: "No. The programme suits both current leaders and those preparing for their first leadership role, using a context you know well." },
+      { q: "Do I need to be in a leadership role already?", a: "No. The program suits both current leaders and those preparing for their first leadership role, using a context you know well." },
       { q: "How much time per week?", a: "Approximately 6–8 hours per week, including the live session and a weekly applied assignment." },
       { q: "Are sessions confidential?", a: "Peer discussions default to Chatham House rule so participants can speak candidly." },
-      { q: "Can my organisation sponsor several people?", a: "Yes — group rates and institutional invoicing are available for 3+ enrolments." },
+      { q: "Can my organization sponsor several people?", a: "Yes, group rates and institutional invoicing are available for 3+ enrollments." },
     ],
-    facilitator: { name: "Hon. Tunde Akinwale", title: "Senior Fellow, Leadership · ARPS Institute", bio: "Tunde has led organisational-transformation and reform programmes in the public and nonprofit sectors for two decades, coaching senior leaders across Africa and beyond.", credentials: "MPA — Harvard Kennedy School\nFormer Permanent Secretary\n20+ Years Leadership Practice" },
+    facilitator: { name: "Hon. Tunde Akinwale", title: "Senior Fellow, Leadership · ARPS Institute", bio: "Tunde has led organizational-transformation and reform programs in the public and nonprofit sectors for two decades, coaching senior leaders across Africa and beyond.", credentials: "MPA, Harvard Kennedy School\nFormer Permanent Secretary\n20+ Years Leadership Practice" },
   },
 
   "information-technology-and-digital-innovation": {
@@ -132,7 +132,7 @@ const PROFILES: Record<string, Profile> = {
       { q: "Do I need to write code?", a: "No coding is required for most tracks; where tools or scripting appear, they are introduced gently and remain optional." },
       { q: "Which tools and platforms are covered?", a: "We use current, widely adopted tools and keep the specifics up to date each cohort; the focus is on transferable skills." },
       { q: "How much time per week?", a: "Plan for around 6–8 hours per week, including the live session and a hands-on assignment." },
-      { q: "Is the certificate recognised?", a: "Yes — the ARPS Institute certificate is QR-verified and recognised internationally." },
+      { q: "Is the certificate recognized?", a: "Yes, the ARPS Institute certificate is QR-verified and recognized internationally." },
     ],
     facilitator: { name: "Ifeoma Eze", title: "Lead, Digital Innovation · ARPS Institute", bio: "Ifeoma has delivered data, AI, and digital-transformation initiatives for enterprises and public institutions across four continents.", credentials: "MSc Computer Science\nCloud & AI Certified\n12+ Years in Technology" },
   },
@@ -161,10 +161,10 @@ const PROFILES: Record<string, Profile> = {
     faqs: [
       { q: "Do I need a policy background?", a: "No formal background is required, though familiarity with a policy or community context helps you apply the material." },
       { q: "How much time per week?", a: "Approximately 6–8 hours per week, including the live seminar and a weekly assignment." },
-      { q: "Are seminars under Chatham House rule?", a: "Yes — seminars default to Chatham House rule to support candid discussion." },
-      { q: "Can agencies sponsor teams?", a: "Yes — institutional invoicing and group rates are available for 3+ participants." },
+      { q: "Are seminars under Chatham House rule?", a: "Yes, seminars default to Chatham House rule to support candid discussion." },
+      { q: "Can agencies sponsor teams?", a: "Yes, institutional invoicing and group rates are available for 3+ participants." },
     ],
-    facilitator: { name: "Dr. Ngozi Ifedi", title: "Director of Policy Research · ARPS Institute", bio: "Ngozi has led policy and evaluation studies for the World Bank, FCDO, and several governments, with a focus on governance, equity, and social transformation.", credentials: "PhD Public Policy\nMPA — Harvard Kennedy School\n17+ Years Practice" },
+    facilitator: { name: "Dr. Ngozi Ifedi", title: "Director of Policy Research · ARPS Institute", bio: "Ngozi has led policy and evaluation studies for the World Bank, FCDO, and several governments, with a focus on governance, equity, and social transformation.", credentials: "PhD Public Policy\nMPA, Harvard Kennedy School\n17+ Years Practice" },
   },
 
   "participatory-action-research-par": {
@@ -173,7 +173,7 @@ const PROFILES: Record<string, Profile> = {
     audience: [
       "Field researchers and PhD candidates",
       "Practitioner-researchers in NGOs",
-      "Community organisers and facilitators",
+      "Community organizers and facilitators",
       "Public-health and development workers",
       "Educators and social-justice advocates",
       "Anyone co-producing knowledge with communities",
@@ -189,10 +189,10 @@ const PROFILES: Record<string, Profile> = {
       "Verified digital certificate",
     ],
     faqs: [
-      { q: "Do I need prior research experience?", a: "Some exposure to research or community work helps, but the programme builds PAR skills from first principles." },
+      { q: "Do I need prior research experience?", a: "Some exposure to research or community work helps, but the program builds PAR skills from first principles." },
       { q: "How much time per week?", a: "Plan for roughly 6–8 hours per week, including the live session and applied fieldwork tasks." },
       { q: "Is fieldwork required?", a: "Applied tasks are grounded in your own context or community; we provide guidance and ethical templates throughout." },
-      { q: "Is the certificate recognised?", a: "Yes — the ARPS Institute certificate is QR-verified and recognised internationally." },
+      { q: "Is the certificate recognized?", a: "Yes, the ARPS Institute certificate is QR-verified and recognized internationally." },
     ],
     facilitator: { name: "Dr. Kemi Olatunji", title: "Lead, Participatory Action Research · ARPS Institute", bio: "Kemi has co-led PAR and community-based research initiatives across West Africa for two decades, with a focus on health systems and social justice.", credentials: "PhD Community Research\nMSc Public Health\n20+ Years PAR Practice" },
   },
@@ -205,11 +205,11 @@ const TASKS: { categorySlug: string; titles: string[] }[] = [
     categorySlug: "applied-research-and-analytics",
     titles: [
       "Monitoring and Evaluation (M&E)",
-      "Impact Evaluation and Programme Assessment",
+      "Impact Evaluation and Program Assessment",
       "Policy Research and Public Sector Analysis",
       "Institutional Research and Higher Education Analytics",
       "Market Research and Consumer Analytics",
-      "Research Data Analytics and Visualisation",
+      "Research Data Analytics and Visualization",
       "Artificial Intelligence for Research and Innovation",
       "Research Ethics and Responsible Conduct",
       "Research Project Management",
@@ -223,12 +223,12 @@ const TASKS: { categorySlug: string; titles: string[] }[] = [
   {
     categorySlug: "leadership-and-management-sciences",
     titles: [
-      "Strategic Leadership and Organisational Transformation",
+      "Strategic Leadership and Organizational Transformation",
       "Project Management and Implementation",
       "Public Sector Leadership and Governance",
       "Nonprofit Leadership and Management",
       "Human Resource Management and Workforce Development",
-      "Organisational Development and Change Management",
+      "Organizational Development and Change Management",
       "Governance and Social Transformation",
       "Executive Leadership and Decision-Making",
       "Corporate Governance and Compliance",
@@ -239,7 +239,7 @@ const TASKS: { categorySlug: string; titles: string[] }[] = [
     categorySlug: "information-technology-and-digital-innovation",
     titles: [
       "Data Analytics",
-      "Business Intelligence and Data Visualisation",
+      "Business Intelligence and Data Visualization",
       "Artificial Intelligence for Professionals",
       "Digital Transformation and Innovation Management",
       "IT Governance, Risk and Compliance",
@@ -267,7 +267,7 @@ const TASKS: { categorySlug: string; titles: string[] }[] = [
     categorySlug: "participatory-action-research-par",
     titles: [
       "Participatory Action Research (PAR)",
-      "PAR for NGOs and Community-Based Organisations",
+      "PAR for NGOs and Community-Based Organizations",
       "PAR for Educational Research and Practice",
       "PAR for Social Justice and Community Transformation",
       "PAR for Policy and Institutional Transformation",
@@ -301,7 +301,7 @@ function buildObjectives(title: string, theme: string): string[] {
     `Build a solid foundation in ${t}`,
     `Apply core ${theme} frameworks to real problems`,
     `Use the key methods and tools of ${t} with confidence`,
-    `Analyse and interpret evidence to support decisions`,
+    `Analyze and interpret evidence to support decisions`,
     `Communicate findings and recommendations to diverse stakeholders`,
     `Plan and deliver a complete ${t} project end to end`,
   ]
@@ -315,20 +315,20 @@ function buildCurriculum(title: string, theme: string) {
     { week: "Module 3", title: "Methods and Tools", desc: `Hands-on methods and tools used by ${t} practitioners.`, topics: ["Methods", "Tools & software", "Data & evidence", "Quality assurance"] },
     { week: "Module 4", title: "Applied Practice", desc: `Applying ${t} to real cases drawn from your own context.`, topics: ["Case studies", "Applied exercises", "Stakeholders", "Common pitfalls"] },
     { week: "Module 5", title: "Advanced Topics and Cases", desc: `Advanced considerations, emerging trends, and complex scenarios in ${theme}.`, topics: ["Advanced topics", "Emerging trends", "Complex cases", "Risk & ethics"] },
-    { week: "Module 6", title: `Capstone — ${t} Project`, desc: `Bringing it all together into a complete, reviewed ${t} project.`, topics: ["Project design", "Implementation", "Reporting", "Presentation"] },
+    { week: "Module 6", title: `Capstone: ${t} Project`, desc: `Bringing it all together into a complete, reviewed ${t} project.`, topics: ["Project design", "Implementation", "Reporting", "Presentation"] },
   ]
 }
 
 function buildOverview(title: string, theme: string): string {
   const t = shortTitle(title)
-  return `This professional certificate programme gives participants a thorough, practical grounding in ${t}. It is designed for professionals who want to strengthen their capabilities in ${theme} and apply them immediately in their work.\n\nThe programme is highly applied — each module pairs expert-led content with hands-on assignments grounded in your own context, culminating in a capstone project that demonstrates your mastery of ${t}.`
+  return `This professional certificate program gives participants a thorough, practical grounding in ${t}. It is designed for professionals who want to strengthen their capabilities in ${theme} and apply them immediately in their work.\n\nThe program is highly applied: each module pairs expert-led content with hands-on assignments grounded in your own context, culminating in a capstone project that demonstrates your mastery of ${t}.`
 }
 
 // ── Main ───────────────────────────────────────────────────────────────────────
 
 async function main() {
   const admin = await db.user.findFirst({ where: { role: "ADMIN" } })
-  if (!admin) throw new Error("No ADMIN user found — create one before seeding programmes.")
+  if (!admin) throw new Error("No ADMIN user found. Create one before seeding programs.")
 
   const [categories, levels, formats, pricingRows] = await Promise.all([
     db.category.findMany({ select: { id: true, slug: true } }),
@@ -369,7 +369,7 @@ async function main() {
       const data = {
         title,
         slug,
-        excerpt: `A practical professional programme in ${t} — build the skills, methods, and confidence to apply ${profile.theme} in your work.`,
+        excerpt: `A practical professional program in ${t}. Build the skills, methods, and confidence to apply ${profile.theme} in your work.`,
         thumbnail: PLACEHOLDER_THUMB,
         tagline: `Master ${t} and apply it with confidence`,
         level: lvl.enum,
@@ -412,7 +412,7 @@ async function main() {
     }
   }
 
-  console.log(`\nSeeded ${count} programmes across ${TASKS.length} categories.`)
+  console.log(`\nSeeded ${count} programs across ${TASKS.length} categories.`)
 }
 
 main()

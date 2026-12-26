@@ -48,7 +48,7 @@ export default function DiagramBlockEditor({ block, onChange }: { block: Diagram
         value={block.caption}
         onChange={e => onChange({ ...block, caption: e.target.value })}
         className={inputCls}
-        placeholder="Caption — also used as the diagram's description for screen readers"
+        placeholder="Caption, also used as the diagram's description for screen readers"
       />
     </div>
   )

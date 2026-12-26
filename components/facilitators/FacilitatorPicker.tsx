@@ -36,7 +36,7 @@ export default function FacilitatorPicker({ value, onChange }: {
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <p className="text-[13px] text-[#69708A] leading-relaxed max-w-[60ch]">
-          Facilitators are credited on the programme page, in this order. The institute is included by
+          Facilitators are credited on the program page, in this order. The institute is included by
           default. Add people from the facilitator directory, or create someone new.
         </p>
         <button
@@ -64,7 +64,7 @@ export default function FacilitatorPicker({ value, onChange }: {
                   <div className="flex items-center gap-2 min-w-0">
                     <p className="text-[13.5px] font-bold text-[#171C35] truncate">{f.name}</p>
                     {institute && <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-[#EEECFF] text-[#6655DF]">Default</span>}
-                    {!f.facilitatorId && <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700" title="Typed onto this programme before the directory existed">Not in directory</span>}
+                    {!f.facilitatorId && <span className="shrink-0 px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700" title="Typed onto this program before the directory existed">Not in directory</span>}
                   </div>
                   <p className="text-[12px] text-[#69708A] truncate">{f.title}</p>
                 </div>
@@ -208,7 +208,7 @@ function AddFacilitatorDialog({ selectedIds, onAdd, onClose }: {
                           <p className="text-[13.5px] font-bold text-[#171C35] truncate">{f.name}</p>
                           <p className="text-[12px] text-[#69708A] truncate">
                             {f.title}
-                            <span className="text-[#8A90A6]"> · {f.programmes} programme{f.programmes === 1 ? "" : "s"}</span>
+                            <span className="text-[#8A90A6]"> · {f.programmes} program{f.programmes === 1 ? "" : "s"}</span>
                           </p>
                         </div>
                         <button

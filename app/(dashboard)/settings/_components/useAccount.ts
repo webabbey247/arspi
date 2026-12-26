@@ -71,7 +71,7 @@ export function useAccount() {
               dateOfBirth:  null,
               language:     null,
               timezone:     null,
-              emailOptIn:   true,
+              emailOptIn:   false,
               // This branch only runs when the profile endpoint failed, so the
               // account facts are genuinely unknown rather than empty. The UI
               // reads them as "—" instead of asserting anything.

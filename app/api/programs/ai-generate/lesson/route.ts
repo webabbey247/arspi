@@ -45,7 +45,7 @@ const blockDraftSchema = z.discriminatedUnion("type", [
     content: z.string().describe(
       "The actual teaching content, plain text, 200-400 words. Full paragraphs separated " +
       "by blank lines; '- ' prefixed lines for bullets. Explain the concept and work " +
-      "through a concrete example — this is the material, not a summary of it."
+      "through a concrete example. This is the material, not a summary of it."
     ),
   }),
   z.object({
@@ -71,10 +71,10 @@ const blockDraftSchema = z.discriminatedUnion("type", [
     type: z.literal("diagram"),
     code: z.string().describe(
       "Valid Mermaid source. Choose whichever Mermaid diagram type genuinely fits the " +
-      "content — flowchart, sequenceDiagram, mindmap, timeline, stateDiagram, journey, " +
+      "content: flowchart, sequenceDiagram, mindmap, timeline, stateDiagram, journey, " +
       "classDiagram and so on. Keep labels short and free of quotes or special characters."
     ),
-    caption: z.string().describe("One line describing what the diagram shows — also read by screen readers"),
+    caption: z.string().describe("One line describing what the diagram shows, also read by screen readers"),
   }),
 ])
 
@@ -127,8 +127,8 @@ export async function POST(req: NextRequest) {
   const { provider, courseTitle, chapterTitle, levelLabel, glossary, lesson, instruction } = parsed.data
 
   const blockGuidance =
-    lesson.focus === "practice" ? "Add one 'assignment' block — this lesson is hands-on."
-    : lesson.focus === "reflect" ? "Add one 'questionnaire' block — this lesson is reflective."
+    lesson.focus === "practice" ? "Add one 'assignment' block. This lesson is hands-on."
+    : lesson.focus === "reflect" ? "Add one 'questionnaire' block. This lesson is reflective."
     : "Add one 'quiz' block testing the key point of this lesson."
 
   try {
@@ -138,7 +138,7 @@ export async function POST(req: NextRequest) {
       schemaName: "lesson_blocks",
       maxTokens:  3000,
       system:
-        `${HOUSE_STYLE} You write one lesson of a programme, working only from the brief you ` +
+        `${HOUSE_STYLE} You write one lesson of a program, working only from the brief you ` +
         `are given. Other lessons in this chapter are written by other agents who cannot see ` +
         `your work, so stay inside your brief: deliver what it assigns you and defer anything ` +
         `it marks as belonging elsewhere.`,
@@ -152,12 +152,12 @@ export async function POST(req: NextRequest) {
         (lesson.mustCover.length > 0
           ? `This lesson must cover:\n${lesson.mustCover.map(p => `- ${p}`).join("\n")}\n\n` : "") +
         (lesson.mustNotCover.length > 0
-          ? `Another lesson owns these — refer to them at most in passing, do not teach them:\n` +
+          ? `Another lesson owns these. Refer to them at most in passing, do not teach them:\n` +
             `${lesson.mustNotCover.map(p => `- ${p}`).join("\n")}\n\n` : "") +
         glossaryToPrompt(glossary) + "\n\n" +
         `Start with exactly one 'text' block carrying the lesson content. ${blockGuidance}` +
         (lesson.wantsDiagram
-          ? ` Also add one 'diagram' block — this lesson's material is structural and benefits from one.`
+          ? ` Also add one 'diagram' block. This lesson's material is structural and benefits from one.`
           : ` Do not add a diagram block.`) +
         (instruction ? `\n\nAdditional instruction from the author: ${instruction}` : ""),
     })

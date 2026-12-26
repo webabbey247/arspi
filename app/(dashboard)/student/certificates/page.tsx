@@ -150,9 +150,9 @@ function ShareMenu({ cert }: { cert: Certificate }) {
         },
         {
           label: "Instagram",
-          description: "Copies the link to paste — Instagram has no web share",
+          description: "Copies the link to paste, as Instagram has no web share",
           icon: BrandIcon.instagram,
-          onSelect: () => copy("Link copied — paste it into your Instagram bio or story."),
+          onSelect: () => copy("Link copied. Paste it into your Instagram bio or story."),
         },
         { type: "separator" },
         {
@@ -300,7 +300,7 @@ const StudentCertificatesPage = () => {
               My Certificates
             </h1>
             <p className="text-white/65 text-[15px] mt-1.5 max-w-180">
-              Every certificate carries a verification link anyone can check — no account needed.
+              Every certificate carries a verification link anyone can check, no account needed.
             </p>
           </div>
 
@@ -350,7 +350,7 @@ const StudentCertificatesPage = () => {
           {!search.trim() && (
             <>
               <p className="text-[13.5px] text-[#69708A] mt-1.5 max-w-sm mx-auto">
-                Finish a programme and your certificate is issued automatically — nothing to apply for.
+                Finish a program and your certificate is issued automatically, nothing to apply for.
               </p>
               <Link
                 href="/student/programs"

@@ -10,7 +10,7 @@ export default function UnauthorizedPage() {
     <div className="min-h-screen flex items-center justify-center bg-sky-pale px-6">
       <div className="text-center max-w-sm">
         <p className="font-body text-[0.75rem] tracking-[0.07em] uppercase font-medium text-slate-400 mb-3">
-          403 — Forbidden
+          403: Forbidden
         </p>
         <h1 className="font-heading text-[2rem] tracking-[-0.015em] font-bold text-[#071639] mb-3">
           Access Denied

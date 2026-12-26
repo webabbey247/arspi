@@ -4,7 +4,7 @@ import { BUDGETS, SERVICE_AREAS, TIMELINES } from "@/lib/consulting"
 /** Shared by the public form and POST /api/consulting. */
 export const consultationSchema = yup.object({
   fullName:     yup.string().trim().required("Full name is required").min(2, "Full name must be at least 2 characters").max(120),
-  organisation: yup.string().trim().required("Organisation is required").max(160),
+  organisation: yup.string().trim().required("Organization is required").max(160),
   email:        yup.string().trim().lowercase().required("Email address is required").email("Please enter a valid email address"),
   phone: yup
     .string()

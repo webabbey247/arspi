@@ -55,7 +55,7 @@ export async function POST(req: NextRequest) {
       system:
         "You fix invalid Mermaid diagram source. Return corrected source that parses, " +
         "preserving the author's intent and structure. Prefer the simplest diagram type " +
-        "that still expresses the same thing — switching to a plainer type is better than " +
+        "that still expresses the same thing: switching to a plainer type is better than " +
         "returning something that fails again. Keep labels short and avoid quotes, " +
         "parentheses and special characters inside them, which cause most parse failures.",
       user:

@@ -55,7 +55,7 @@ function toProfile(claims: z.infer<typeof oidcClaimsSchema>): OAuthProfile {
 function getProfile(idToken: string, expectedNonce: string): OAuthProfile {
   const claims = oidcClaimsSchema.parse(decodeIdToken(idToken))
   if (claims.nonce !== expectedNonce) {
-    throw new Error("OAuth id_token nonce mismatch — possible replay.")
+    throw new Error("OAuth id_token nonce mismatch. Possible replay.")
   }
   return toProfile(claims)
 }

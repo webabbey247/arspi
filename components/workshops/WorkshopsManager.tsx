@@ -620,7 +620,7 @@ function WorkshopModal({
             </Field>
             <Field label="Duration" hint="Auto from start/end">
               <div className={cn(inputCls, "flex items-center text-[#171C35]")}>
-                {derivedDuration !== null ? `${derivedDuration} hour${derivedDuration === 1 ? "" : "s"}` : "—"}
+                {derivedDuration !== null ? `${derivedDuration} hour${derivedDuration === 1 ? "" : "s"}` : "–"}
               </div>
             </Field>
           </div>
@@ -696,7 +696,7 @@ function WorkshopModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <Field label="Platform" required>
                   <select {...register("onlinePlatform")} className={inputCls}>
-                    <option value="">— Select platform —</option>
+                    <option value="">Select platform</option>
                     <option value="Zoom">Zoom</option>
                     <option value="Google Meet">Google Meet</option>
                     <option value="Microsoft Teams">Microsoft Teams</option>

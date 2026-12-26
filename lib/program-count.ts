@@ -1,10 +1,7 @@
 /**
- * A programme count for marketing copy: rounded down to the nearest ten with
- * a "+" (56 → "50+"), so it never overstates and doesn't need editing every
- * time a programme is published. Small counts are shown exactly.
+ * The live number of published programs, for marketing copy ("56"). Null when
+ * the count is unknown, so callers leave the number out rather than guess.
  */
-export function programCountLabel(count: number | null | undefined, fallback = "50+"): string {
-  if (!count || count < 1) return fallback
-  if (count < 10) return String(count)
-  return `${Math.floor(count / 10) * 10}+`
+export function programCountLabel(count: number | null | undefined): string | null {
+  return count && count > 0 ? String(count) : null
 }

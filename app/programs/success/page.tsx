@@ -26,8 +26,8 @@ function SuccessContent() {
             You&apos;re enrolled!
           </h1>
           <p className="font-body text-[0.9375rem] tracking-[0em] leading-[1.7] font-normal text-slate-500">
-            Payment confirmed. A confirmation email is on its way — you can start
-            the programme right away from your dashboard.
+            Payment confirmed. A confirmation email is on its way. You can start
+            the program right away from your dashboard.
           </p>
         </div>
 
@@ -44,7 +44,7 @@ function SuccessContent() {
             </Link>
           </Button>
           <Button asChild variant="ghost" className="w-full h-11 font-body text-[0.875rem] tracking-[0em] font-normal text-slate-500 hover:text-[#0474C4]">
-            <Link href="/programs">Browse More Programmes</Link>
+            <Link href="/programs">Browse More Programs</Link>
           </Button>
         </div>
 

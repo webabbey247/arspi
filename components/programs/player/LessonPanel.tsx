@@ -1,5 +1,6 @@
 "use client"
 
+import { useRef } from "react"
 import { ContentBlockViewer, type QuizAnswerResult } from "@/components/programs/ContentBlockViewer"
 import type { AssignmentSubmitResult } from "@/components/programs/AssignmentSubmitter"
 import HowYouFinish from "@/components/programs/HowYouFinish"
@@ -7,6 +8,7 @@ import { sanitizeHtml } from "@/lib/sanitize"
 import { cn } from "@/lib/utils"
 import { Icon } from "./icons"
 import { CertificateDownload, proseCls } from "./ui"
+import ListenBar from "./ListenBar"
 import type { Certificate, FlatEntry, Lesson, ProgramDetail } from "./types"
 
 type Props = {
@@ -38,9 +40,13 @@ export default function LessonPanel({
   // video out of its place in the lesson and mislabelled mixed lessons.
   const bodyBlocks = lesson.blocks ?? []
   const hasContent = !!lesson.description || bodyBlocks.length > 0
+  // What the Listen player reads: the lesson itself, not the navigation below.
+  const contentRef = useRef<HTMLDivElement>(null)
 
   return (
     <div className="space-y-5">
+      {(hasContent || lesson.orientation) && <ListenBar contentRef={contentRef} lessonId={lesson.id ?? lesson.title} />}
+      <div ref={contentRef} className="space-y-5 [&_[data-listening]]:bg-[#FFF6D6] [&_[data-listening]]:rounded-[4px] [&_[data-listening]]:transition-colors">
       {lesson.orientation && (
         <section className="rounded-[14px] border border-[#DFE2ED] bg-[#FAFAFF] px-4 py-4 sm:px-5">
           <h3 className="text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF]">
@@ -66,6 +72,7 @@ export default function LessonPanel({
           finalProjectNote={<HowYouFinish compact policy={program} onOpenGrades={onOpenGrades} />}
         />
       )}
+      </div>
       {!hasContent && (
         <p className="text-[13px] text-[#8A90A6] py-10 text-center">No content in this lesson yet.</p>
       )}
@@ -88,7 +95,7 @@ export default function LessonPanel({
         </button>
       ) : completed ? (
         <div className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-4 text-center">
-          <p className="text-[13.5px] font-bold text-emerald-800">That&apos;s the whole programme — well done.</p>
+          <p className="text-[13.5px] font-bold text-emerald-800">That&apos;s the whole program. Well done.</p>
           {certificate && (
             <CertificateDownload
               verifyCode={certificate.verifyCode}

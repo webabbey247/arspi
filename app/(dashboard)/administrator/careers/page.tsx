@@ -450,7 +450,7 @@ function CareerDrawer({
               name="responsibilities"
               control={control}
               render={({ field }) => (
-                <TagListInput value={field.value ?? []} onChange={field.onChange} placeholder="e.g. Lead programme design and delivery" />
+                <TagListInput value={field.value ?? []} onChange={field.onChange} placeholder="e.g. Lead program design and delivery" />
               )}
             />
           </Field>

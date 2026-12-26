@@ -12,6 +12,7 @@ import Link from "next/link";
 import { getInsights, type PublicInsight } from "@/services/public-insight.service";
 import { getWorkshops, type PublicWorkshop } from "@/services/public-workshop.service";
 import { getPrograms, type PublicProgram } from "@/services/public-program.service";
+import { fmtPrice } from "@/lib/format"
 
 function renderProgramCard(
   prog: PublicProgram,
@@ -25,7 +26,7 @@ function renderProgramCard(
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() ?? "")
     .join("")
-  const price = prog.price > 0 ? `$${prog.price.toLocaleString()}` : "Free"
+  const price = fmtPrice(prog.price)
   const level = prog.level.charAt(0) + prog.level.slice(1).toLowerCase()
   const weeks = fmtWeeks(prog.weeks)
   const hours = fmtTotalHours(prog.totalHours)
@@ -201,6 +202,7 @@ export type HomeInitialData = {
 }
 
 const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
+  const programCount = programCountLabel(initial?.programCount);
   const [insights, setInsights] = React.useState<PublicInsight[]>(initial?.insights ?? []);
   const [insightsLoading, setInsightsLoading] = React.useState(!initial?.insights);
   const [insightsError, setInsightsError] = React.useState<string | null>(null);
@@ -322,8 +324,8 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
               &amp; Leadership
             </h1>
             <p className="font-body text-[0.9375rem] sm:text-[1rem] md:text-[1.0625rem] lg:text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC]">
-              Professional certification programs, research training, and
-              institutional consulting — for scholars, practitioners, and
+              Professional certificate programs, research training, and
+              institutional consulting, for scholars, practitioners, and
               development professionals worldwide.
             </p>
           </div>
@@ -342,30 +344,16 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
             </Link>
           </div>
           <div className="flex gap-6 sm:gap-8 md:gap-12 pt-6 sm:pt-8 md:pt-10 border-t border-t-[rgba(200,169,110,0.15)] flex-wrap">
-            <div>
-              <div className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block mb-1">
-                120+
+            {programCount && (
+              <div>
+                <div className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block mb-1">
+                  {programCount}
+                </div>
+                <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[#EBF3FC]">
+                  Certificate Programs
+                </div>
               </div>
-              <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[#EBF3FC]">
-                Countries Reached
-              </div>
-            </div>
-            <div>
-              <div className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block mb-1">
-                {programCountLabel(initial?.programCount)}
-              </div>
-              <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[#EBF3FC]">
-                Certifications
-              </div>
-            </div>
-            <div>
-              <div className="font-heading text-[1.375rem] sm:text-[1.5rem] md:text-[1.75rem] tracking-[-0.01em] leading-[1.1] font-semibold text-[#0474C4] block mb-1">
-                15k+
-              </div>
-              <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[#EBF3FC]">
-                Professionals Trained
-              </div>
-            </div>
+            )}
           </div>
         </div>
 
@@ -410,7 +398,7 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
               and digital innovation across multiple disciplines. Through its
               integrated digital model, ARPS Institute connects global knowledge
               networks while expanding access to advanced professional learning
-              and applied research training — without geographical limitations.
+              and applied research training, without geographical limitations.
             </p>
             <Link href="/about"  className="bg-[#0474C4] lg:min-w-40 text-white text-center border-none py-3 sm:py-3.5 px-6 sm:px-8 font-body text-[0.75rem] sm:text-[0.82rem] font-medium tracking-widest uppercase cursor-pointer rounded transition-all duration-250 inline-block hover:bg-[#06457F] hover:border-[#06457F]">
                 Learn More
@@ -429,15 +417,6 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
               sizes="(min-width: 1024px) 50vw, 100vw"
               className="object-cover rounded-xs"
             />
-            {/* Part of the cover, so it doesn't sit on the video's controls. */}
-            <div className="absolute -bottom-5 -left-5 sm:-bottom-6 sm:-left-6 bg-[#0B1625] text-[#D4BA85] py-3 px-4 sm:py-4 sm:px-5 md:py-5 md:px-6">
-              <span className="font-heading text-[1.5rem] sm:text-[1.75rem] md:text-[2rem] font-normal leading-none block">
-                120+
-              </span>
-              <span className="text-[0.65rem] sm:text-[0.72rem] italic text-[rgba(232,213,168,0.6)] block mt-1">
-                Countries Reached
-              </span>
-            </div>
           </InlineVideo>
         </div>
       </section>
@@ -462,7 +441,7 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
             href="/solutions"
             className="font-body lg:min-w-40 text-center border border-[#0474C4] rounded mt-2 text-[0.75rem] sm:text-[0.8125rem] tracking-[0.07em] uppercase font-medium bg-[#0474C4] text-white border-none py-3 sm:py-3.5 px-6 sm:px-8 cursor-pointer transition-all duration-250 inline-block hover:bg-[#06457F] hover:border-[#06457F]"
           >
-            Browse Catalogue
+            Browse Catalog
           </Link>
         </div>
 
@@ -515,28 +494,28 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
                   {[
                     {
                       dot: "#FCA5A5",
-                      text: "Student grievance — Dept. of Education",
+                      text: "Student grievance: Dept. of Education",
                       status: "Open",
                       bg: "rgba(252,165,165,.1)",
                       color: "#FCA5A5",
                     },
                     {
                       dot: "#86EFAC",
-                      text: "HR complaint — Policy violation",
+                      text: "HR complaint: Policy violation",
                       status: "Resolved",
                       bg: "rgba(134,239,172,.1)",
                       color: "#86EFAC",
                     },
                     {
                       dot: "#93C5FD",
-                      text: "Academic integrity — Investigation",
+                      text: "Academic integrity: Investigation",
                       status: "In Review",
                       bg: "rgba(147,197,253,.1)",
                       color: "#93C5FD",
                     },
                     {
                       dot: "#FEBC2E",
-                      text: "Staff misconduct — Awaiting response",
+                      text: "Staff misconduct: Awaiting response",
                       status: "Pending",
                       bg: "rgba(254,188,46,.1)",
                       color: "#FEBC2E",
@@ -589,14 +568,14 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
                       Dr. Amara Diallo
                     </div>
                     <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0em] leading-normal font-normal text-[rgba(247,243,237,0.3)] truncate">
-                      Research Fellow — Cohort 2026
+                      Research Fellow, Cohort 2026
                     </div>
                   </div>
                 </div>
 
                 {/* Progress bars */}
                 {[
-                  { label: "Programme Progress", value: "68%", width: "68%" },
+                  { label: "Program Progress", value: "68%", width: "68%" },
                   {
                     label: "Milestones Completed",
                     value: "8 / 12",
@@ -636,14 +615,14 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
                     },
                     {
                       dot: "#5EEAD4",
-                      text: "Group cohort debrief — Cohort 2026",
+                      text: "Group cohort debrief, Cohort 2026",
                       time: "Fri 2pm",
                       timeBg: "rgba(94,234,212,0.1)",
                       timeColor: "#5EEAD4",
                     },
                     {
                       dot: "#FEBC2E",
-                      text: "Submit milestone 9 — Chapter draft",
+                      text: "Submit milestone 9: Chapter draft",
                       time: "Due Mon",
                       timeBg: "rgba(254,188,46,0.1)",
                       timeColor: "#FEBC2E",
@@ -846,7 +825,7 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
             </h2>
           </div>
           <Link
-            href="/workshops"
+            href="/workshop"
             className="font-body text-[0.6875rem] sm:text-[0.75rem] tracking-[0.07em] uppercase font-medium text-[#0474C4] no-underline border-b border-b-border pb-0.5 whitespace-nowrap transition-[color,border-color] duration-200 hover:text-[#071639] hover:border-b-[#071639] self-start sm:self-auto"
           >
             View All Workshops →
@@ -956,7 +935,7 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
                           </span>
                         )}
                         <span className="font-body text-[0.75rem] sm:text-[0.8125rem] tracking-[0em] font-normal text-slate-400">
-                          {Number(workshop.fee) === 0 ? "Free" : `$${Number(workshop.fee).toLocaleString()}`}
+                          {fmtPrice(Number(workshop.fee))}
                         </span>
                       </div>
                     </div>
@@ -1013,8 +992,7 @@ const HomePage = ({ initial }: { initial?: HomeInitialData }) => {
           </h2>
 
           <p className="font-body text-[0.9375rem] sm:text-[1rem] md:text-[1.0625rem] lg:text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-slate-300 mb-8 sm:mb-10">
-            Join thousands of professionals advancing their expertise with ARPS
-            Institute.
+            Advance your expertise with ARPS Institute, wherever you are.
           </p>
 
           <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center sm:flex-wrap">

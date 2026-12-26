@@ -6,7 +6,7 @@
  *  gating, so the player and the server can't disagree. */
 
 /** The parts of a content block that progress depends on. */
-export type ProgressBlock = { id?: string; type?: string; submissionType?: string }
+export type ProgressBlock = { id?: string; type?: string; submissionType?: string; isFinalProject?: boolean }
 export type ProgressLesson = { id?: string; blocks?: readonly ProgressBlock[] | null }
 export type ProgressChapter<L extends ProgressLesson = ProgressLesson> = { lessons?: L[] | null }
 
@@ -17,10 +17,23 @@ export function quizBlockIds(lesson: ProgressLesson): string[] {
   return (lesson.blocks ?? []).filter(b => b.type === "quiz" && b.id).map(b => b.id!)
 }
 
+/** The lesson's assignment block that takes a submission, if it has one. */
+export function submissionBlock<B extends ProgressBlock>(lesson: { blocks?: readonly B[] | null }): B | null {
+  return (lesson.blocks ?? []).find(b => b?.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none") ?? null
+}
+
 /** True if the lesson holds an assignment that takes a submission. Handing it
  *  in completes the lesson, so it gets no manual "Mark as complete". */
 export function lessonTakesSubmission(lesson: ProgressLesson): boolean {
-  return (lesson.blocks ?? []).some(b => b.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none")
+  return submissionBlock(lesson) !== null
+}
+
+/** What a curriculum item is: a lesson, an assignment, or the final project. */
+export type LessonKind = "lesson" | "assignment" | "final"
+
+export function lessonKind(lesson: ProgressLesson): LessonKind {
+  const work = submissionBlock(lesson)
+  return !work ? "lesson" : work.isFinalProject ? "final" : "assignment"
 }
 
 /** A lesson counts as done differently depending on whether it has a quiz:

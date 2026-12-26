@@ -201,7 +201,7 @@ function InsightCardSkeleton() {
             <div className="text-center py-12 sm:py-16 md:py-20">
               <h3 className="font-serif text-lg sm:text-xl text-ink mb-2">No articles yet</h3>
               <p className="text-slate-400 font-light text-[0.8125rem] sm:text-sm">
-                Check back soon — new insights are published regularly.
+                Check back soon. New insights are published regularly.
               </p>
             </div>
           ) : (

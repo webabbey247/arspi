@@ -43,6 +43,7 @@ export type Program = {
   countriesCount:     number | null
   overview:           string | null
   outlineIntro:       string | null
+  entryRequirements?: string
   welcomeNote?:       string | null
   targetAudience:     unknown | null
   learningObjectives: unknown | null

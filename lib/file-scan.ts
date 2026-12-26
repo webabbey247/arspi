@@ -9,7 +9,7 @@ export type UploadScanResult = "CLEAN" | "INFECTED" | "PENDING" | "FAILED" | "SK
 export const SCAN_BLOCKED_MESSAGE =
   "This file didn't pass our security check, so it wasn't accepted. Files containing macros, " +
   "scripts or passwords, or that aren't really the type their name says, are blocked. " +
-  "Please upload a different copy — saving it as a PDF usually works."
+  "Please upload a different copy. Saving it as a PDF usually works."
 
 /** The message to show for an upload the scanner rejected, or null. */
 export function scanRejection(serverData: { scan?: UploadScanResult } | null | undefined): string | null {

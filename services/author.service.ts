@@ -102,7 +102,7 @@ export async function deleteAuthor(id: string): Promise<AuthorServiceResult<null
   if (existing._count.insights > 0) {
     return {
       success: false,
-      error: `Cannot delete — ${existing._count.insights} insight(s) are assigned to this author.`,
+      error: `Cannot delete: ${existing._count.insights} insight(s) are assigned to this author.`,
     }
   }
 

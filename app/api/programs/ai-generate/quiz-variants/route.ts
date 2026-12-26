@@ -30,7 +30,7 @@ const requestSchema = z.object({
 
 const variantsSchema = z.object({
   variants: z.array(z.object({
-    question: z.string().describe("A different question testing the same single idea — not a reworded copy"),
+    question: z.string().describe("A different question testing the same single idea, not a reworded copy"),
     options:  z.array(z.string()).min(3).max(5).describe(
       "Answer choices of roughly equal length. Distractors plausible to someone who " +
       "half-learned the point. No two options may share the same wording.",
@@ -65,7 +65,7 @@ export async function POST(req: NextRequest) {
       system:
         `${HOUSE_STYLE} You write alternative practice questions. Each one must test the ` +
         `same single idea as the original and be answerable from the lesson material you ` +
-        `are given — but it must not be the original reworded. Change what the question ` +
+        `are given, but it must not be the original reworded. Change what the question ` +
         `asks for: apply the idea to a case, invert it, or ask which example fits. Exactly ` +
         `one option is defensible, and no two options share the same wording.`,
       user:
@@ -92,7 +92,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     console.error("[POST /api/programs/ai-generate/quiz-variants]", error)
     const message = error instanceof Error && /api[- ]key|401|authentication/i.test(error.message)
-      ? "The AI provider rejected the request — check the API key for that provider."
+      ? "The AI provider rejected the request. Check the API key for that provider."
       : "AI generation failed. Please try again."
     return NextResponse.json({ error: message }, { status: 502 })
   }

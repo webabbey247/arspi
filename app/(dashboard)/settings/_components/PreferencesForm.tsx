@@ -16,7 +16,7 @@ type ConfigValues = {
 const configSchema: yup.ObjectSchema<ConfigValues> = yup.object({
   language:   yup.string().trim().default(""),
   timezone:   yup.string().trim().default(""),
-  emailOptIn: yup.boolean().default(true),
+  emailOptIn: yup.boolean().default(false),
 })
 
 const LANGUAGE_OPTIONS = [
@@ -46,7 +46,7 @@ export function PreferencesForm({ profile, setProfile }: {
     defaultValues: {
       language:   profile?.language ?? "",
       timezone:   profile?.timezone ?? "",
-      emailOptIn: profile?.emailOptIn ?? true,
+      emailOptIn: profile?.emailOptIn ?? false,
     },
   })
 

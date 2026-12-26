@@ -13,7 +13,7 @@ const ContactPage = () => {
         tagline="Get in Touch"
         captionTextOne="We'd Love to "
         highlightText="Hear from You"
-        description="Whether you're exploring our programmes, looking to partner with us, need support with a product, or want to discuss institutional consulting — our team is here and ready to help."
+        description="Whether you're exploring our programs, looking to partner with us, need support with a product, or want to discuss institutional consulting, our team is here and ready to help."
         pageType="contact"
         imageUrl="/images/customer-care-support.jpg"
       />

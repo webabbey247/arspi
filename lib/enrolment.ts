@@ -19,7 +19,7 @@ export function isStaffRole(role: string | null | undefined): boolean {
 
 /** One wording, so the API response and the disabled button agree. */
 export const STAFF_ENROLMENT_MESSAGE =
-  "Staff accounts can't enrol. Use a learner account to take this programme."
+  "Staff accounts can't enroll. Use a learner account to take this program."
 
 export const STAFF_REGISTRATION_MESSAGE =
   "Staff accounts can't register. Use a learner account to attend this workshop."

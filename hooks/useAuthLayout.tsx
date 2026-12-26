@@ -31,30 +31,10 @@ const withAuthLayout = <P extends object>(WrappedComponent: ComponentType<P>) =>
               Continue your learning journey
             </h2>
 
-            <p className="text-[17px] leading-[1.6] text-[#DEDDEB] max-w-md mb-10">
-              Sign in to access your programmes, track your progress, connect with
+            <p className="text-[17px] leading-[1.6] text-[#DEDDEB] max-w-md">
+              Sign in to access your programs, track your progress, connect with
               your cohort, and download your certificates.
             </p>
-
-            {/* Testimonial */}
-            <div className="bg-white/5 border border-white/15 rounded-[16px] p-5 max-w-md">
-              <p className="text-[15px] leading-[1.6] italic text-[#DEDDEB] mb-4">
-                &ldquo;The ARPS M&amp;E programme transformed how I approach
-                monitoring in my NGO. The certificate opened doors I hadn&apos;t
-                expected.&rdquo;
-              </p>
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-[10px] bg-[#6655DF] grid place-items-center text-[12px] font-extrabold text-white">
-                  AD
-                </div>
-                <div>
-                  <b className="block text-[14px] text-white">Amara Diallo</b>
-                  <small className="block text-[12px] text-[#D8D7E3]">
-                    M&amp;E Manager · CARE International, Dakar
-                  </small>
-                </div>
-              </div>
-            </div>
           </div>
 
           <Link
@@ -63,22 +43,6 @@ const withAuthLayout = <P extends object>(WrappedComponent: ComponentType<P>) =>
           >
             ← Back to ARPS Institute
           </Link>
-        </div>
-
-        {/* Fact strip */}
-        <div className="grid grid-cols-3 bg-[#6757DB] px-12 py-5">
-          {[
-            ["40+", "Certificate programmes"],
-            ["2,100+", "Active learners"],
-            ["120+", "Countries"],
-          ].map(([val, lbl], i) => (
-            <div key={lbl} className={i < 2 ? "border-r border-white/20 px-4 first:pl-0" : "pl-4"}>
-              <span className="flex flex-col text-[13px] text-[#DEDAFF]">
-                {lbl}
-                <strong className="mt-0.5 text-[17px] text-white">{val}</strong>
-              </span>
-            </div>
-          ))}
         </div>
       </div>
 

@@ -4,13 +4,14 @@ import type { BasicInfoInput } from "@/lib/validators/onboarding"
 import { notifySafely } from "@/services/notification.service"
 import { notifyNewStudent } from "@/services/notification-events.service"
 import { hashPassword, verifyPassword } from "@/lib/password-hash"
+import { recordSignupConsent } from "@/services/consent.service"
 
 export type CreateUserResult =
   | { success: true; userId: string }
   | { success: false; conflict: true }
 
 export async function createUser(input: BasicInfoInput): Promise<CreateUserResult> {
-  const { email, password } = input
+  const { email, password, acceptTerms, confirmAge, marketing } = input
 
   const existing = await db.user.findUnique({
     where: { email },
@@ -21,9 +22,13 @@ export async function createUser(input: BasicInfoInput): Promise<CreateUserResul
 
   const hashedPassword = await hashPassword(password)
 
-  const user = await db.user.create({
-    data: { email, password: hashedPassword, role: "USER" },
-    select: { id: true },
+  const user = await db.$transaction(async tx => {
+    const created = await tx.user.create({
+      data: { email, password: hashedPassword, role: "USER" },
+      select: { id: true },
+    })
+    await recordSignupConsent(created.id, { acceptTerms, confirmAge, marketing }, tx)
+    return created
   })
   notifySafely(() => notifyNewStudent({ id: user.id, email }))
 

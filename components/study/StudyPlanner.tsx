@@ -94,11 +94,11 @@ function SlotEditor({
     if (!res.ok) return toast.error(d.error ?? "Could not save your plan.")
 
     if (d.unscheduled > 0) {
-      toast.warning(`${d.created} sessions planned, but ${d.unscheduled} lessons wouldn't fit — add more study time.`)
+      toast.warning(`${d.created} sessions planned, but ${d.unscheduled} lessons wouldn't fit. Add more study time.`)
     } else {
       toast.success(
         d.finishesOn
-          ? `Planned — you'd finish around ${fmtDay(d.finishesOn)}.`
+          ? `Planned. You'd finish around ${fmtDay(d.finishesOn)}.`
           : `${d.created} sessions planned.`,
       )
     }
@@ -228,7 +228,7 @@ export default function StudyPlanner({ slug }: { slug: string }) {
     const d   = await res.json().catch(() => ({}))
     setBusy(false)
     if (!res.ok) return toast.error(d.error ?? "Could not re-plan.")
-    toast.success(d.finishesOn ? `Re-planned — finishing around ${fmtDay(d.finishesOn)}.` : "Re-planned.")
+    toast.success(d.finishesOn ? `Re-planned, finishing around ${fmtDay(d.finishesOn)}.` : "Re-planned.")
     load()
   }
 
@@ -253,7 +253,7 @@ export default function StudyPlanner({ slug }: { slug: string }) {
         {!board.plan && (
           <div className="rounded-[16px] border border-dashed border-[#DFE2ED] bg-white px-4 py-8 text-center">
             <CalendarPlus className="w-8 h-8 text-[#6655DF] mx-auto mb-2.5" />
-            <p className="text-[14px] font-bold text-[#171C35]">Put this programme on a timetable</p>
+            <p className="text-[14px] font-bold text-[#171C35]">Put this program on a timetable</p>
             <p className="text-[13px] text-[#69708A] mt-1 max-w-md mx-auto">
               Tell us the hours you can study and we&apos;ll spread the remaining lessons across them.
             </p>
@@ -320,7 +320,7 @@ export default function StudyPlanner({ slug }: { slug: string }) {
             { label: "Per week",    value: fmtMins(plan.weeklyMinutes) },
             { label: "Left to do",  value: `${remaining.lessons} lessons` },
             { label: "Sessions done", value: `${done.length}/${sessions.length}` },
-            { label: "Finishes",    value: finishesOn ? fmtDay(finishesOn) : "—" },
+            { label: "Finishes",    value: finishesOn ? fmtDay(finishesOn) : "–" },
           ].map(s => (
             <div key={s.label} className="rounded-[12px] bg-[#FAFAFF] border border-[#F0EFFA] px-3.5 py-3">
               <p className="text-[15px] font-extrabold text-[#171C35] leading-tight">{s.value}</p>
@@ -349,7 +349,7 @@ export default function StudyPlanner({ slug }: { slug: string }) {
       {sessions.length === 0 ? (
         <div className="rounded-[16px] border border-dashed border-[#DFE2ED] bg-white px-4 py-10 text-center">
           <p className="text-[14px] font-bold text-[#171C35]">Nothing left to schedule.</p>
-          <p className="text-[13px] text-[#69708A] mt-1">You&apos;ve completed every lesson in this programme.</p>
+          <p className="text-[13px] text-[#69708A] mt-1">You&apos;ve completed every lesson in this program.</p>
         </div>
       ) : (
         <ul className="space-y-2.5">

@@ -91,7 +91,7 @@ const ForgetPasswordForm = ({
         <div className="p-6">
           {resetSent ? (
             <div className="bg-emerald-50 border border-emerald-200 rounded-[10px] px-4 py-3 text-[14px] font-bold text-emerald-700">
-              ✓ Reset link sent — check your inbox.
+              ✓ Reset link sent. Check your inbox.
             </div>
           ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">

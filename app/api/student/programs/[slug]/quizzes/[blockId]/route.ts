@@ -4,6 +4,7 @@ import { db } from "@/lib/db"
 import { getProgramCoreBySlug } from "@/services/program.service"
 import { setQuizAnswer, findQuizBlock, isLessonUnlocked, getProgress } from "@/services/lesson-progress.service"
 import { z } from "zod"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 const patchSchema = z.object({
   selectedIndex: z.number().int().min(0),
@@ -40,8 +41,8 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       }),
       getProgress(session.sub, program.id),
     ])
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
 
     const found = findQuizBlock(program.curriculum, blockId)

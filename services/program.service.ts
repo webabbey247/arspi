@@ -3,8 +3,11 @@ import { revalidateTag, revalidatePath } from "next/cache"
 import { CourseLevel, CourseStatus } from "@prisma/client"
 import { notifySafely } from "@/services/notification.service"
 import { notifyEnrolment } from "@/services/notification-events.service"
+import { sendEnrollmentConfirmation } from "@/services/enrollment-email.service"
+import { accessEndDate } from "@/lib/enrollment-access"
 import { slugify } from "@/lib/slug"
 import { curriculumMinutes } from "@/lib/lesson-duration"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 export type { CourseLevel, CourseStatus }
 
@@ -46,6 +49,7 @@ export type ProgramRow = {
   paymentType: string | null
   level:       CourseLevel
   featured:    boolean
+  manualReview: boolean
   predefinedAnalytics: boolean
   status:      CourseStatus
 
@@ -62,6 +66,7 @@ export type ProgramRow = {
 
   overview:             string | null
   outlineIntro:         string | null
+  entryRequirements:    string
   welcomeNote:          string | null
   targetAudience:       unknown | null
   learningObjectives:   unknown | null
@@ -114,6 +119,7 @@ export type ProgramInput = {
   paymentType?: string | null
   level?:       CourseLevel
   featured?:    boolean
+  manualReview?: boolean
   predefinedAnalytics?: boolean
   status?:      CourseStatus
   categoryId?:  string | null
@@ -136,6 +142,7 @@ export type ProgramInput = {
 
   overview?:             string | null
   outlineIntro?:         string | null
+  entryRequirements?:    string
   welcomeNote?:          string | null
   targetAudience?:       unknown | null
   learningObjectives?:   unknown | null
@@ -166,7 +173,7 @@ export type EnrollmentRow = {
   id:          string
   userId:      string
   courseId:    string
-  status:      "ACTIVE" | "COMPLETED" | "DROPPED"
+  status:      EnrollmentStatus
   enrolledAt:  Date
   completedAt: Date | null
   user: {
@@ -251,7 +258,7 @@ export async function deleteProgramCategory(
   if (count > 0) {
     return {
       success: false,
-      error:   `Cannot delete — ${count} program(s) are assigned to this category.`,
+      error:   `Cannot delete: ${count} program(s) are assigned to this category.`,
     }
   }
 
@@ -507,7 +514,7 @@ export async function createProgram(
   const slug     = input.slug ?? slugify(input.title)
   const existing = await db.course.findUnique({ where: { slug } })
   if (existing) return { success: false, error: "A program with this slug already exists." }
-  if (await slugShadowsAnId(slug)) return { success: false, error: "That slug isn't allowed — choose another." }
+  if (await slugShadowsAnId(slug)) return { success: false, error: "That slug isn't allowed. Choose another." }
 
   const row = await db.course.create({
     data: {
@@ -520,6 +527,7 @@ export async function createProgram(
       paymentType:  input.paymentType  ?? null,
       level:        input.level        ?? "BEGINNER",
       featured:     input.featured     ?? false,
+      manualReview: input.manualReview ?? false,
       predefinedAnalytics: input.predefinedAnalytics ?? false,
       status:       input.status       ?? "PUBLISHED",
       categoryId:   input.categoryId   ?? null,
@@ -541,6 +549,8 @@ export async function createProgram(
       countriesCount:       input.countriesCount        ?? null,
       overview:             input.overview              ?? null,
       outlineIntro:         input.outlineIntro          ?? null,
+      // Absent → the column default.
+      ...(input.entryRequirements && { entryRequirements: input.entryRequirements }),
       welcomeNote:          input.welcomeNote           ?? null,
       targetAudience:       (input.targetAudience        ?? null) as never,
       learningObjectives:   (input.learningObjectives   ?? null) as never,
@@ -576,7 +586,7 @@ export async function updateProgram(
   if (input.slug && input.slug !== existing.slug) {
     const conflict = await db.course.findUnique({ where: { slug: input.slug } })
     if (conflict) return { success: false, error: "A program with this slug already exists." }
-    if (await slugShadowsAnId(input.slug)) return { success: false, error: "That slug isn't allowed — choose another." }
+    if (await slugShadowsAnId(input.slug)) return { success: false, error: "That slug isn't allowed. Choose another." }
   }
 
   const row = await db.course.update({
@@ -591,6 +601,7 @@ export async function updateProgram(
       ...(input.paymentType  !== undefined && { paymentType:  input.paymentType }),
       ...(input.level        !== undefined && { level:        input.level }),
       ...(input.featured     !== undefined && { featured:     input.featured }),
+      ...(input.manualReview !== undefined && { manualReview: input.manualReview }),
       ...(input.predefinedAnalytics !== undefined && { predefinedAnalytics: input.predefinedAnalytics }),
       ...(input.status       !== undefined && { status:       input.status }),
       ...(input.categoryId   !== undefined && { categoryId:   input.categoryId }),
@@ -612,6 +623,7 @@ export async function updateProgram(
       ...(input.countriesCount      !== undefined && { countriesCount:      input.countriesCount }),
       ...(input.overview            !== undefined && { overview:            input.overview }),
       ...(input.outlineIntro        !== undefined && { outlineIntro:        input.outlineIntro }),
+      ...(input.entryRequirements   !== undefined && { entryRequirements:   input.entryRequirements }),
       ...(input.welcomeNote         !== undefined && { welcomeNote:         input.welcomeNote }),
       ...(input.targetAudience      !== undefined && { targetAudience:      input.targetAudience      as never }),
       ...(input.learningObjectives  !== undefined && { learningObjectives:  input.learningObjectives  as never }),
@@ -649,7 +661,7 @@ export async function deleteProgram(id: string): Promise<ProgramServiceResult<nu
   if (enrolled > 0) {
     return {
       success: false,
-      error:   `Cannot delete — ${enrolled} student(s) are enrolled in this program.`,
+      error:   `Cannot delete: ${enrolled} student(s) are enrolled in this program.`,
     }
   }
 
@@ -688,11 +700,16 @@ export async function enrollInProgram(
   })
   if (existing) return { success: false, error: "Already enrolled in this program." }
 
+  // Programs with manual review stay closed until an administrator approves.
+  const course = await db.course.findUnique({ where: { id: courseId }, select: { manualReview: true } })
+  const pending = !!course?.manualReview
+  const now = new Date()
   const row = await db.enrollment.create({
-    data:   { userId, courseId, status: "ACTIVE" },
+    data:   { userId, courseId, status: pending ? "PENDING_REVIEW" : "ACTIVE", enrolledAt: now, accessEndsAt: accessEndDate(now) },
     select: { id: true },
   })
-  notifySafely(() => notifyEnrolment({ userId, courseId, paid: opts.paid }))
+  notifySafely(() => notifyEnrolment({ userId, courseId, paid: opts.paid, pending }))
+  void sendEnrollmentConfirmation(row.id)
   return { success: true, data: row }
 }
 

@@ -15,6 +15,7 @@ import RegisterCTA from "./RegisterCTA"
 import { absoluteUrl } from "@/lib/seo"
 import { fmtWorkshopDate, fmtWorkshopTime } from "@/lib/workshop-format"
 import { WORKSHOP_LEVEL_LABELS } from "@/lib/levels"
+import { fmtUsd } from "@/lib/format"
 
 // Cached for 5 minutes and cleared immediately on any workshop edit
 // (bumpWorkshopsPublicCache). The "past event" check works at day level, so a
@@ -52,7 +53,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const workshop   = await loadWorkshop(slug)
   if (!workshop) return {}
   return {
-    title:       `${workshop.title} — Workshops`,
+    title:       `${workshop.title} | Workshops`,
     description: htmlToExcerpt(workshop.description),
   }
 }
@@ -189,7 +190,7 @@ const WorkshopDetailPage = async ({
                                     label: "Delivery", value: fmtDelivery(workshop.medium, workshop.onlinePlatform, workshop.venueCity) },
                   { icon: GraduationCap, label: "Level", value: WORKSHOP_LEVEL_LABELS[workshop.level] ?? workshop.level },
                   { icon: Clock,    label: "Duration", value: duration !== null ? `${duration} hrs` : "TBA" },
-                  { icon: Users,    label: "Fee",      value: isPaid ? `$${workshop.fee.toLocaleString()}` : "Free" },
+                  { icon: Users,    label: "Fee",      value: isPaid ? fmtUsd(workshop.fee) : "Free" },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="bg-white rounded px-3 py-2.5 sm:px-4 sm:py-3 flex flex-col gap-0.5 border border-[#0474C4]/12 min-w-0">
                     <span className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.06em] uppercase font-medium text-slate-400 flex items-center gap-1.5">

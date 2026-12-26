@@ -1,5 +1,6 @@
 import type { ContentBlock } from "@/components/forms/ContentBlockEditor"
 import type { FlatLesson } from "@/lib/curriculum-progress"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 export type Lesson = {
   id?: string
@@ -38,7 +39,7 @@ export type Certificate = { verifyCode: string }
 
 export type ApiResponse = {
   program:       ProgramDetail
-  enrollment:    { status: "ACTIVE" | "COMPLETED" | "DROPPED"; enrolledAt: string; completedAt: string | null }
+  enrollment:    { status: EnrollmentStatus; enrolledAt: string; completedAt: string | null }
   totalLessons:  number
   completedIds:  string[]
   passedQuizIds: string[]

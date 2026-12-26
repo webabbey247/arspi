@@ -356,7 +356,7 @@ const InsightDetailPage = () => {
               Deepen Your Practice
             </div>
             <p className="font-body text-[0.8125rem] sm:text-[0.875rem] tracking-[0em] leading-[1.6] font-normal text-slate-600 mb-4">
-              Explore our certificate programmes - designed to turn insight into
+              Explore our certificate programs - designed to turn insight into
               applied expertise.
             </p>
 

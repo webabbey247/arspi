@@ -5,10 +5,11 @@ import { cn } from "@/lib/utils"
 import { Skeleton } from "@/components/ui/skeleton"
 import { TickProgress } from "@/components/ui/TickProgress"
 import { Panel, StatTile, EmptyState, Pill, SearchInput, FilterChips, metaCls } from "@/components/admin/AdminKit"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 type Learner = {
   userId: string; name: string; email: string
-  status: "ACTIVE" | "COMPLETED" | "DROPPED"
+  status: EnrollmentStatus
   enrolledAt: string; completedAt: string | null
   lessons:     { done: number; total: number; pct: number }
   quizzes:     { passed: number; total: number }
@@ -136,13 +137,13 @@ export default function ProgramProgress({ programId }: { programId: string }) {
           label="Awaiting review" value={totals.awaitingReview}
           motif="waves" accent="text-sky-600" tone="bg-sky-50 text-sky-600"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>}
-          hint={`${totals.assignments} assignment${totals.assignments === 1 ? "" : "s"} in this programme`}
+          hint={`${totals.assignments} assignment${totals.assignments === 1 ? "" : "s"} in this program`}
         />
       </div>
 
       <Panel
         title="Learners"
-        note="Lessons, quizzes, assignments and grade for each enrolment"
+        note="Lessons, quizzes, assignments and grade for each enrollment"
         bodyClassName="p-0"
         icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
         action={<span className={metaCls}>{visible.length} of {counts.all}</span>}
@@ -165,7 +166,7 @@ export default function ProgramProgress({ programId }: { programId: string }) {
           <EmptyState
             className="border-0 rounded-none"
             title={counts.all === 0 ? "Nobody is enrolled yet." : "No learners match those filters."}
-            hint={counts.all === 0 ? "Progress appears here as soon as someone enrols." : undefined}
+            hint={counts.all === 0 ? "Progress appears here as soon as someone enrolls." : undefined}
           />
         ) : (
           <ul className="divide-y divide-[#F0EFFA]">

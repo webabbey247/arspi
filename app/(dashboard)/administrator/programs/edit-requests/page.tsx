@@ -29,7 +29,7 @@ const TABS: { value: Tab; label: string }[] = [
 
 const fmt = (d: string | null) => d
   ? new Date(d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
-  : "—"
+  : "–"
 
 export default function EditRequestsPage() {
   const [tab, setTab] = useState<Tab>("SUBMITTED")
@@ -57,8 +57,8 @@ export default function EditRequestsPage() {
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
       <AdminPageHeader
         title="Edit requests"
-        description="Changes instructors have proposed to live programmes. Nothing changes for learners until you approve."
-        actions={<AdminButton as="link" href="/administrator/programs" variant="secondary">Back to programmes</AdminButton>}
+        description="Changes instructors have proposed to live programs. Nothing changes for learners until you approve."
+        actions={<AdminButton as="link" href="/administrator/programs" variant="secondary">Back to programs</AdminButton>}
       />
 
       <div className="mb-4">
@@ -72,7 +72,7 @@ export default function EditRequestsPage() {
       {!loading && rows.length === 0 ? (
         <EmptyState
           title={tab === "SUBMITTED" ? "Nothing waiting for review" : "No edit requests here"}
-          hint={tab === "SUBMITTED" ? "When an instructor submits an edit to a live programme, it appears here and you're notified." : undefined}
+          hint={tab === "SUBMITTED" ? "When an instructor submits an edit to a live program, it appears here and you're notified." : undefined}
         />
       ) : (
         <div className="rounded-[16px] border border-[#DFE2ED] overflow-hidden bg-white">
@@ -80,7 +80,7 @@ export default function EditRequestsPage() {
             <table className="w-full text-[13px]">
               <thead>
                 <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                  {["Programme", "Type", "Instructor", "Submitted", "Status", ""].map((c, i) => (
+                  {["Program", "Type", "Instructor", "Submitted", "Status", ""].map((c, i) => (
                     <th key={i} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{c}</th>
                   ))}
                 </tr>
@@ -93,7 +93,7 @@ export default function EditRequestsPage() {
                       {r.note && <p className="text-[12px] text-[#69708A] line-clamp-1 mt-0.5 max-w-120">{r.note}</p>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap text-[#171C35]">{KIND_TEXT[r.kind]}</td>
-                    <td className="px-4 py-3 whitespace-nowrap text-[#69708A]">{r.author?.name ?? "—"}</td>
+                    <td className="px-4 py-3 whitespace-nowrap text-[#69708A]">{r.author?.name ?? "–"}</td>
                     <td className="px-4 py-3 whitespace-nowrap text-[#69708A]">{fmt(r.submittedAt)}</td>
                     <td className="px-4 py-3 whitespace-nowrap"><Pill tone={STATUS_PILL[r.status].tone}>{STATUS_PILL[r.status].label}</Pill></td>
                     <td className="px-4 py-3 whitespace-nowrap text-right">

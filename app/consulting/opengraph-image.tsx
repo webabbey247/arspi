@@ -8,7 +8,7 @@ export const contentType = "image/png"
 export default function Image() {
   return ogCard({
     eyebrow:  "Consulting",
-    title:    "Evidence your organisation can act on",
+    title:    "Evidence your organization can act on",
     subtitle: "Research, evaluation, data and strategy for universities, NGOs, government and business.",
   })
 }

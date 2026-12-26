@@ -2,6 +2,7 @@ import "server-only"
 import nodemailer from "nodemailer"
 import { WORKSHOP_CATEGORY_LABEL } from "@/lib/workshop-helpers"
 import { LEVEL_LABELS } from "@/lib/levels"
+import { fmtPrice } from "@/lib/format"
 
 const transport = nodemailer.createTransport({
   host:   process.env.SMTP_HOST,
@@ -79,7 +80,7 @@ export async function sendEmailVerificationEmail(to: string, verifyLink: string)
           <tr>
             <td style="padding:20px 32px;border-top:1px solid #E2EAF4;">
               <p style="margin:0;font-size:12px;color:#94A3B8;line-height:1.6;">
-                If you didn&apos;t create an ARPS Institute account, no action is needed — this email can
+                If you didn&apos;t create an ARPS Institute account, no action is needed. This email can
                 be safely ignored. For help, contact
                 <a href="mailto:support@iarps.com" style="color:#0474C4;">support@iarps.com</a>.
               </p>
@@ -139,12 +140,12 @@ export async function sendWorkshopConfirmationEmail(to: string, data: WorkshopCo
     ? escapeHtml(data.onlineLink)
     : null
 
-  const feeLabel    = fee === 0 ? "Free" : `$${fee.toLocaleString()}`
+  const feeLabel    = fmtPrice(fee)
   const statusColor = isConfirmed ? "#059669" : "#D97706"
   const statusText  = isConfirmed ? "Confirmed" : "Pending Payment"
   const subject     = isConfirmed
     ? `You're registered: ${data.workshopTitle}`
-    : `Registration received: ${data.workshopTitle} — payment required`
+    : `Registration received: ${data.workshopTitle}, payment required`
 
   const deliveryRow = (() => {
     if (!medium) return null
@@ -153,7 +154,7 @@ export async function sendWorkshopConfirmationEmail(to: string, data: WorkshopCo
       return `<tr>
         <td style="padding:6px 0;font-size:13px;color:#64748B;width:130px;vertical-align:top;">Delivery</td>
         <td style="padding:6px 0;font-size:13px;color:#1E293B;font-weight:500;">
-          ${platform}${onlineLink ? ` — <a href="${onlineLink}" style="color:#0474C4;">${onlineLink}</a>` : ""}
+          ${platform}${onlineLink ? `: <a href="${onlineLink}" style="color:#0474C4;">${onlineLink}</a>` : ""}
         </td>
       </tr>`
     }
@@ -217,7 +218,7 @@ export async function sendWorkshopConfirmationEmail(to: string, data: WorkshopCo
                 <tr>
                   <td style="padding:14px 16px;">
                     <p style="margin:0;font-size:13px;font-weight:600;color:${statusColor};">
-                      ${isConfirmed ? "&#10003; Registration Confirmed" : "&#9679; Registration Received — Awaiting Payment"}
+                      ${isConfirmed ? "&#10003; Registration Confirmed" : "&#9679; Registration Received: Awaiting Payment"}
                     </p>
                     <p style="margin:4px 0 0;font-size:12px;color:${isConfirmed ? "#059669" : "#92400E"};">
                       ${isConfirmed
@@ -368,7 +369,7 @@ export async function sendPasswordResetEmail(to: string, resetLink: string): Pro
           <tr>
             <td style="padding:20px 32px;border-top:1px solid #E2EAF4;">
               <p style="margin:0;font-size:12px;color:#94A3B8;line-height:1.6;">
-                If you didn&apos;t request a password reset, no action is needed — your password
+                If you didn&apos;t request a password reset, no action is needed. Your password
                 will not change. For security questions contact
                 <a href="mailto:support@iarps.com" style="color:#0474C4;">support@iarps.com</a>.
               </p>

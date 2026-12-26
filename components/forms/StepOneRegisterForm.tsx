@@ -8,8 +8,10 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { policyHref } from "@/lib/policies";
 import { useRegister } from "@/hooks/useRegister";
 import { newPasswordField } from "@/lib/validators/password"
+import SignupConsentFields, { signupConsentYup } from "@/components/forms/SignupConsentFields"
 
 const schema = yup.object({
   email: yup.string().email("Enter a valid email").required("Email is required"),
@@ -18,6 +20,7 @@ const schema = yup.object({
     .string()
     .oneOf([yup.ref("password")], "Passwords do not match")
     .required("Please confirm your password"),
+  ...signupConsentYup,
 });
 
 type StepOneFields = yup.InferType<typeof schema>;
@@ -61,7 +64,10 @@ const StepOneRegisterForm = ({
 
   async function onSubmit(data: StepOneFields) {
     setApiError(null);
-    const result = await registerUser({ email: data.email, password: data.password });
+    const result = await registerUser({
+      email: data.email, password: data.password,
+      acceptTerms: data.acceptTerms, confirmAge: data.confirmAge, marketing: data.marketing ?? false,
+    });
     if (!result.success) {
       setApiError(result.error);
       return;
@@ -163,6 +169,8 @@ const StepOneRegisterForm = ({
           )}
         </div>
 
+        <SignupConsentFields register={register} errors={errors} />
+
         {apiError && (
           <p className="text-[12px] font-bold text-red-600">{apiError}</p>
         )}
@@ -176,10 +184,8 @@ const StepOneRegisterForm = ({
         </Button>
 
         <p className="text-center text-[12px] text-[#8A90A6]">
-          By creating an account you agree to our{" "}
-          <Link href="#" className="text-[#6655DF]">Terms</Link>,{" "}
-          <Link href="#" className="text-[#6655DF]">Privacy Policy</Link>, and{" "}
-          <Link href="#" className="text-[#6655DF]">Cookie Policy</Link>.
+          See how we use cookies in our{" "}
+          <Link href={policyHref("cookies")} target="_blank" className="text-[#6655DF]">Cookie Policy</Link>.
         </p>
       </form>
     </div>

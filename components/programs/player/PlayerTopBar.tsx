@@ -56,7 +56,7 @@ export default function PlayerTopBar({
         className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-[12px] font-semibold text-white/70 hover:text-white hover:bg-white/10 transition-colors"
       >
         {Icon.back}
-        <span className="hidden sm:inline">{isPreview ? "Back to programme" : "Course home"}</span>
+        <span className="hidden sm:inline">{isPreview ? "Back to program" : "Course home"}</span>
       </Link>
 
       <div className="w-px h-5 bg-white/15 shrink-0 hidden sm:block" />
@@ -87,7 +87,7 @@ export default function PlayerTopBar({
             <TickProgress value={pct} ticks={30} tone={completed ? "success" : "brand"} className="mt-2" />
             <p className="text-[11px] text-[#8A90A6] mt-2">
               {completed
-                ? "Programme complete — your certificate is ready."
+                ? "Program complete. Your certificate is ready."
                 : allLessonsDone
                 ? "Every lesson is done. The course completes once your work is marked and passed."
                 : `${totalLessons - doneCount} to go · about ${fmtMins(minutesLeft)} of content left`}

@@ -19,7 +19,7 @@ const optionsOf = (values: readonly string[], all: string) =>
 
 const CSV_COLUMNS = [
   { header: "Full name",    value: (c: Consultation) => c.fullName },
-  { header: "Organisation", value: (c: Consultation) => c.organisation },
+  { header: "Organization", value: (c: Consultation) => c.organisation },
   { header: "Email",        value: (c: Consultation) => c.email },
   { header: "Phone",        value: (c: Consultation) => c.phone ?? "" },
   { header: "Service area", value: (c: Consultation) => c.serviceArea },
@@ -69,7 +69,7 @@ export default function AdminConsultationsPage() {
     const since  = Date.now() - WEEK_MS
     const counts = new Map<string, number>()
     for (const c of requests) counts.set(c.serviceArea, (counts.get(c.serviceArea) ?? 0) + 1)
-    const [topArea, topCount] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["—", 0]
+    const [topArea, topCount] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ["–", 0]
     return {
       week:    requests.filter(c => new Date(c.createdAt).getTime() >= since).length,
       soon:    requests.filter(c => c.timeline === "Within 1 month").length,
@@ -115,7 +115,7 @@ export default function AdminConsultationsPage() {
 
       <div className="rounded-[16px] border border-[#DFE2ED] overflow-hidden">
         <div className="flex flex-col lg:flex-row lg:items-center gap-2 px-3 sm:px-4 py-3 bg-white border-b border-[#DFE2ED]">
-          <SearchInput value={search} onChange={filterBy(setSearch)} placeholder="Search name, organisation, email…" className="lg:w-80" />
+          <SearchInput value={search} onChange={filterBy(setSearch)} placeholder="Search name, organization, email…" className="lg:w-80" />
           <div className="lg:ml-auto flex flex-wrap items-center gap-2">
             <FilterSelect label="Filter by service area" value={area} options={optionsOf(SERVICE_AREAS, "All service areas")} onChange={filterBy(setArea)} menuWidth="w-80" />
             <FilterSelect label="Filter by budget" value={budget} options={optionsOf(BUDGETS, "All budgets")} onChange={filterBy(setBudget)} />
@@ -133,7 +133,7 @@ export default function AdminConsultationsPage() {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                {["Requester", "Organisation", "Service area", "Timeline", "Budget", "Received", ""].map(col => (
+                {["Requester", "Organization", "Service area", "Timeline", "Budget", "Received", ""].map(col => (
                   <th key={col} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{col}</th>
                 ))}
               </tr>

@@ -17,6 +17,7 @@ export type Program = {
   paymentType:  string | null
   level:        CourseLevel
   featured:     boolean
+  manualReview?: boolean
   predefinedAnalytics: boolean
   status:       CourseStatus
   /** Null until assigned for review. */
@@ -67,6 +68,7 @@ export type Program = {
   // silently blank the programme on save rather than fail loudly.
   overview?:           string | null
   outlineIntro?:        string | null
+  entryRequirements?:   string
   welcomeNote?:         string | null
   targetAudience?:     unknown | null
   learningObjectives?: unknown | null

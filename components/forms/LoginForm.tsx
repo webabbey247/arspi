@@ -7,6 +7,7 @@ import { Input } from "../ui/input";
 import { Button } from "../ui/button";
 import { ChevronRight, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import { policyHref } from "@/lib/policies";
 import { toast } from "sonner";
 import { useLogin } from "@/hooks/useLogin";
 import { useRouter } from "next/navigation"
@@ -128,9 +129,9 @@ const LoginForm = ({
 
       <p className="text-center text-[12px] text-[#8A90A6]">
         By signing in you agree to our{" "}
-        <Link href="#" className="text-[#6655DF] hover:text-[#2C2368]">Terms</Link>{" "}
+        <Link href={policyHref("terms")} className="text-[#6655DF] hover:text-[#2C2368]">Terms</Link>{" "}
         and{" "}
-        <Link href="#" className="text-[#6655DF] hover:text-[#2C2368]">Privacy Policy</Link>.
+        <Link href={policyHref("privacy")} className="text-[#6655DF] hover:text-[#2C2368]">Privacy Policy</Link>.
       </p>
     </form>
   );

@@ -30,7 +30,7 @@ function Settings({ profile, setProfile, role, profileDefaults }: {
   // Instructors count as operators: they author material others consume.
   const isOperator  = role === "ADMIN" || role === "INSTRUCTOR"
   const fullName    = fullNameOf(profile)
-  const displayName = fullName || profile?.email.split("@")[0] || "—"
+  const displayName = fullName || profile?.email.split("@")[0] || "–"
   const initials    = initialsOf(profile)
   const shared      = { profile, setProfile, role, fullName, profileDefaults, avatar }
 

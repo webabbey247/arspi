@@ -14,10 +14,11 @@ import { TickProgress } from "@/components/ui/TickProgress"
 import { finishView, type FinishInfo } from "@/lib/finish-state"
 import { LEVEL_LABELS } from "@/lib/levels"
 import { verifyPath } from "@/lib/certificate-ref"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 type ProgramSummary = {
   enrollmentId: string
-  status:       "ACTIVE" | "COMPLETED" | "DROPPED"
+  status:       EnrollmentStatus
   enrolledAt:   string
   completedAt:  string | null
   studentRating: number | null
@@ -451,7 +452,7 @@ const StudentProgramsPage = () => {
     const next = !p.favorited
     updateLocal(p.enrollmentId, { favorited: next })
     const result = await patch(p.course.slug, { favorited: next })
-    if (result) toast.success(next ? "Added to favourites." : "Removed from favourites.")
+    if (result) toast.success(next ? "Added to favorites." : "Removed from favorites.")
     else updateLocal(p.enrollmentId, { favorited: !next })
   }
 
@@ -459,7 +460,7 @@ const StudentProgramsPage = () => {
     const next = !p.archived
     updateLocal(p.enrollmentId, { archived: next })
     const result = await patch(p.course.slug, { archived: next })
-    if (result) toast.success(next ? "Programme archived." : "Programme restored.")
+    if (result) toast.success(next ? "Program archived." : "Program restored.")
     else updateLocal(p.enrollmentId, { archived: !next })
   }
 
@@ -523,16 +524,16 @@ const StudentProgramsPage = () => {
     { id: "all",       label: "All",         count: counts.all },
     { id: "progress",  label: "In progress", count: counts.progress },
     { id: "completed", label: "Completed",   count: counts.completed },
-    { id: "favorites", label: "Favourites",  count: counts.favorites },
+    { id: "favorites", label: "Favorites",  count: counts.favorites },
     { id: "archived",  label: "Archived",    count: counts.archived },
   ]
 
   const emptyCopy: Record<Filter, string> = {
-    all:       "You haven't enrolled in any programmes yet.",
-    progress:  "Nothing in progress — every programme you've started is finished.",
-    completed: "You haven't completed a programme yet. Keep going.",
-    favorites: "You haven't favourited any programmes yet.",
-    archived:  "You don't have any archived programmes.",
+    all:       "You haven't enrolled in any programs yet.",
+    progress:  "Nothing in progress. Every program you've started is finished.",
+    completed: "You haven't completed a program yet. Keep going.",
+    favorites: "You haven't favorited any programs yet.",
+    archived:  "You don't have any archived programs.",
   }
 
   if (loading) return <MyLearningSkeleton />
@@ -544,7 +545,7 @@ const StudentProgramsPage = () => {
       <div className="mb-6">
         <span className="block text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF] mb-1.5">Learner</span>
         <h1 className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] tracking-[-0.035em] font-extrabold text-[#171C35]">My Learning</h1>
-        <p className="text-[#69708A] text-[15px] mt-1.5 max-w-180">Your enrolled programmes, progress and certificates</p>
+        <p className="text-[#69708A] text-[15px] mt-1.5 max-w-180">Your enrolled programs, progress and certificates</p>
       </div>
 
       {programs.length > 0 && (
@@ -592,7 +593,7 @@ const StudentProgramsPage = () => {
             <input
               value={search}
               onChange={e => setSearch(e.target.value)}
-              placeholder="Search your programmes…"
+              placeholder="Search your programs…"
               className="w-full pl-9 pr-3 py-2 text-[14px] font-bold bg-white border border-[#DFE2ED] rounded-[10px] text-[#171C35] outline-none placeholder:font-normal placeholder:text-[#8A90A6] focus:border-[#6655DF] transition-colors"
             />
           </div>
@@ -656,11 +657,11 @@ const StudentProgramsPage = () => {
             <BookOpen className="w-5 h-5 text-[#6655DF]" />
           </span>
           <p className="text-[14px] font-bold text-[#171C35]">
-            {search.trim() ? `No programmes match “${search.trim()}”.` : emptyCopy[filter]}
+            {search.trim() ? `No programs match “${search.trim()}”.` : emptyCopy[filter]}
           </p>
           {filter === "all" && !search.trim() && (
             <Link href="/programs" className="mt-4 inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[10px] text-[14px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors no-underline">
-              Browse programmes
+              Browse programs
             </Link>
           )}
         </div>

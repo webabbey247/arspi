@@ -116,7 +116,7 @@ export default function QuizBlockEditor({
             <p className="text-[11px] text-[#8A90A6] mt-0.5">
               {variants.length === 0
                 ? "Without these, a wrong answer just re-asks the same question."
-                : `${variants.length} alternative${variants.length === 1 ? "" : "s"} — served one at a time after a wrong answer.`}
+                : `${variants.length} alternative${variants.length === 1 ? "" : "s"}, served one at a time after a wrong answer.`}
             </p>
           </div>
           <button
@@ -138,7 +138,7 @@ export default function QuizBlockEditor({
                 <span className="min-w-0 flex-1">
                   <span className="block text-[12.5px] font-semibold text-[#171C35]">{v.question}</span>
                   <span className="block text-[11px] text-[#8A90A6] mt-0.5 truncate">
-                    Answer: {v.options[v.correctIndex] ?? "—"}
+                    Answer: {v.options[v.correctIndex] ?? "–"}
                   </span>
                 </span>
                 <button

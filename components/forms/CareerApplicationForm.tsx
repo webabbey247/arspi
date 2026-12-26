@@ -292,7 +292,7 @@ export default function CareerApplicationForm({ career, setModalOpen }: Props) {
                 {...register("source")}
                 className="h-12 w-full px-2.5 py-1 text-[0.875rem] border border-input rounded-lg bg-transparent outline-none focus:border-[#0474C4]"
               >
-                <option value="">— Select an option —</option>
+                <option value="">Select an option</option>
                 {SOURCES.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             </div>

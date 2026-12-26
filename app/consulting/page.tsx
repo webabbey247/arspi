@@ -38,8 +38,8 @@ const ConsultingPage = () => (
 
     <section className={`${BAND} bg-white`}>
       <SectionHeading
-        label="Who we work with" title="Four kinds of organisations," accent="one standard of evidence."
-        intro="We serve four kinds of organisations, across the United States and beyond."
+        label="Who we work with" title="Four kinds of organizations," accent="one standard of evidence."
+        intro="We serve four kinds of organizations, across the United States and beyond."
       />
       <IconCards cards={SECTORS} variant="accent" />
     </section>

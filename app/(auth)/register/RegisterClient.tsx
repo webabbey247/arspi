@@ -14,12 +14,14 @@ import { BrandMark } from "@/components/brand/Logo"
 
 type Step = 1 | 2 | 3;
 
-export default function RegisterClient({ resumeStep, resumeUid, programCount }: {
+export default function RegisterClient({ resumeStep, resumeUid, programCount, needsConsent }: {
   /** `?step=` and `?uid=`: resume an unfinished registration. */
   resumeStep:   string | null
   resumeUid:    string | null
   /** Live number of published programmes. */
   programCount: number | null
+  /** The resumed account still has to tick the sign-up boxes (social sign-in). */
+  needsConsent: boolean
 }) {
   const programmes = programCountLabel(programCount);
 
@@ -80,17 +82,17 @@ export default function RegisterClient({ resumeStep, resumeUid, programCount }: 
           </h2>
 
           <p className="text-[17px] leading-[1.6] text-[#DEDDEB] max-w-md mb-8">
-            Create your free account and get instant access to {programmes} certificate
-            programmes, live workshops, and a global community of practitioners.
+            Create your free account and get instant access to {programmes ? `${programmes} ` : ""}certificate
+            programs, live workshops, and a global community of practitioners.
           </p>
 
           <div className="flex flex-col gap-3 max-w-md">
             {[
-              "Free to join — no payment required to create an account",
-              `${programmes} certificate programmes across 6 discipline areas`,
-              "Free workshop access — register for upcoming live events",
+              "Free to join: no payment required to create an account",
+              `${programmes ? `${programmes} certificate` : "Certificate"} programs across 6 discipline areas`,
+              "Free workshop access: register for upcoming live events",
               "Verified certificates with QR code and LinkedIn sharing",
-              "Global cohort network — connect with learners in 120+ countries",
+              "Global cohort network: connect with learners around the world",
             ].map((b) => (
               <div key={b} className="flex items-start gap-3">
                 <div className="w-6 h-6 rounded-full bg-[#6655DF] flex items-center justify-center shrink-0 mt-0.5">
@@ -101,24 +103,6 @@ export default function RegisterClient({ resumeStep, resumeUid, programCount }: 
                 </span>
               </div>
             ))}
-          </div>
-        </div>
-
-        <div className="border-t border-white/20 pt-5">
-          <div className="text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#D6A84C] mb-3">
-            Trusted by professionals from
-          </div>
-          <div className="flex gap-5 flex-wrap">
-            {["UNDP", "CARE International", "World Bank", "FCDO", "USAID"].map(
-              (org) => (
-                <span
-                  key={org}
-                  className="text-[14px] font-bold text-[#D8D7E3]"
-                >
-                  {org}
-                </span>
-              ),
-            )}
           </div>
         </div>
 
@@ -155,7 +139,7 @@ export default function RegisterClient({ resumeStep, resumeUid, programCount }: 
 
               {/* ── Step 2 ── */}
               {step === 2 && userId && (
-                <StepTwoRegisterForm userId={userId} setStep={setStep} />
+                <StepTwoRegisterForm userId={userId} setStep={setStep} needsConsent={needsConsent} />
               )}
 
               {/* ── Step 3 ── */}

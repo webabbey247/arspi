@@ -1,5 +1,13 @@
 import { z } from "zod"
 import { newPasswordSchema } from "@/lib/validators/password"
+import { CONSENT_REQUIRED } from "@/lib/consent"
+
+/** The sign-up tick boxes: terms and age must be ticked, marketing is optional. */
+export const signupConsentSchema = z.object({
+  acceptTerms: z.literal(true, { error: CONSENT_REQUIRED.acceptTerms }),
+  confirmAge:  z.literal(true, { error: CONSENT_REQUIRED.confirmAge }),
+  marketing:   z.boolean().default(false),
+})
 
 export const basicInfoSchema = z.object({
   email: z
@@ -7,7 +15,7 @@ export const basicInfoSchema = z.object({
     .check(z.email("Invalid email address"))
     .toLowerCase(),
   password: newPasswordSchema,
-})
+}).extend(signupConsentSchema.shape)
 
 export const profileInfoSchema = z.object({
   userId:       z.string(),
@@ -17,13 +25,15 @@ export const profileInfoSchema = z.object({
   jobTitle:     z.string().optional(),
   organisation: z.string().optional(),
   roleType:     z.string().optional(),
+  /** Only for accounts that haven't answered yet (social sign-in); checked
+   *  against signupConsentSchema by the route. */
+  consent:      z.unknown().optional(),
 })
 
 export const learningInterestsSchema = z.object({
   userId:         z.string(),
   interests:      z.array(z.string()),
   referralSource: z.string().optional(),
-  emailOptIn:     z.boolean().optional(),
 })
 
 export type BasicInfoInput        = z.infer<typeof basicInfoSchema>

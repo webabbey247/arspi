@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -17,13 +17,15 @@ import {
 } from "@/components/ui/select";
 import { roleOptions } from "@/components/forms/register-options";
 import { useProfile } from "@/hooks/useProfile";
+import SignupConsentFields, { signupConsentYup } from "@/components/forms/SignupConsentFields";
 
-const schema = yup.object({
+const baseFields = {
   firstName: yup.string().min(2, "Must be at least 2 characters").required("First name is required"),
   lastName:  yup.string().min(2, "Must be at least 2 characters").required("Last name is required"),
-});
+};
+const consentSchema = yup.object({ ...baseFields, ...signupConsentYup });
 
-type StepTwoFields = yup.InferType<typeof schema>;
+type StepTwoFields = yup.InferType<typeof consentSchema>;
 
 const COUNTRIES = [
   "Ghana", "Nigeria", "Kenya", "Tanzania", "Senegal", "Uganda",
@@ -34,10 +36,14 @@ const COUNTRIES = [
 const StepTwoRegisterForm = ({
   userId,
   setStep,
+  needsConsent = false,
 }: {
   userId: string;
   setStep: (step: 1 | 2 | 3) => void;
+  /** Social sign-in skips step 1, so its tick boxes are asked here instead. */
+  needsConsent?: boolean;
 }) => {
+  const schema = useMemo(() => (needsConsent ? consentSchema : yup.object(baseFields)), [needsConsent]);
   const [country,      setCountry]      = useState("");
   const [jobTitle,     setJobTitle]     = useState("");
   const [organisation, setOrganisation] = useState("");
@@ -50,7 +56,8 @@ const StepTwoRegisterForm = ({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<StepTwoFields>({ resolver: yupResolver(schema), mode: "onTouched" });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  } = useForm<StepTwoFields>({ resolver: yupResolver(schema) as any, mode: "onTouched" });
 
   async function onSubmit(data: StepTwoFields) {
     setApiError(null);
@@ -62,6 +69,9 @@ const StepTwoRegisterForm = ({
       jobTitle:     jobTitle     || undefined,
       organisation: organisation || undefined,
       roleType:     roleType     || undefined,
+      ...(needsConsent && {
+        consent: { acceptTerms: data.acceptTerms, confirmAge: data.confirmAge, marketing: data.marketing ?? false },
+      }),
     });
     if (!result.success) {
       setApiError(result.error);
@@ -76,7 +86,7 @@ const StepTwoRegisterForm = ({
         Your Profile
       </h1>
       <p className="text-[15px] leading-[1.55] text-[#69708A] mb-7">
-        Help us personalise your learning experience.
+        Help us personalize your learning experience.
       </p>
 
       <form className="flex flex-col gap-3.5" onSubmit={handleSubmit(onSubmit)}>
@@ -141,7 +151,7 @@ const StepTwoRegisterForm = ({
 
         <div className="flex flex-col gap-1.5">
           <label className="text-[14px] font-extrabold text-[#171C35]">
-            Organisation / Institution
+            Organization / Institution
           </label>
           <Input
             placeholder="e.g. UN Women, University of Ghana"
@@ -168,6 +178,8 @@ const StepTwoRegisterForm = ({
             </SelectContent>
           </Select>
         </div>
+
+        {needsConsent && <SignupConsentFields register={register} errors={errors} />}
 
         {apiError && (
           <p className="text-[12px] font-bold text-red-600">{apiError}</p>

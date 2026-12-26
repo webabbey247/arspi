@@ -30,6 +30,7 @@ const createSchema = z.object({
   price:        z.number().min(0).optional(),
   level:        z.enum(["BEGINNER", "INTERMEDIATE", "ADVANCED"]).optional(),
   featured:     z.boolean().optional(),
+  manualReview: z.boolean().optional(),
   predefinedAnalytics: z.boolean().optional(),
   status:       z.enum(["DRAFT", "PUBLISHED"]).optional(),
   categoryId:   z.string().nullable().optional(),
@@ -54,6 +55,7 @@ const createSchema = z.object({
   // Rich content (JSON)
   overview:           z.string().nullable().optional(),
   outlineIntro:       z.string().max(5000).nullable().optional(),
+  entryRequirements:  z.string().trim().min(1).max(1000).optional(),
   /** Course-home welcome (rich text). The editor suggests 150 to 300 words. */
   welcomeNote:        z.string().max(20000).nullable().optional(),
   targetAudience:     z.array(z.string()).nullable().optional(),

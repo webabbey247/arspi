@@ -1,5 +1,6 @@
 import RegisterClient from "./RegisterClient"
 import { getPublicProgramsPayload } from "@/lib/public-data"
+import { hasSignupConsent } from "@/services/consent.service"
 
 /**
  * Server wrapper so the sign-up copy can quote the live programme count
@@ -16,15 +17,20 @@ export default async function RegisterPage({ searchParams }: {
   const programCount = await getPublicProgramsPayload({})
     .then(all => all.length)
     .catch((err: unknown) => {
-      console.error("[register] programme count", err)
+      console.error("[register] program count", err)
       return null // falls back to the default label
     })
+
+  // Social sign-in lands on step 2 without having seen step 1's tick boxes.
+  const resumeUid    = one(params.uid)
+  const needsConsent = resumeUid ? !(await hasSignupConsent(resumeUid).catch(() => false)) : false
 
   return (
     <RegisterClient
       resumeStep={one(params.step)}
-      resumeUid={one(params.uid)}
+      resumeUid={resumeUid}
       programCount={programCount}
+      needsConsent={needsConsent}
     />
   )
 }

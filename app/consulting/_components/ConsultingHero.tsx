@@ -9,11 +9,11 @@ export default function ConsultingHero() {
         <div>
           <p className="font-body text-[0.8125rem] font-semibold tracking-[0.14em] uppercase text-[#7fb4e6] mb-3.5">Consulting</p>
           <h1 className="font-heading text-[clamp(2.5rem,5.6vw,4.25rem)] font-medium leading-[1.12] text-balance">
-            Evidence your organisation <span className="font-heading italic text-[#3d9be0]">can act on.</span>
+            Evidence your organization <span className="font-heading italic text-[#3d9be0]">can act on.</span>
           </h1>
           <p className="font-body mt-5.5 text-[1.125rem] leading-relaxed text-[#c9d6e6] max-w-150">
             ARPS Institute works with universities, NGOs, government agencies and businesses to answer hard questions with rigorous
-            research, clear data and practical advice. We design the study, gather and analyse the evidence, and turn it into
+            research, clear data and practical advice. We design the study, gather and analyze the evidence, and turn it into
             decisions, systems and stronger teams.
           </p>
           <div className="flex flex-wrap gap-3.5 mt-8.5">

@@ -3,6 +3,7 @@ import { collectAssignments, isMarkedAssignment } from "@/services/assignment.se
 import type { AssessmentKind, AttemptStatus, Prisma } from "@prisma/client"
 import { notifySafely } from "@/services/notification.service"
 import { notifyMarked, notifySubmission } from "@/services/notification-events.service"
+import { hasCourseAccess } from "@/lib/enrollment-access"
 
 /** Authoring shape for a quiz question. `correctIndex` is the answer key and
  *  must never reach a browser — everything that leaves this module for a
@@ -186,14 +187,14 @@ export async function checkCanAttempt(
   const [enrollment, attempts] = await Promise.all([
     db.enrollment.findUnique({
       where:  { userId_courseId: { userId, courseId: assessment.courseId } },
-      select: { status: true },
+      select: { status: true, accessEndsAt: true },
     }),
     db.assessmentAttempt.findMany({
       where:  { assessmentId, userId },
       select: { id: true, status: true, passed: true, voided: true, attemptNo: true, submittedAt: true, startedAt: true },
     }),
   ])
-  const enrolled = !!enrollment && enrollment.status !== "DROPPED"
+  const enrolled = hasCourseAccess(enrollment)
   return attemptBlockFor(assessment, assessment.course, attempts, enrolled)
 }
 

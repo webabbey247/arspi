@@ -25,7 +25,7 @@ export default function PreviewAsSwitch({
   )
   return (
     <nav
-      aria-label="Preview programme as"
+      aria-label="Preview program as"
       className={cn(
         "inline-flex items-center gap-0.5 p-0.5 rounded-[9px]",
         dark ? "bg-white/10" : "bg-[#F0EFFA] border border-[#DFE2ED]",

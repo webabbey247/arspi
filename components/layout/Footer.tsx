@@ -7,6 +7,7 @@ import { footerLinks } from "@/lib/site-nav";
 import { getProjects, type PublicProject } from "@/services/public-project.service";
 import { getWorkshops, type PublicWorkshop } from "@/services/public-workshop.service";
 import Logo from "@/components/brand/Logo"
+import { POLICY_PAGES, policyHref } from "@/lib/policies";
 
 export function Footer() {
   const [researchProjects, setResearchProjects] = React.useState<PublicProject[]>([]);
@@ -34,7 +35,7 @@ export function Footer() {
           </h4>
 
           <p className="font-body text-[0.9375rem] sm:text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal max-w-sm text-white/60">
-            Global professional certification programs, research training,
+            Global professional certificate programs, research training,
             software solutions, and institutional consulting for scholars and
             practitioners worldwide.
           </p>
@@ -106,7 +107,7 @@ export function Footer() {
         {/* Newsletter */}
         <div className="sm:col-span-2 lg:col-span-1">
           <p className="font-body text-[0.9375rem] sm:text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal mb-4 text-[#D4E4F6]">
-            Stay informed — get new programmes &amp; research insights.
+            Stay informed: get new programs &amp; research insights.
           </p>
 
           <SubscriptionForm />
@@ -120,15 +121,10 @@ export function Footer() {
       {/* Bottom bar */}
       <div className="px-4 sm:px-6 md:px-10 lg:px-16 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 flex-wrap">
         <ul className="flex gap-x-5 gap-y-2 flex-wrap">
-          {[
-            "Privacy Policy",
-            "Terms & Conditions",
-            "Refund Policy",
-            "Cookie Policy",
-          ].map((item) => (
-            <li key={item}>
+          {POLICY_PAGES.map(({ slug, title: item }) => (
+            <li key={slug}>
               <Link
-                href="#"
+                href={policyHref(slug)}
                 className="font-body text-[0.75rem] tracking-[0.07em] leading-normal font-normal transition-colors text-white/60 hover:text-white"
               >
                 {item}

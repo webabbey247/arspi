@@ -65,7 +65,7 @@ export function HandoutPDF({
   lessons:      HandoutLesson[]
 }) {
   return (
-    <Document title={`${chapterTitle} — ${courseTitle}`}>
+    <Document title={`${chapterTitle}: ${courseTitle}`}>
       <Page size="A4" style={styles.page}>
         <Text style={styles.kicker}>ARPS Institute · Chapter Handout</Text>
         <Text style={styles.courseTitle}>{courseTitle}</Text>

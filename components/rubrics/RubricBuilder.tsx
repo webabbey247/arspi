@@ -168,7 +168,7 @@ export default function RubricBuilder({
     setSaving(false)
     if (!res.ok) return toast.error(d.error ?? "Could not save the rubric.")
     toast.success(
-      target.mode === "create" ? (scoped ? "Saved for this programme only." : "Rubric created.")
+      target.mode === "create" ? (scoped ? "Saved for this program only." : "Rubric created.")
         : d.versioned ? `Saved as version ${d.version}. Work already marked keeps the earlier version.`
         : "Rubric updated.",
     )
@@ -188,12 +188,12 @@ export default function RubricBuilder({
           <div className="min-w-0">
             <h2 className="text-[16px] font-extrabold text-white">
               {target.mode === "create"
-                ? scoped ? "Customise rubric for this programme" : "New rubric"
-                : `Edit ${scoped ? "programme " : ""}rubric · v${target.version}`}
+                ? scoped ? "Customize rubric for this program" : "New rubric"
+                : `Edit ${scoped ? "program " : ""}rubric · v${target.version}`}
             </h2>
             <p className="text-[12px] text-white/75 mt-0.5">
               {scoped
-                ? `Changes apply to ${target.mode === "create" && target.courseTitle ? `"${target.courseTitle}"` : "this programme"} only. The library rubric stays as it is.`
+                ? `Changes apply to ${target.mode === "create" && target.courseTitle ? `"${target.courseTitle}"` : "this program"} only. The library rubric stays as it is.`
                 : "Analytic rubric: one level and score per criterion. Criteria must add up to the total."}
             </p>
           </div>
@@ -444,13 +444,13 @@ export default function RubricBuilder({
               type="button" onClick={save} disabled={saving || (showErrors && errors.length > 0)}
               className="px-5 py-2 rounded-[10px] text-[13px] font-bold bg-[#6655DF] text-white hover:bg-[#2C2368] disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
             >
-              {saving ? "Saving…" : target.mode === "create" ? (scoped ? "Save for this programme" : "Create rubric") : "Save changes"}
+              {saving ? "Saving…" : target.mode === "create" ? (scoped ? "Save for this program" : "Create rubric") : "Save changes"}
             </button>
           </div>
         </div>
       </div>
 
-      <RubricSidePanel open={preview} onOpenChange={setPreview} title={r.title || "Untitled rubric"} subtitle="Preview — how markers and learners will see it">
+      <RubricSidePanel open={preview} onOpenChange={setPreview} title={r.title || "Untitled rubric"} subtitle="Preview: how markers and learners will see it">
         <RubricGrid rubric={{ ...r, levels }} />
       </RubricSidePanel>
     </div>,

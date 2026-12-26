@@ -26,7 +26,7 @@ async function main() {
     console.log(`${title}: ${minutes} min`)
   }
 
-  console.log(`Done. ${updated}/${courses.length} programmes updated.`)
+  console.log(`Done. ${updated}/${courses.length} programs updated.`)
 }
 
 main()

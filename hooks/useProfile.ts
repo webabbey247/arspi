@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import type { SignupConsent } from "@/lib/consent"
 
 type ProfilePayload = {
   userId:       string
@@ -10,6 +11,8 @@ type ProfilePayload = {
   jobTitle?:    string
   organisation?: string
   roleType?:    string
+  /** Sign-up tick boxes, for accounts that haven't answered them yet. */
+  consent?:     SignupConsent
 }
 
 type Result =

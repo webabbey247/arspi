@@ -11,7 +11,7 @@ import withLayout from "@/hooks/useLayout";
 import { mentortrackFaqs, mentortrackSteps } from "./content";
 
 export const metadata: Metadata = {
-  title: "MentorTrack — Mentorship & Learning Management",
+  title: "MentorTrack: Mentorship & Learning Management",
 };
 
 const MentorTrackPage = () => {
@@ -60,7 +60,7 @@ const MentorTrackPage = () => {
 
           <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-[#EBF3FC] mb-10">
             A purpose-built case and dispute management platform for academic
-            institutions, NGOs, HR departments, and governance bodies — turning
+            institutions, NGOs, HR departments, and governance bodies, turning
             fragmented complaint processes into structured, transparent, and
             auditable workflows.
           </p>
@@ -122,14 +122,14 @@ const MentorTrackPage = () => {
             Dr. Amara Diallo
           </div>
           <div className="font-body text-[0.6875rem] tracking-[0em] leading-normal font-normal text-[rgba(247,243,237,0.3)]">
-            Research Fellow — Cohort 2026
+            Research Fellow, Cohort 2026
           </div>
         </div>
       </div>
 
       {/* Progress bars */}
       {[
-        { label: "Programme Progress",   value: "68%",   width: "68%" },
+        { label: "Program Progress",   value: "68%",   width: "68%" },
         { label: "Milestones Completed", value: "8 / 12", width: "66%" },
       ].map(({ label, value, width }) => (
         <div key={label} className="mb-2.5">
@@ -154,8 +154,8 @@ const MentorTrackPage = () => {
       <div className="flex flex-col gap-1.5">
         {[
           { dot: "#5EEAD4", text: "1-on-1 with Dr. Sarah Mensah",         time: "Tomorrow 10am", timeBg: "rgba(94,234,212,0.1)",  timeColor: "#5EEAD4" },
-          { dot: "#5EEAD4", text: "Group cohort debrief — Cohort 2026",   time: "Fri 2pm",       timeBg: "rgba(94,234,212,0.1)",  timeColor: "#5EEAD4" },
-          { dot: "#FEBC2E", text: "Submit milestone 9 — Chapter draft",   time: "Due Mon",       timeBg: "rgba(254,188,46,0.1)",  timeColor: "#FEBC2E" },
+          { dot: "#5EEAD4", text: "Group cohort debrief: Cohort 2026",   time: "Fri 2pm",       timeBg: "rgba(94,234,212,0.1)",  timeColor: "#5EEAD4" },
+          { dot: "#FEBC2E", text: "Submit milestone 9: Chapter draft",   time: "Due Mon",       timeBg: "rgba(254,188,46,0.1)",  timeColor: "#FEBC2E" },
         ].map(({ dot, text, time, timeBg, timeColor }) => (
           <div key={text} className="bg-[rgba(247,243,237,0.03)] border border-[rgba(247,243,237,0.06)] rounded-lg py-2.25 px-3 flex items-center gap-2.5">
             <div className="w-1.75 h-1.75 rounded-full shrink-0" style={{ background: dot }} />
@@ -190,13 +190,13 @@ const MentorTrackPage = () => {
 
           <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600">
             MentorTrack is a purpose-built mentorship management platform that
-            streamlines the entire mentorship lifecycle — from intake and
+            streamlines the entire mentorship lifecycle, from intake and
             assignment through session logging, milestone tracking, and
             institutional reporting.
           </p>
 
           <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600">
-            Whether running a postgraduate research mentorship programme, an
+            Whether running a postgraduate research mentorship program, an
             early-career faculty initiative, or an institutional leadership
             track, MentorTrack gives coordinators full visibility and both
             parties a clear, accountable path to their goals.
@@ -218,12 +218,12 @@ const MentorTrackPage = () => {
             </p>
 
             <h2 className="font-heading text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-[#071639]">
-              Designed for Organisations Running Structured Mentorship
+              Designed for Organizations Running Structured Mentorship
             </h2>
 
             <p className="font-body text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600">
-              MentorTrack adapts to any structured mentorship context — from
-              academic research programmes to corporate learning academies.
+              MentorTrack adapts to any structured mentorship context, from
+              academic research programs to corporate learning academies.
             </p>
           </div>
 
@@ -231,7 +231,7 @@ const MentorTrackPage = () => {
             {[
               "Universities & higher education institutions",
               "HR departments & people operations teams",
-              "NGOs & international development organisations",
+              "NGOs & international development organizations",
               "Government agencies & regulatory bodies",
               "Legal compliance & governance offices",
               "School districts & education authorities",
@@ -264,7 +264,7 @@ const MentorTrackPage = () => {
           {[
             {
               title: "Structured Case Intake",
-              desc: "Customisable intake forms auto-categorise cases by type, department, and urgency on submission — no manual triage required.",
+              desc: "Customizable intake forms auto-categorize cases by type, department, and urgency on submission. No manual triage required.",
               icon: (
                 <>
                   <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
@@ -297,12 +297,12 @@ const MentorTrackPage = () => {
             },
             {
               title: "Immutable Audit Trail",
-              desc: "Every action, note, and status change is timestamped and logged — ensuring accountability, legal defensibility, and regulatory compliance.",
+              desc: "Every action, note, and status change is timestamped and logged, ensuring accountability, legal defensibility, and regulatory compliance.",
               icon: <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />,
             },
             {
               title: "Analytics & Reporting",
-              desc: "Real-time dashboards surface trends by case type, resolution time, and outcome — enabling data-driven governance reporting.",
+              desc: "Real-time dashboards surface trends by case type, resolution time, and outcome, enabling data-driven governance reporting.",
               icon: (
                 <>
                   <rect x="3" y="3" width="18" height="18" rx="2" />
@@ -356,7 +356,7 @@ const MentorTrackPage = () => {
             </p>
 
             <h2 className="font-heading text-[1.75rem] tracking-[-0.01em] leading-tight font-semibold text-white max-w-lg">
-              A Structured Path from Enrolment to Completion
+              A Structured Path from Enrollment to Completion
             </h2>
           </div>
 
@@ -493,7 +493,7 @@ const MentorTrackPage = () => {
           </h2>
 
           <p className="font-body text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-slate-300 mb-10">
-          Book a personalised demo and see exactly how MentorTrack fits your programme — no commitment required.
+          Book a personalized demo and see exactly how MentorTrack fits your program. No commitment required.
           </p>
 
           <div className="flex gap-4 justify-center flex-wrap">

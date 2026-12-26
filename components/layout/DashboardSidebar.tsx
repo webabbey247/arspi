@@ -177,6 +177,40 @@ const NAV: NavSection[] = [
         ),
       },
       {
+        label: "Enrollments",
+        href: "/administrator/enrollments",
+        icon: (
+          <>
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+            <rect x="8" y="2" width="8" height="4" rx="1" />
+            <path d="m9 14 2 2 4-4" />
+          </>
+        ),
+      },
+      {
+        label: "Refunds",
+        href: "/administrator/refunds",
+        icon: (
+          <>
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v10" />
+            <path d="M15 9.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.5 1.3 2 3 2.5 3 1.1 3 2.5-1.3 2.5-3 2.5-3-1.1-3-2.5" />
+          </>
+        ),
+      },
+      {
+        label: "Personal data",
+        href: "/administrator/personal-data",
+        icon: (
+          <>
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <circle cx="12" cy="10" r="2.5" />
+            <path d="M8.5 15.5a4 4 0 0 1 7 0" />
+          </>
+        ),
+      },
+      {
         label: "Certificates",
         href: "/administrator/certificates",
         icon: (

@@ -57,7 +57,7 @@ export default function ProposalForm() {
       <Field id="p-fullName" label="Full name" required error={errors.fullName?.message}>
         <input autoComplete="name" {...control("fullName")} />
       </Field>
-      <Field id="p-organisation" label="Organisation" required error={errors.organisation?.message}>
+      <Field id="p-organisation" label="Organization" required error={errors.organisation?.message}>
         <input autoComplete="organization" {...control("organisation")} />
       </Field>
       <Field id="p-email" label="Email address" required error={errors.email?.message}>

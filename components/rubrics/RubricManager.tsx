@@ -80,7 +80,7 @@ export default function RubricManager({
     if (!res.ok) return toast.error(d.error ?? "Could not update the rubric.")
     toast.success(
       status === "ARCHIVED" ? "Archived. Assignments already using it keep it."
-        : status === "ACTIVE" ? "Active — it can now be attached to assignments." : "Moved back to draft.",
+        : status === "ACTIVE" ? "Active. It can now be attached to assignments." : "Moved back to draft.",
     )
     load()
   }
@@ -154,7 +154,7 @@ export default function RubricManager({
                 <TableSkeletonRows colSpan={7} />
               ) : visible.length === 0 ? (
                 <tr><td colSpan={7} className="px-4 py-10 text-center text-[#8A90A6]">
-                  {rows.length === 0 ? "No rubrics yet. Create one — or start from the generic written-assignment template." : "No rubrics match."}
+                  {rows.length === 0 ? "No rubrics yet. Create one, or start from the generic written-assignment template." : "No rubrics match."}
                 </td></tr>
               ) : visible.map(row => (
                 <tr key={row.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">

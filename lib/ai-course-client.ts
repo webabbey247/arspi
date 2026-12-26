@@ -165,7 +165,7 @@ export async function buildCourse(
   signal?: AbortSignal
 ): Promise<BuildResult> {
   // ── Phase 1 — outline ────────────────────────────────────────────────────
-  onProgress({ phase: "outline", message: "Planning the programme outline…" })
+  onProgress({ phase: "outline", message: "Planning the program outline…" })
   const { outline } = await postJson<{ outline: OutlineResult }>(
     "/api/programs/ai-generate/outline",
     {
@@ -195,7 +195,7 @@ export async function buildCourse(
   let chaptersDone = 0
   onProgress({
     phase: "chapters",
-    message: `Outline ready — planning ${chapterCount} chapter${chapterCount === 1 ? "" : "s"}…`,
+    message: `Outline ready: planning ${chapterCount} chapter${chapterCount === 1 ? "" : "s"}…`,
     done: 0, total: chapterCount,
   })
 
@@ -218,7 +218,7 @@ export async function buildCourse(
     chaptersDone++
     onProgress({
       phase: "chapters",
-      message: `Planned "${chapter.title}" — ${lessons.length} lesson${lessons.length === 1 ? "" : "s"}`,
+      message: `Planned "${chapter.title}": ${lessons.length} lesson${lessons.length === 1 ? "" : "s"}`,
       done: chaptersDone, total: chapterCount,
     })
     return { chapter, lessons }

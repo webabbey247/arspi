@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "../ui/button";
 import { CheckCircle, ChevronLeft } from "lucide-react";
 import Link from "next/link";
+import { policyHref } from "@/lib/policies";
 import {
   Select,
   SelectContent,
@@ -32,7 +33,6 @@ const StepThreeRegisterForm = ({
   setStep: (step: 1 | 2 | 3) => void;
 }) => {
   const [referralSource, setReferralSource] = useState("");
-  const [emailOptIn,     setEmailOptIn]     = useState(true);
   const [apiError,       setApiError]       = useState<string | null>(null);
 
   const { saveInterests, isLoading } = useInterests();
@@ -43,7 +43,6 @@ const StepThreeRegisterForm = ({
       userId,
       interests: selected,
       referralSource: referralSource || undefined,
-      emailOptIn,
     });
     if (!result.success) {
       setApiError(result.error);
@@ -58,7 +57,7 @@ const StepThreeRegisterForm = ({
         Learning Interests
       </h1>
       <p className="text-[15px] leading-[1.55] text-[#69708A] mb-7">
-        Select the areas you&apos;d like to explore — we&apos;ll personalise your dashboard.
+        Select the areas you&apos;d like to explore and we&apos;ll personalize your dashboard.
       </p>
 
       <div className="grid grid-cols-2 gap-2.5 mb-5">
@@ -97,18 +96,6 @@ const StepThreeRegisterForm = ({
           </Select>
         </div>
 
-        <label className="flex items-start gap-2.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={emailOptIn}
-            onChange={(e) => setEmailOptIn(e.target.checked)}
-            className="accent-[#6655DF] mt-0.5 shrink-0"
-          />
-          <span className="text-[13px] leading-[1.6] text-[#69708A]">
-            Send me updates about new programmes, free workshops, and research resources.
-          </span>
-        </label>
-
         {apiError && (
           <p className="text-[12px] font-bold text-red-600">{apiError}</p>
         )}
@@ -134,7 +121,7 @@ const StepThreeRegisterForm = ({
 
         <p className="text-center text-[12px] text-[#8A90A6]">
           Your data is handled in accordance with our{" "}
-          <Link href="#" className="text-[#6655DF]">Privacy Policy</Link>.
+          <Link href={policyHref("privacy")} target="_blank" className="text-[#6655DF]">Privacy Policy</Link>.
         </p>
       </div>
     </div>

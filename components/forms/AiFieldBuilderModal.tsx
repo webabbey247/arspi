@@ -76,7 +76,7 @@ export default function AiFieldBuilderModal({ title, kind, context, currentValue
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z"/></svg>
               {title}
             </div>
-            <p className="text-[12px] text-white/80 mt-0.5">Generate or improve this field — you review it before saving.</p>
+            <p className="text-[12px] text-white/80 mt-0.5">Generate or improve this field. You review it before saving.</p>
           </div>
           <button type="button" onClick={onClose} className="text-white/70 hover:text-white shrink-0 bg-white/10 hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center transition-colors cursor-pointer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>

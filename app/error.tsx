@@ -37,7 +37,7 @@ export default function GlobalError({
           An unexpected error occurred
         </h1>
         <p className="text-white/40 font-light text-[0.8125rem] sm:text-sm leading-loose mb-6 sm:mb-8">
-          We apologise for the inconvenience. Please try refreshing the page or returning to the homepage.
+          We apologize for the inconvenience. Please try refreshing the page or returning to the homepage.
         </p>
 
         <div className="flex gap-3 justify-center flex-wrap">

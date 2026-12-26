@@ -6,6 +6,7 @@ import { getFinishStates } from "@/services/finish-state.service"
 import { collectLessonIds, countCompletedLessons, progressPct } from "@/services/lesson-progress.service"
 import { listNotifications } from "@/services/notification.service"
 import { verifyPath } from "@/lib/certificate-ref"
+import { CLOSED_STATUSES, OPEN_STATUSES } from "@/lib/enrollment-status"
 
 /** What each role's home screen shows, gathered in a few queries per screen.
  *  Route handlers only check the role and return these. */
@@ -129,7 +130,7 @@ export async function getInstructorDashboard(me: string) {
   for (const p of pendingProjects) toMarkBy.set(p.assessment.courseId, (toMarkBy.get(p.assessment.courseId) ?? 0) + 1)
   const titleOf = new Map(courses.map(c => [c.id, c.title]))
 
-  const active = enrollments.filter(e => e.status !== "DROPPED")
+  const active = enrollments.filter(e => OPEN_STATUSES.has(e.status))
   const programmes = courses.map(c => {
     const mine = active.filter(e => e.courseId === c.id)
     const avg = mine.length ? Math.round(mine.reduce((s, e) => s + pctFor(e), 0) / mine.length) : null
@@ -401,7 +402,7 @@ export async function getStudentDashboard(session: SessionPayload) {
     activity,
     lessons: { completed: lessonsCompleted, total: lessonsTotal },
     programProgress: programs
-      .filter(p => p.status !== "DROPPED" && p.totalLessons > 0)
+      .filter(p => !CLOSED_STATUSES.has(p.status) && p.totalLessons > 0)
       .map(p => ({
         id: p.enrollmentId, title: p.course.title, slug: p.course.slug,
         completedLessons: p.completedLessons, totalLessons: p.totalLessons,

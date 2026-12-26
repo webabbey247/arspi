@@ -9,7 +9,7 @@ import LoginForm from "@/components/forms/LoginForm";
 import withAuthLayout from "@/hooks/useAuthLayout";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
-  oauth_denied:            "Sign-in was cancelled.",
+  oauth_denied:            "Sign-in was canceled.",
   oauth_failed:            "Something went wrong signing you in. Please try again.",
   oauth_email_unverified:  "That account's email isn't verified with the provider. Please use email sign-in instead.",
   oauth_account_disabled:  "This account has been disabled. Contact an administrator for help.",

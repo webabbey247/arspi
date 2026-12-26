@@ -7,6 +7,7 @@ import { submitQuizAttempt, submitProjectAttempt } from "@/services/assessment.s
 import { syncCourseCompletion } from "@/services/course-completion.service"
 import { isUploadThingUrl } from "@/lib/upload-url"
 import { checkSubmittedFiles } from "@/services/file-scan.service"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 type Context = { params: Promise<{ slug: string; attemptId: string }> }
 
@@ -53,10 +54,10 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     // started before being dropped.
     const enrollment = await db.enrollment.findUnique({
       where:  { userId_courseId: { userId: session.sub, courseId: program.id } },
-      select: { status: true },
+      select: { status: true, accessEndsAt: true },
     })
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
 
     const parsed = submitSchema.safeParse(await req.json())

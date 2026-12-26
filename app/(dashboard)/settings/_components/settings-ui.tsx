@@ -33,15 +33,15 @@ export const primaryBtnCls =
 // ── Formatting ────────────────────────────────────────────────────────────────
 
 export const dash = (v: string | number | null | undefined) =>
-  v === null || v === undefined || v === "" ? "—" : String(v)
+  v === null || v === undefined || v === "" ? "–" : String(v)
 
 /** Date only, for account facts. Empty string means the value never loaded,
  *  which is different from a date we have and should not be dressed up.
  *  Not lib/format's fmtDate: that pads the day ("05 Dec"), this does not. */
 export function fmtDay(iso: string | null | undefined) {
-  if (!iso) return "—"
+  if (!iso) return "–"
   const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return "—"
+  if (Number.isNaN(d.getTime())) return "–"
   return d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })
 }
 

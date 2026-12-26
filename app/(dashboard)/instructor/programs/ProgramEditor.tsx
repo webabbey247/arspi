@@ -20,6 +20,7 @@ import { slugify } from "@/lib/slug"
 import { inputCls } from "@/components/admin/AdminKit"
 import ImageUploadField from "@/components/ui/ImageUploadField"
 import { Category, ClassificationRow, CurriculumEditor, EMPTY_FORM, FaqEditor, FaqItem, Field, FieldError, PAYMENT_TYPE_OPTIONS, PRICING_OPTIONS, ProgramFormValues, RichTextEditor, StepIndicator, StringListEditor, Toggle, pickLessonExtras } from "@/components/programs/editor/parts"
+import { DEFAULT_ENTRY_REQUIREMENTS } from "@/lib/enrollment-access"
 
 
 // ── Program modal (multi-step) ────────────────────────────────────────────────
@@ -63,7 +64,7 @@ export const FORMAT_CONFIGS: Record<string, FormatCfg> = {
     facilitatorRequired: true,
   },
   "Blended": {
-    durationLabel: "Programme Length",
+    durationLabel: "Program Length",
     durationHint:  "Weeks",
     showDates:      true,
     showCohortSize: false,
@@ -93,8 +94,8 @@ export const DEFAULT_FORMAT_CFG: FormatCfg = {
 export const STEPS = [
   { label: "Basic Info",   desc: "Title, pricing & schedule"    },
   { label: "Objectives",   desc: "Outcomes & target audience"   },
-  { label: "Curriculum",   desc: "Programme outline"            },
-  { label: "Facilitators", desc: "Programme facilitators"       },
+  { label: "Curriculum",   desc: "Program outline"            },
+  { label: "Facilitators", desc: "Program facilitators"       },
   { label: "FAQs",         desc: "Frequently asked questions"   },
 ]
 
@@ -108,7 +109,7 @@ export const programSchema = yup.object({
   pricing:     yup.string().oneOf(["free", "paid"], "Invalid pricing").required("Pricing is required"),
   paymentType: yup.string().when("pricing", {
     is:   "paid",
-    then: s => s.required("Payment type is required for paid programmes"),
+    then: s => s.required("Payment type is required for paid programs"),
   }),
   price:       yup.string(),
   level:       yup.string().oneOf(["BEGINNER", "INTERMEDIATE", "ADVANCED"], "Invalid level").required("Level is required"),
@@ -141,6 +142,7 @@ export const programSchema = yup.object({
 
   // Step 2
   overview:           yup.string(),
+  entryRequirements:  yup.string().trim().required("Entry requirements are required").max(1000, "Keep the entry requirements under 1,000 characters"),
   outlineIntro:       yup.string().max(5000, "Keep the outline introduction under 5,000 characters"),
   welcomeNote:        yup.string().max(20000, "The welcome note is too long"),
   targetAudience:     yup.array(yup.string().default("")).min(1, "Add at least one target audience entry"),
@@ -185,7 +187,7 @@ export const programSchema = yup.object({
 
 export const STEP_FIELDS: Record<number, (keyof ProgramFormValues)[]> = {
   1: ["title", "slug", "excerpt", "thumbnail", "pricing", "paymentType", "price", "level", "categoryId", "tagline", "featured", "format", "duration", "durationWeeks", "hoursPerWeek", "startDate", "endDate", "cohortSize", "welcomeNote"],
-  2: ["overview", "targetAudience", "learningObjectives", "whatIsIncluded"],
+  2: ["overview", "entryRequirements", "targetAudience", "learningObjectives", "whatIsIncluded"],
   3: ["outlineIntro", "curriculum"],
   4: ["facilitators"],
   5: ["faqs"],
@@ -244,6 +246,7 @@ export function ProgramModalInner({
     endDate:     program.endDate    ?? "",
     cohortSize:  program.cohortSize != null ? String(program.cohortSize) : "",
     overview:           program.overview ?? "",
+    entryRequirements:  program.entryRequirements ?? DEFAULT_ENTRY_REQUIREMENTS,
     outlineIntro:       program.outlineIntro ?? "",
     welcomeNote:        program.welcomeNote ?? "",
     targetAudience:     Array.isArray(program.targetAudience)     ? (program.targetAudience as string[])     : [],
@@ -392,9 +395,9 @@ export function ProgramModalInner({
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {editRequest && (
             <div className="rounded-[12px] border border-[#D9D3FF] bg-[#F7F5FF] px-4 py-3 text-[13px] text-[#3D3480]">
-              <p className="font-bold">You&apos;re editing a draft copy of a live programme.</p>
+              <p className="font-bold">You&apos;re editing a draft copy of a live program.</p>
               <p className="mt-0.5">
-                Learners keep seeing the current version. Save as often as you like, then choose <span className="font-semibold">Submit edit for review</span> from the programme&apos;s menu.
+                Learners keep seeing the current version. Save as often as you like, then choose <span className="font-semibold">Submit edit for review</span> from the program&apos;s menu.
                 {editRequest.kind === "MINOR" && " This is a minor edit: change wording only. Adding, removing or reordering anything, or changing quizzes, assignments or settings, will be refused when you submit."}
               </p>
               {editRequest.status === "CHANGES_REQUESTED" && editRequest.decisionNote && (
@@ -418,10 +421,10 @@ export function ProgramModalInner({
               />
             </Field>
             <Field label="Title" required>
-              <input autoFocus {...register("title")} className={inputCls} placeholder="e.g. Policy Leadership Programme" />
+              <input autoFocus {...register("title")} className={inputCls} placeholder="e.g. Policy Leadership Program" />
               <FieldError msg={errors.title?.message} />
             </Field>
-            <Field label="Slug" hint="auto-generated — read only">
+            <Field label="Slug" hint="auto-generated, read only">
               <input
                 {...register("slug")}
                 readOnly
@@ -429,7 +432,7 @@ export function ProgramModalInner({
               />
             </Field>
             <Field label="Excerpt / Summary" required hint="Short note shown on listing cards">
-              <textarea {...register("excerpt")} rows={3} className={inputCls} placeholder="A concise summary of this programme…" />
+              <textarea {...register("excerpt")} rows={3} className={inputCls} placeholder="A concise summary of this program…" />
               <FieldError msg={errors.excerpt?.message} />
             </Field>
             <Field label="Welcome note" hint="Optional. Shown to enrolled learners at the top of their course home.">
@@ -470,7 +473,7 @@ export function ProgramModalInner({
                     control={control} name="paymentType"
                     render={({ field }) => (
                       <SearchableSelect
-                        label="Payment type" placeholder="— Select —" searchPlaceholder="Search payment types"
+                        label="Payment type" placeholder="Select" searchPlaceholder="Search payment types"
                         options={PAYMENT_TYPE_OPTIONS}
                         value={field.value ?? ""} onChange={field.onChange}
                         invalid={!!errors.paymentType}
@@ -496,19 +499,19 @@ export function ProgramModalInner({
 
             {/* Programme details */}
             <div className="border-t border-[#DFE2ED] pt-4">
-              <p className="text-[11px] font-bold text-[#69708A] uppercase tracking-[0.4px] mb-3">Programme Details</p>
+              <p className="text-[11px] font-bold text-[#69708A] uppercase tracking-[0.4px] mb-3">Program Details</p>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <Field label="Duration (weeks)" required hint="How long the programme runs">
+                <Field label="Duration (weeks)" required hint="How long the program runs">
                   <input type="number" min={1} max={MAX_DURATION_WEEKS} step={1} inputMode="numeric" {...register("durationWeeks")} className={inputCls} placeholder="e.g. 7" />
                   <FieldError msg={errors.durationWeeks?.message} />
                 </Field>
-                <Field label="Study time per week" hint="optional — hours, e.g. 8 to 10">
+                <Field label="Study time per week" hint="optional, in hours, e.g. 8 to 10">
                   <input {...register("hoursPerWeek")} className={inputCls} placeholder="e.g. 8 to 10" />
                   <FieldError msg={errors.hoursPerWeek?.message} />
                 </Field>
                 {watchedDurationText && (
                   <p className="sm:col-span-2 text-[12px] text-[#69708A] -mt-1">
-                    Shown on the programme page as <span className="font-bold text-[#171C35]">{watchedDurationText}</span>
+                    Shown on the program page as <span className="font-bold text-[#171C35]">{watchedDurationText}</span>
                   </p>
                 )}
                 {formatCfg.showDates && <>
@@ -546,10 +549,14 @@ export function ProgramModalInner({
                   <RichTextEditor
                     value={field.value ?? ""}
                     onChange={field.onChange}
-                    placeholder="A short overview of what this programme is about…"
+                    placeholder="A short overview of what this program is about…"
                   />
                 )}
               />
+            </Field>
+            <Field label="Entry requirements" required hint="Shown beside the price and on the enrollment page. Learners confirm they meet them before paying.">
+              <textarea {...register("entryRequirements")} rows={3} className={inputCls} />
+              <FieldError msg={errors.entryRequirements?.message} />
             </Field>
             <Field label="Learning Objectives" required>
               <Controller
@@ -559,7 +566,7 @@ export function ProgramModalInner({
                   <StringListEditor
                     items={field.value ?? []}
                     onChange={field.onChange}
-                    placeholder="e.g. Design results-based M&E frameworks aligned to programme logics"
+                    placeholder="e.g. Design results-based M&E frameworks aligned to program logics"
                     addLabel="Add objective"
                   />
                 )}
@@ -604,14 +611,14 @@ export function ProgramModalInner({
           {/* Step 3 — Curriculum */}
           {step === 3 && <>
             <p className="text-[13px] text-[#69708A] leading-relaxed">
-              Build the programme outline. Each module appears as an accordion on the public page.
+              Build the program outline. Each module appears as an accordion on the public page.
             </p>
-            <Field label="Outline introduction" hint="Shown under “Programme Outline” on the public page. Leave empty to use a default sentence based on the number of modules.">
+            <Field label="Outline introduction" hint="Shown under “Program Outline” on the public page. Leave empty to use a default sentence based on the number of modules.">
               <textarea
                 {...register("outlineIntro")}
                 rows={3}
                 className={inputCls}
-                placeholder="e.g. The programme runs over 7 modules. Each combines short videos, worked examples and a practical assignment…"
+                placeholder="e.g. The program runs over 7 modules. Each combines short videos, worked examples and a practical assignment…"
               />
               <FieldError msg={errors.outlineIntro?.message} />
             </Field>
@@ -622,7 +629,7 @@ export function ProgramModalInner({
           {step === 4 && <>
             {formatCfg.facilitatorRequired && (
               <p className="text-[12px] text-[#6655DF] bg-[#EEECFF] rounded-[10px] px-3 py-2">
-                At least one facilitator is required for <strong>{watchedFormat}</strong> programmes.
+                At least one facilitator is required for <strong>{watchedFormat}</strong> programs.
               </p>
             )}
             <Controller
@@ -640,7 +647,7 @@ export function ProgramModalInner({
           {/* Step 5 — FAQs */}
           {step === 5 && <>
             <p className="text-[13px] text-[#69708A] leading-relaxed">
-              Add frequently asked questions shown in an accordion on the programme page. At least one FAQ is required.
+              Add frequently asked questions shown in an accordion on the program page. At least one FAQ is required.
             </p>
             <FaqEditor control={control} register={register} errors={errors} />
           </>}

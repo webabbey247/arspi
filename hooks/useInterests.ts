@@ -6,7 +6,6 @@ type InterestsPayload = {
   userId:          string
   interests:       string[]
   referralSource?: string
-  emailOptIn?:     boolean
 }
 
 type Result =

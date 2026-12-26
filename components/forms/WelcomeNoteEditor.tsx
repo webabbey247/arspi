@@ -20,7 +20,7 @@ export default function WelcomeNoteEditor({ value, onChange }: { value: string; 
       <RichTextEditor
         value={value ?? ""}
         onChange={onChange}
-        placeholder="Welcome learners: who the course is for, how it's organised, and what to do first…"
+        placeholder="Welcome learners: who the course is for, how it's organized, and what to do first…"
         minHeight={200}
       />
       <p className="mt-1.5 text-[11.5px] text-[#8A90A6]">

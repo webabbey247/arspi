@@ -6,8 +6,15 @@ import { APP_URL } from "@/lib/app-url"
 import { fmtWorkshopDate, fmtWorkshopTime } from "@/lib/workshop-format"
 import { getProgramById, enrollInProgram } from "@/services/program.service"
 import { getWorkshopById, sendWorkshopConfirmation } from "@/services/workshop.service"
-import { notifySafely } from "@/services/notification.service"
+import { notifyAdmins, notifySafely } from "@/services/notification.service"
 import { notifyWorkshopRegistration } from "@/services/notification-events.service"
+import { recordEntryConfirmation } from "@/services/consent.service"
+import { sendBlockedCountryRefund } from "@/services/enrollment-email.service"
+import { BLOCKED_COUNTRY_MESSAGE } from "@/lib/blocked-countries"
+import { CLOSED_STATUSES } from "@/lib/enrollment-status"
+import { paidCountryBlocked } from "@/services/enrollment-rules.service"
+import { queueRefund, sendRefund } from "@/services/refund.service"
+import type { EnrollmentRequest } from "@/lib/validators/enrollment"
 
 /** Paid sign-ups: start a Stripe Checkout, then act on the webhook that says
  *  how it ended. Route handlers only parse input and map the result to HTTP. */
@@ -39,8 +46,9 @@ function lineItem(item: { name: string; description: string; image: string | nul
 /** Free programme: enrol now. Paid: a PENDING payment and a Stripe Checkout
  *  URL; the webhook enrols once Stripe says it's paid. */
 export async function startProgramCheckout(
-  learner: { id: string; email: string },
+  learner: { id: string; email: string; country: string | null },
   programId: string,
+  request: EnrollmentRequest,
 ): Promise<CheckoutResult<{ enrolled: true } | { url: string | null }>> {
   const program = await getProgramById(programId)
   // Drafts and archived programmes aren't open — knowing an id isn't enough.
@@ -49,9 +57,19 @@ export async function startProgramCheckout(
   const existing = await db.enrollment.findUnique({
     where: { userId_courseId: { userId: learner.id, courseId: programId } },
   })
-  if (existing) return fail(409, "You are already enrolled in this program.")
+  if (existing) {
+    return fail(409, CLOSED_STATUSES.has(existing.status)
+      ? "Your earlier enrollment in this program was closed. Please contact us to enroll again."
+      : "You are already enrolled in this program.")
+  }
 
-  if (program.price === 0) {
+  const paid = program.price > 0
+  if (paid && await paidCountryBlocked(learner.country)) return fail(403, BLOCKED_COUNTRY_MESSAGE)
+
+  // Kept for every attempt, paid or not: what they confirmed and when.
+  await recordEntryConfirmation(learner.id, program, request.evidence || null)
+
+  if (!paid) {
     const result = await enrollInProgram(learner.id, programId)
     return result.success ? { ok: true, data: { enrolled: true } } : fail(409, result.error)
   }
@@ -71,6 +89,8 @@ export async function startProgramCheckout(
   const checkout = await stripe.checkout.sessions.create({
     mode:           "payment",
     customer_email: learner.email,
+    // The billing country is checked again when payment completes.
+    billing_address_collection: "required",
     line_items:     [lineItem({ name: program.title, description: program.excerpt, image: program.thumbnail, dollars: program.price })],
     metadata:       { type: "program", paymentId: payment.id, courseId: programId, userId: learner.id },
     // `course` lets the success page link straight to the learner's course home.
@@ -94,7 +114,7 @@ export async function startWorkshopCheckout(
   if (!workshop) return fail(404, "Workshop not found.")
   if (!workshop.published) return fail(400, "This workshop is not available.")
   if (workshop.fee === 0 || workshop.type !== "PAID") {
-    return fail(400, "This is a free workshop — use the standard registration form.")
+    return fail(400, "This is a free workshop. Use the standard registration form.")
   }
   if (workshop.capacity !== null && workshop.registered >= workshop.capacity) {
     return fail(400, "This workshop is fully booked.")
@@ -152,6 +172,13 @@ export async function confirmCheckout(session: Stripe.Checkout.Session): Promise
       data:  { status: "SUCCEEDED", stripePaymentId: session.id },
     })
     if (marked.count === 0) return
+    const amount  = (session.amount_total ?? 0) / 100
+    const country = session.customer_details?.address?.country ?? null
+    if (country) await db.payment.update({ where: { id: paymentId }, data: { billingCountry: country } })
+    if (await paidCountryBlocked(country)) {
+      await refundBlockedCountry({ paymentId, courseId, userId }, amount, country!)
+      return
+    }
     // Already enrolled is fine: enrollInProgram reports it and changes nothing.
     await enrollInProgram(userId, courseId, { paid: true })
     return
@@ -176,6 +203,26 @@ export async function confirmCheckout(session: Stripe.Checkout.Session): Promise
     email: registration.email, paid: true,
   }))
   sendWorkshopConfirmation(registration, workshop, true)
+}
+
+/** Paid with an EU or UK billing address, which the IP check at the start
+ *  can't see: refund in full, don't enroll, tell the learner and the admins. */
+async function refundBlockedCountry(ids: { paymentId: string; courseId: string; userId: string }, amount: number, country: string) {
+  const now = new Date()
+  const refund = await queueRefund({ ...ids, enrollmentId: null, amount, reason: "blocked_country", requestedAt: now, dueDays: 0 })
+  const sent = await sendRefund(refund.id, null)
+
+  const [user, course] = await Promise.all([
+    db.user.findUnique({ where: { id: ids.userId }, select: { email: true } }),
+    db.course.findUnique({ where: { id: ids.courseId }, select: { title: true } }),
+  ])
+  if (user && course && sent.ok) await sendBlockedCountryRefund(user.email, course.title, amount)
+  notifySafely(() => notifyAdmins({
+    type:  "payment_refunded",
+    title: sent.ok ? "Payment refunded: EU or UK billing address" : "Refund failed: EU or UK billing address",
+    link:  "/administrator/refunds",
+    body:  `${user?.email ?? "A learner"} paid for ${course?.title ?? "a program"} with a billing address in ${country}. No enrollment was made. ${sent.ok ? "The payment was refunded." : `The refund failed and is waiting in Refunds: ${sent.error}`}`,
+  }))
 }
 
 /** Checkout abandoned: release what was held for it. */

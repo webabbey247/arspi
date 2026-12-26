@@ -7,6 +7,7 @@ import {
   isLessonUnlocked, getProgress, recordLessonOpened,
 } from "@/services/lesson-progress.service"
 import { z } from "zod"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 const patchSchema = z.object({ completed: z.boolean() })
 
@@ -43,8 +44,8 @@ export async function PATCH(req: NextRequest, { params }: Context) {
       }),
       getProgress(session.sub, program.id),
     ])
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
 
     const allLessonIds = collectLessonIds(program.curriculum)
@@ -110,8 +111,8 @@ export async function POST(_req: NextRequest, { params }: Context) {
       db.enrollment.findUnique({ where: { userId_courseId: { userId: session.sub, courseId: program.id } } }),
       getProgress(session.sub, program.id),
     ])
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
     if (!isLessonUnlocked(program.curriculum, lessonId, new Set(progress.completedIds), new Set(progress.passedQuizIds))) {
       return NextResponse.json({ ok: false })

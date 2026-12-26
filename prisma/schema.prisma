@@ -22,6 +22,12 @@ enum EnrollmentStatus {
   ACTIVE
   COMPLETED
   DROPPED
+  /// Paid or enrolled, waiting for an administrator (programs with manual review).
+  PENDING_REVIEW
+  /// Refused by an administrator; any payment is refunded in full.
+  DECLINED
+  /// Cancelled by the learner, or by an administrator for them.
+  CANCELLED
 }
 
 enum CourseLevel {
@@ -78,6 +84,7 @@ model User {
   // Relations
   profile               Profile?
   enrollments           Enrollment[]
+  consents              Consent[]
   lessonCompletions     LessonCompletion[]
   lessonProgress        LessonProgress[]
   certificates          Certificate[]
@@ -117,7 +124,8 @@ model Profile {
   roleType       String?
   interests      String[] @default([])
   referralSource String?
-  emailOptIn     Boolean  @default(true)
+  /// Marketing emails: opt-in, so it starts off.
+  emailOptIn     Boolean  @default(false)
 
   // Address
   addressLine1 String?
@@ -227,6 +235,11 @@ model Course {
   /// Intro paragraph under "Programme Outline" on the public page. Empty =
   /// a generated sentence based on the module count.
   outlineIntro       String?
+  /// Who the program is for, shown beside the price and at enrollment, where
+  /// the learner confirms they meet it. Required.
+  entryRequirements  String @db.Text @default("This is an advanced program. You should have relevant education, or professional or research experience.")
+  /// New enrollments wait for an administrator instead of opening at once.
+  manualReview       Boolean @default(false)
   /// Rich text shown at the top of the learner's course home, under the
   /// header. Optional; the editor suggests 150 to 300 words.
   welcomeNote        String?
@@ -465,6 +478,30 @@ model Enrollment {
   status      EnrollmentStatus @default(ACTIVE)
   enrolledAt  DateTime         @default(now())
   completedAt DateTime?
+  /// Course access closes at this time (12 months from enrolledAt).
+  accessEndsAt         DateTime
+  /// When the "your access ends soon" email went out, so it goes once.
+  accessReminderSentAt DateTime?
+
+  /// Approval or decline: who decided, when, and why (declines only).
+  decidedAt     DateTime?
+  decidedById   String?
+  declineReason String?
+  declineNote   String?   @db.Text
+
+  /// Cancellation. requestedAt is when the learner asked (for one sent by
+  /// email, the day it was received); refunds are worked out from it.
+  cancelledAt          DateTime?
+  cancelRequestedAt    DateTime?
+  /// "learner", "email" (entered by an administrator) or "withdrawal".
+  cancelSource         String?
+  cancelledById        String?
+
+  /// The "do you want to continue?" email after months without a submission,
+  /// and the learner's answer ("continue" or "stop").
+  inactivityNoticeAt   DateTime?
+  inactivityReply      String?
+  inactivityRepliedAt  DateTime?
 
   // Student's own rating of this program (1-5), and per-student card state —
   // distinct from Course.rating, which is the admin-set overall rating.
@@ -958,10 +995,70 @@ model Payment {
   currency        String        @default("USD")
   status          PaymentStatus @default(PENDING)
   stripePaymentId String?       @unique
+  /// The billing country Stripe reported (ISO code), for the withdrawal right.
+  billingCountry  String?
   createdAt       DateTime      @default(now())
   updatedAt       DateTime      @updatedAt
 
   @@map("payments")
+}
+
+enum RefundStatus {
+  /// Waiting for an administrator to send it.
+  PENDING
+  /// Sent to Stripe.
+  PROCESSED
+}
+
+/// Every refund owed or made, with how the amount was worked out. Declines
+/// and EU/UK billing refunds are sent at once; cancellations wait here for
+/// an administrator, due by dueAt.
+model Refund {
+  id             String       @id @default(cuid())
+  paymentId      String
+  enrollmentId   String?
+  userId         String
+  courseId       String
+  amount         Float
+  /// "declined", "cancelled", "withdrawal" or "blocked_country".
+  reason         String
+  /// The rule applied and the shares used, as shown to the learner.
+  calculation    Json?
+  status         RefundStatus @default(PENDING)
+  requestedAt    DateTime
+  dueAt          DateTime
+  processedAt    DateTime?
+  processedById  String?
+  stripeRefundId String?
+  /// The last Stripe error, if sending failed.
+  error          String?
+  createdAt      DateTime     @default(now())
+
+  @@index([status, dueAt])
+  @@map("refunds")
+}
+
+/// The refund, withdrawal and inactivity rules (one row), editable by an
+/// administrator because the final refund policy may change them.
+model EnrollmentRules {
+  id                    String   @id @default("default")
+  /// Full refund when cancelled within this many business days (Mon to Fri).
+  fullRefundBusinessDays Int     @default(3)
+  /// After that, a full refund within this many days if little is done...
+  lowProgressDays       Int      @default(14)
+  /// ...meaning no more than this percent of lessons completed.
+  lowProgressMaxPercent Int      @default(20)
+  /// Days an administrator has to send a refund.
+  refundDueDays         Int      @default(14)
+  /// Days the withdrawal button stays visible for EU and UK buyers.
+  withdrawalDays        Int      @default(14)
+  /// Refuse paid enrollments from the EU and UK.
+  blockEuUkPaid         Boolean  @default(true)
+  /// Months without a submission before the "do you want to continue?" email.
+  inactivityMonths      Int      @default(3)
+  updatedAt             DateTime @updatedAt
+
+  @@map("enrollment_rules")
 }
 
 // ============================================================
@@ -1509,4 +1606,59 @@ model FileScan {
   scannedAt  DateTime?
 
   @@map("file_scans")
+}
+
+/// One answer a person gave to a consent question: what they were shown
+/// (wording and policy versions), what they answered and when. Append-only:
+/// a change of mind is a new row, so the history stays intact.
+model Consent {
+  id        String   @id @default(cuid())
+  userId    String
+  /// terms_privacy | age_18 | marketing | entry_requirements (lib/consent.ts)
+  kind      String
+  accepted  Boolean
+  wording   String   @db.Text
+  /// Policy versions in force, e.g. "terms v2, privacy v1".
+  version   String?
+  /// Entry-requirement confirmations: the program, and any evidence given.
+  courseId  String?
+  evidence  String?  @db.Text
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("consents")
+}
+
+/// A site policy page (/policies/<slug>). The version goes up each time the
+/// text changes, and consents record the version the person accepted.
+model Policy {
+  slug      String   @id
+  title     String
+  body      String   @db.Text @default("")
+  version   Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  @@map("policies")
+}
+
+/// Each export, correction or deletion of one person's data (item 24): who
+/// did it and when. The person is kept as a hash of their email, so the log
+/// still proves a deletion without holding the deleted address.
+model DataRequest {
+  id          String   @id @default(cuid())
+  /// "export", "correct" or "erase".
+  kind        String
+  /// SHA-256 of the lower-cased email the request was about.
+  emailHash   String
+  /// The account, if there was one (it survives deletion, anonymized).
+  userId      String?
+  adminId     String
+  /// What was changed or removed, as counts and field names, never the values.
+  summary     Json?
+  createdAt   DateTime @default(now())
+
+  @@index([emailHash])
+  @@map("data_requests")
 }

@@ -10,7 +10,7 @@ import { DetailPageSkeleton, InlineSkeleton } from "@/components/ui/skeleton"
 import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { TickProgress } from "@/components/ui/TickProgress"
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog"
-import { fmtDate } from "@/lib/format"
+import { fmtDate, fmtUsd, fmtPrice } from "@/lib/format"
 import { downloadCsvRows } from "@/lib/csv"
 import { toast } from "sonner"
 import { verifyPath } from "@/lib/certificate-ref"
@@ -88,13 +88,13 @@ function fmtDateTime(iso: string) {
 }
 
 function exportCSV(registrations: Registration[], workshopTitle: string) {
-  const headers = ["First Name", "Last Name", "Email", "Organisation", "Payment Method", "Status", "Fee", "Registered At", "Attended", "Certificate No."]
+  const headers = ["First Name", "Last Name", "Email", "Organization", "Payment Method", "Status", "Fee", "Registered At", "Attended", "Certificate No."]
   const rows = registrations.map(r => [
     r.firstName,
     r.lastName,
     r.email,
     r.organisation ?? "",
-    r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : "—",
+    r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : "–",
     r.status,
     r.fee.toString(),
     fmtDateTime(r.createdAt),
@@ -112,7 +112,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="w-32 shrink-0 text-[12px] font-medium text-[#8A90A6] uppercase tracking-wide pt-0.5">
         {label}
       </span>
-      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">—</span>}</span>
+      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">–</span>}</span>
     </div>
   )
 }
@@ -223,7 +223,7 @@ export default function WorkshopDetailPage() {
   const awaitingMarking  = registrations.filter(r => r.status === "CONFIRMED" && !r.attendedAt).map(r => r.id)
 
   function attendanceControl(r: Registration) {
-    if (r.status !== "CONFIRMED") return <span className="text-[#8A90A6]">—</span>
+    if (r.status !== "CONFIRMED") return <span className="text-[#8A90A6]">–</span>
     const attended = !!r.attendedAt
     return (
       <div className="flex flex-col gap-0.5">
@@ -311,7 +311,7 @@ export default function WorkshopDetailPage() {
         />
         <StatTile
           label="Seats filled"
-          value={workshop.capacity ? `${Math.round((totalRegistered / workshop.capacity) * 100)}%` : "\u2014"}
+          value={workshop.capacity ? `${Math.round((totalRegistered / workshop.capacity) * 100)}%` : "\u2013"}
           motif="rings" accent="text-amber-600" tone="bg-amber-50 text-amber-600"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>}
           hint={workshop.capacity
@@ -319,7 +319,7 @@ export default function WorkshopDetailPage() {
             : "No capacity set"}
         />
         <StatTile
-          label="Revenue" value={workshop.fee > 0 ? `$${revenue.toLocaleString()}` : "\u2014"}
+          label="Revenue" value={workshop.fee > 0 ? fmtUsd(revenue) : "\u2013"}
           motif="hatch" accent="text-emerald-600" tone="bg-emerald-50 text-emerald-600"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>}
           hint={workshop.fee > 0 ? `From ${confirmed} confirmed` : "Free workshop"}
@@ -358,14 +358,14 @@ export default function WorkshopDetailPage() {
                   {workshop.type === "FREE" ? "Free" : "Paid"}
                 </span>
               } />
-              <InfoRow label="Fee"         value={workshop.fee > 0 ? `$${workshop.fee}` : "Free"} />
+              <InfoRow label="Fee"         value={fmtPrice(workshop.fee)} />
               <InfoRow label="Date"        value={fmtDate(workshop.date, "TBA")} />
-              <InfoRow label="Time"        value={workshop.startTime && workshop.endTime ? `${workshop.startTime} – ${workshop.endTime}` : "—"} />
+              <InfoRow label="Time"        value={workshop.startTime && workshop.endTime ? `${workshop.startTime} – ${workshop.endTime}` : "–"} />
               <InfoRow label="Duration"    value={(() => {
                 const d = computeDurationHours(workshop.startTime, workshop.endTime)
-                return d !== null ? `${d} hour${d === 1 ? "" : "s"}` : "—"
+                return d !== null ? `${d} hour${d === 1 ? "" : "s"}` : "–"
               })()} />
-              <InfoRow label="Facilitator" value={workshop.facilitator || "—"} />
+              <InfoRow label="Facilitator" value={workshop.facilitator || "–"} />
               <InfoRow label="Capacity"    value={workshop.capacity !== null ? `${workshop.capacity} seats` : "Uncapped"} />
             </div>
           </div>
@@ -498,7 +498,7 @@ export default function WorkshopDetailPage() {
               <table className="w-full text-[13px]">
                 <thead>
                   <tr className="border-b border-[#F0EFFA]">
-                    {["Name", "Email", "Organisation", "Payment", "Status", "Fee", "Registered", "Attendance"].map(h => (
+                    {["Name", "Email", "Organization", "Payment", "Status", "Fee", "Registered", "Attendance"].map(h => (
                       <th key={h} className="px-4 py-3 text-left text-[11px] font-bold text-[#8A90A6] uppercase tracking-wide whitespace-nowrap">
                         {h}
                       </th>
@@ -515,9 +515,9 @@ export default function WorkshopDetailPage() {
                         {r.firstName} {r.lastName}
                       </td>
                       <td className="px-4 py-3 text-[#69708A]">{r.email}</td>
-                      <td className="px-4 py-3 text-[#69708A]">{r.organisation ?? <span className="text-[#8A90A6]">—</span>}</td>
+                      <td className="px-4 py-3 text-[#69708A]">{r.organisation ?? <span className="text-[#8A90A6]">–</span>}</td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">
-                        {r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : <span className="text-[#8A90A6]">—</span>}
+                        {r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : <span className="text-[#8A90A6]">–</span>}
                       </td>
                       <td className="px-4 py-3">
                         <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", STATUS_COLORS[r.status])}>
@@ -525,7 +525,7 @@ export default function WorkshopDetailPage() {
                         </span>
                       </td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">
-                        {r.fee > 0 ? `$${r.fee}` : <span className="text-emerald-700 font-medium">Free</span>}
+                        {r.fee > 0 ? fmtUsd(r.fee) : <span className="text-emerald-700 font-medium">Free</span>}
                       </td>
                       <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDateTime(r.createdAt)}</td>
                       <td className="px-4 py-3 whitespace-nowrap">{attendanceControl(r)}</td>
@@ -550,19 +550,19 @@ export default function WorkshopDetailPage() {
 
                   <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
                     <div>
-                      <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Organisation</dt>
-                      <dd className="text-[#171C35] font-medium truncate">{r.organisation ?? "—"}</dd>
+                      <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Organization</dt>
+                      <dd className="text-[#171C35] font-medium truncate">{r.organisation ?? "–"}</dd>
                     </div>
                     <div>
                       <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Payment</dt>
                       <dd className="text-[#171C35] font-medium">
-                        {r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : "—"}
+                        {r.paymentMethod ? PAYMENT_LABELS[r.paymentMethod] ?? r.paymentMethod : "–"}
                       </dd>
                     </div>
                     <div>
                       <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Fee</dt>
                       <dd className="text-[#171C35] font-medium">
-                        {r.fee > 0 ? `$${r.fee}` : <span className="text-emerald-700">Free</span>}
+                        {r.fee > 0 ? fmtUsd(r.fee) : <span className="text-emerald-700">Free</span>}
                       </dd>
                     </div>
                     <div>

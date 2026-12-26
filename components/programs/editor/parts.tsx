@@ -29,6 +29,7 @@ export const AuthoringTools = createContext({ aiTools: false })
 export type { CourseLevel } from "@/lib/levels"
 export { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
 import type { CourseLevel } from "@/lib/levels"
+import { DEFAULT_ENTRY_REQUIREMENTS } from "@/lib/enrollment-access"
 export { Toggle } from "@/components/admin/AdminKit"
 
 export type Category = {
@@ -138,6 +139,8 @@ export type ProgramFormValues = {
   categoryId:  string
   tagline:     string
   featured:    boolean
+  /** Admin only: each enrollment waits for approval. */
+  manualReview: boolean
   predefinedAnalytics: boolean
 
   format:         string
@@ -158,6 +161,7 @@ export type ProgramFormValues = {
 
   // Step 2 — Objectives
   overview:           string
+  entryRequirements:  string
   outlineIntro:       string
   welcomeNote:        string
   targetAudience:     string[]
@@ -187,11 +191,11 @@ export type ProgramFormValues = {
 export const EMPTY_FORM: ProgramFormValues = {
   title: "", slug: "", excerpt: "", thumbnail: "",
   pricing: "free", paymentType: "", price: "0",
-  level: "BEGINNER", categoryId: "", tagline: "", featured: false, predefinedAnalytics: false,
+  level: "BEGINNER", categoryId: "", tagline: "", featured: false, manualReview: false, predefinedAnalytics: false,
   format: "", duration: "", durationWeeks: "", hoursPerWeek: "", startDate: "", endDate: "", cohortSize: "",
   rating: "", reviewCount: "", enrolledCount: "", countriesCount: "",
   programFormatId: "",
-  overview: "", outlineIntro: "", welcomeNote: "", targetAudience: [], learningObjectives: [], whatIsIncluded: [],
+  overview: "", entryRequirements: DEFAULT_ENTRY_REQUIREMENTS, outlineIntro: "", welcomeNote: "", targetAudience: [], learningObjectives: [], whatIsIncluded: [],
   // New programmes credit the institute until someone is added.
   curriculum: [], facilitators: [DEFAULT_PROGRAMME_FACILITATOR], faqs: [],
   // Mirrors the column defaults in prisma/schema.prisma.
@@ -533,7 +537,7 @@ export function LessonItem({
         </Field>
         {aiOpen && (
           <AiFieldBuilderModal
-            title="AI Builder — Lesson Description"
+            title="AI Builder: Lesson Description"
             kind="lesson-summary"
             context={{ courseTitle, chapterTitle, lessonTitle: lessonTitle || undefined }}
             currentValue={lessonSummary ?? ""}
@@ -557,7 +561,7 @@ export function LessonItem({
         </Field>
         {orientationAiOpen && (
           <AiFieldBuilderModal
-            title="AI Builder — Lesson Orientation"
+            title="AI Builder: Lesson Orientation"
             kind="lesson-orientation"
             context={{ courseTitle, chapterTitle, lessonTitle: lessonTitle || undefined }}
             currentValue={(orientationField.value as string) ?? ""}
@@ -687,7 +691,7 @@ export function CurriculumModuleCard({
         </Field>
         {aiOpen && (
           <AiFieldBuilderModal
-            title="AI Builder — Module Description"
+            title="AI Builder: Module Description"
             kind="module"
             context={{ courseTitle, chapterTitle: moduleTitle || undefined }}
             currentValue={(descField.value as string) ?? ""}
@@ -769,7 +773,7 @@ export function FaqEditor({
           </div>
           <div className="px-4 py-3 space-y-3">
             <Field label="Question" required>
-              <input {...register(`faqs.${i}.q`)} className={inputCls} placeholder="e.g. Do I need prior M&E experience to enrol?" />
+              <input {...register(`faqs.${i}.q`)} className={inputCls} placeholder="e.g. Do I need prior M&E experience to enroll?" />
               <FieldError msg={errors.faqs?.[i]?.q?.message} />
             </Field>
             <Field label="Answer" action={aiTools ? <AiBuilderTrigger onClick={() => setAiRow(i)} /> : undefined}>
@@ -784,9 +788,9 @@ export function FaqEditor({
           name={`faqs.${aiRow}.a`}
           render={({ field }) => (
             <AiFieldBuilderModal
-              title="AI Builder — FAQ Answer"
+              title="AI Builder: FAQ Answer"
               kind="faq-answer"
-              context={{ courseTitle: courseTitle ?? "this programme", question: watchedFaqs?.[aiRow]?.q || undefined }}
+              context={{ courseTitle: courseTitle ?? "this program", question: watchedFaqs?.[aiRow]?.q || undefined }}
               currentValue={(field.value as string) ?? ""}
               // This field stores plain text — both renderers print it as text
               // rather than HTML — so the generated markup is flattened rather
@@ -852,8 +856,8 @@ export function ClassificationRow({ control, setValue, errors, categories, forma
           control={control} name="categoryId"
           render={({ field }) => (
             <SearchableSelect
-              label="Category" placeholder="— Select —" searchPlaceholder="Search categories"
-              emptyMessage="No categories yet — add one in the Categories tab."
+              label="Category" placeholder="Select" searchPlaceholder="Search categories"
+              emptyMessage="No categories yet. Add one in the Categories tab."
               options={categories.map(c => ({ value: c.id, label: c.name }))}
               value={field.value ?? ""} onChange={field.onChange}
               invalid={!!errors.categoryId}
@@ -876,7 +880,7 @@ export function ClassificationRow({ control, setValue, errors, categories, forma
         />
         <FieldError msg={errors.level?.message} />
       </Field>
-      <Field label="Programme type">
+      <Field label="Program type">
         <Controller
           control={control} name="programFormatId"
           render={({ field }) => {
@@ -884,8 +888,8 @@ export function ClassificationRow({ control, setValue, errors, categories, forma
             const current = field.value || formats.find(f => f.name === format)?.id || ""
             return (
               <SearchableSelect
-                label="Programme type" placeholder="— Select —" searchPlaceholder="Search types"
-                emptyMessage="No programme types yet."
+                label="Program type" placeholder="Select" searchPlaceholder="Search types"
+                emptyMessage="No program types yet."
                 options={formats.map(f => ({ value: f.id, label: f.name }))}
                 value={current}
                 onChange={id => {

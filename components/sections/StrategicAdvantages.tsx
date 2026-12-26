@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils"
 /** The "Why ARPS Institute" points. Shown on the About page and the homepage;
  *  edit them here and both update. */
 export const STRATEGIC_ADVANTAGES = [
-  "Earn a respected certificate on your own schedule through advanced, self-paced programmes with practical assignments you can apply at work straight away",
+  "Earn a respected certificate on your own schedule through advanced, self-paced programs with practical assignments you can apply at work straight away",
   "Strengthen your research skills, from design and methods to data analysis, writing and grant applications, through structured training and live expert workshops, many of them free",
   "Give your institution smarter, purpose-built digital tools that replace spreadsheets and email chains with clear, accountable workflows",
-  "Get expert support for your organisation's consulting, monitoring and evaluation, and policy research needs, so your decisions rest on credible evidence",
+  "Get expert support for your organization's consulting, monitoring and evaluation, and policy research needs, so your decisions rest on credible evidence",
   "Stay ahead with applied research and a free knowledge hub of insights and practice guides from experienced scholars and practitioners",
   "Learn and work with us from anywhere in the world, fully online, with no travel and no geographical barriers",
 ] as const

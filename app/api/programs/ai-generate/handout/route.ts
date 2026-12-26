@@ -62,7 +62,7 @@ export async function POST(req: NextRequest) {
     const sizeKb = Math.max(1, Math.round(uploaded.data.size / 1024))
     return NextResponse.json({
       url:      uploaded.data.ufsUrl,
-      title:    `${chapterTitle} — handout`,
+      title:    `${chapterTitle}: handout`,
       fileName,
       fileSize: `${sizeKb} KB`,
     })

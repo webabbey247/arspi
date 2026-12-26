@@ -246,13 +246,13 @@ function InsightModal({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Field label="Category" required>
               <select value={form.categoryId} onChange={e => set("categoryId", e.target.value)} required className={inputCls}>
-                <option value="" disabled>— Select category —</option>
+                <option value="" disabled>Select category</option>
                 {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </Field>
             <Field label="Author" required>
               <select value={form.authorId} onChange={e => set("authorId", e.target.value)} required className={inputCls}>
-                <option value="" disabled>— Select author —</option>
+                <option value="" disabled>Select author</option>
                 {authors.map(a => (
                   <option key={a.id} value={a.id}>
                     {a.name}{a.jobTitle ? ` · ${a.jobTitle}` : ""}
@@ -726,7 +726,7 @@ export default function AdminInsightsPage() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       {ins.category
                         ? <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{ins.category.name}</span>
-                        : <span className="text-[#8A90A6]">—</span>}
+                        : <span className="text-[#8A90A6]">–</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {ins.author ? (
@@ -737,7 +737,7 @@ export default function AdminInsightsPage() {
                           }
                           <span className="text-[#171C35]">{ins.author.name}</span>
                         </div>
-                      ) : <span className="text-[#8A90A6]">—</span>}
+                      ) : <span className="text-[#8A90A6]">–</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap"><StatusBadge published={ins.published} onClick={() => handleTogglePublished(ins)} loading={togglingIds.has(ins.id)} /></td>
                     <td className="px-4 py-3 whitespace-nowrap">
@@ -810,7 +810,7 @@ export default function AdminInsightsPage() {
                             : <span className="w-5 h-5 rounded-full bg-[#6655DF] flex items-center justify-center text-white text-[9px] font-semibold shrink-0">{ins.author.name.split(" ").map(p => p[0]).slice(0,2).join("").toUpperCase()}</span>}
                           <span className="truncate">{ins.author.name}</span>
                         </span>
-                      ) : "—"}
+                      ) : "–"}
                     </dd>
                   </div>
                   <div>
@@ -889,7 +889,7 @@ export default function AdminInsightsPage() {
                         <span className="font-semibold text-[#171C35] whitespace-nowrap">{a.name}</span>
                       </div>
                     </td>
-                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{a.jobTitle ?? "—"}</td>
+                    <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{a.jobTitle ?? "–"}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       <span className="px-2 py-0.5 rounded-full bg-[#F5F6FB] text-[#69708A] text-[11px] font-semibold">{a._count.insights}</span>
                     </td>
@@ -939,7 +939,7 @@ export default function AdminInsightsPage() {
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Job Title</dt>
-                    <dd className="text-[#171C35] font-medium">{a.jobTitle ?? "—"}</dd>
+                    <dd className="text-[#171C35] font-medium">{a.jobTitle ?? "–"}</dd>
                   </div>
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Joined</dt>

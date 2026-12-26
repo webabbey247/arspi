@@ -81,7 +81,7 @@ export function RequestEditDialog({ program, current, onClose, onStarted }: {
     onStarted(d.revision)
   }
 
-  const learners = `${program.activeLearners} active or paid learner${program.activeLearners === 1 ? " is" : "s are"} tied to this programme`
+  const learners = `${program.activeLearners} active or paid learner${program.activeLearners === 1 ? " is" : "s are"} tied to this program`
   const option = (value: "MINOR" | "MAJOR", label: string, desc: string, disabled = false, why?: string) => (
     <label className={`flex gap-3 p-3.5 rounded-[12px] border transition-colors ${disabled ? "border-[#EEF0F6] bg-[#FAFAFB] opacity-60 cursor-not-allowed" : kind === value ? "border-[#6655DF] bg-[#F7F5FF] cursor-pointer" : "border-[#DFE2ED] hover:border-[#B9B0F2] cursor-pointer"}`}>
       <input type="radio" name="edit-kind" value={value} checked={kind === value} disabled={disabled}
@@ -105,7 +105,7 @@ export function RequestEditDialog({ program, current, onClose, onStarted }: {
       <p className="text-[13.5px] text-[#69708A]">
         {current
           ? "You have a draft edit in progress. Confirm the type of edit, or switch it, then carry on editing."
-          : "This programme is live. Your changes are kept as a draft copy, and the live version stays as it is until an administrator approves them."}
+          : "This program is live. Your changes are kept as a draft copy, and the live version stays as it is until an administrator approves them."}
       </p>
       {current && majorBlocked && current.kind !== "MINOR" && (
         <p className="text-[12.5px] font-semibold text-amber-700">
@@ -157,7 +157,7 @@ export function SubmitEditDialog({ program, revision, onClose, onDone }: {
         <button type="button" onClick={submit} disabled={busy} className={primaryBtn}>{busy ? "Submitting…" : "Submit for review"}</button>
       </>}>
       <p className="text-[13.5px] text-[#69708A]">
-        An administrator will compare your changes with the live programme. Nothing changes for learners until it&apos;s approved.
+        An administrator will compare your changes with the live program. Nothing changes for learners until it&apos;s approved.
         {revision.kind === "MINOR" && " As a minor edit, only wording changes can go through."}
       </p>
       {revision.status === "CHANGES_REQUESTED" && revision.decisionNote && (

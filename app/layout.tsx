@@ -25,8 +25,8 @@ export const metadata: Metadata = {
   // localhost, which then ends up in social previews and search results.
   metadataBase: new URL(SITE_URL),
   title: {
-    default: "ARPS Institute — Professional Education, Research & Leadership",
-    template: "%s — ARPS Institute",
+    default: "ARPS Institute: Professional Education, Research & Leadership",
+    template: "%s | ARPS Institute",
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -44,12 +44,12 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "ARPS Institute — Professional Education, Research & Leadership",
+    title: "ARPS Institute: Professional Education, Research & Leadership",
     description: SITE_DESCRIPTION,
   },
   twitter: {
     card: "summary_large_image",
-    title: "ARPS Institute — Professional Education, Research & Leadership",
+    title: "ARPS Institute: Professional Education, Research & Leadership",
     description: SITE_DESCRIPTION,
   },
 };

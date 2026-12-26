@@ -42,7 +42,7 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     // A project marked against a library rubric goes through the rubric
     // route, which enforces each level's score range.
     if (auth.attempt.assessment.rubricId) {
-      return NextResponse.json({ error: "This project uses a rubric — mark it level by level." }, { status: 409 })
+      return NextResponse.json({ error: "This project uses a rubric. Mark it level by level." }, { status: 409 })
     }
 
     if (auth.attempt.status !== "SUBMITTED") {

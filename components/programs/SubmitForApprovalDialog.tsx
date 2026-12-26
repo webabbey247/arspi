@@ -35,7 +35,7 @@ export default function SubmitForApprovalDialog({
     })
     const d = await res.json().catch(() => ({}))
     setBusy(false)
-    if (!res.ok) return toast.error(d.error ?? "Could not submit the programme.")
+    if (!res.ok) return toast.error(d.error ?? "Could not submit the program.")
     toast.success("Submitted. The administrators have been notified.")
     onDone()
   }

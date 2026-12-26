@@ -187,3 +187,8 @@ export async function revokeOtherSessions(userId: string, keepSessionId: string 
   })
   return res.count
 }
+
+/** Ends every session the account has, e.g. when it is disabled. */
+export function revokeAllSessions(userId: string): Promise<number> {
+  return revokeOtherSessions(userId, null)
+}

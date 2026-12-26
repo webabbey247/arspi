@@ -43,7 +43,7 @@ export default function PreviewBanner({
       </nav>
       <span className="text-[12px] text-white/80 min-w-0">
         {current === "public"
-          ? isDraft ? "This programme is a draft — the public can't see it yet." : "Showing the latest content, as the public sees it."
+          ? isDraft ? "This program is a draft. The public can't see it yet." : "Showing the latest content, as the public sees it."
           : "Read-only: all chapters unlocked, nothing is saved or submitted."}
       </span>
       <a href={exitHref} className="ml-auto text-[12px] font-bold text-white underline underline-offset-2 hover:text-white/80">

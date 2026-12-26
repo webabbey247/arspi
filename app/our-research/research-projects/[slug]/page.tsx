@@ -36,7 +36,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const project  = await getProjectBySlug(slug)
   if (!project) return {}
   return {
-    title:       `${project.title} — Research Projects`,
+    title:       `${project.title}: Research Projects`,
     description: project.excerpt,
   }
 }
@@ -176,7 +176,7 @@ const ProjectDetailPage = async ({ params }: { params: Promise<{ slug: string }>
           </p>
           {/* Value — DM Sans, 14px, 0em, font-normal */}
           <p className="font-body text-[0.875rem] tracking-[0em] font-normal text-[#1A1916]">
-            {startStr ?? "—"} {endStr ? `– ${endStr}` : ""}
+            {startStr ?? "–"} {endStr ? `– ${endStr}` : ""}
           </p>
         </div>
       )}
@@ -320,7 +320,7 @@ function PeopleSection({ title, people }: { title: string; people: Person[] }) {
               </div>
             ) : (
               <div className="w-12 h-12 rounded-full bg-[#0474C4] text-white text-[0.8125rem] font-semibold flex items-center justify-center shrink-0">
-                {p.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("") || "—"}
+                {p.name.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]?.toUpperCase() ?? "").join("") || "–"}
               </div>
             )}
             <div className="min-w-0">

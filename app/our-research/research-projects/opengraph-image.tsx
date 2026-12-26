@@ -9,6 +9,6 @@ export default function Image() {
   return ogCard({
     eyebrow:  "Projects",
     title:    "Research Projects",
-    subtitle: "Applied research with organisations across divisions, departments and sectors.",
+    subtitle: "Applied research with organizations across divisions, departments and sectors.",
   })
 }

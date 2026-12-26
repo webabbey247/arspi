@@ -7,7 +7,7 @@ import { useDeviceSessions } from "./useDeviceSessions"
  *  enough that "12 days ago" stops being useful. */
 function fmtWhen(iso: string) {
   const then = new Date(iso)
-  if (Number.isNaN(then.getTime())) return "—"
+  if (Number.isNaN(then.getTime())) return "–"
   const mins = Math.round((Date.now() - then.getTime()) / 60000)
   if (mins < 1)    return "just now"
   if (mins < 60)   return `${mins} min ago`
@@ -46,7 +46,7 @@ export function SessionsCard() {
           <pre className="mt-2.5 overflow-x-auto rounded-[9px] bg-[#F5F6FB] px-3 py-2.5 text-[12px] leading-relaxed text-[#171C35]">
 npm run db:exec -- prisma/manual-migrations/add_user_sessions.sql{"\n"}npx prisma generate</pre>
           <p className="mt-2.5 text-[12.5px] text-[#8A90A6]">
-            Signing in still works meanwhile — session records are written only when the table exists.
+            Signing in still works meanwhile. Session records are written only when the table exists.
           </p>
         </div>
       ) : (

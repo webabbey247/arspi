@@ -27,7 +27,7 @@ const faqsSchema = z.object({
   faqs: z.array(z.object({
     q: z.string().describe("The question, phrased the way a prospective learner would ask it"),
     a: z.string().describe(
-      "A direct answer in two to four sentences. Plain prose — no bullet points, no headings, " +
+      "A direct answer in two to four sentences. Plain prose: no bullet points, no headings, " +
       "no markdown. It is rendered as text inside an accordion."
     ),
   })).min(4).max(8),
@@ -63,7 +63,7 @@ export async function POST(req: NextRequest) {
   const input = parsed.data
 
   const context = [
-    `Programme: "${input.title}"`,
+    `Program: "${input.title}"`,
     input.level    && `Level: ${input.level}`,
     input.format   && `Format: ${input.format}`,
     input.duration && `Duration: ${input.duration}`,
@@ -76,7 +76,7 @@ export async function POST(req: NextRequest) {
 
   const existing = (input.existing ?? []).filter(f => f.q.trim())
   const existingBlock = existing.length
-    ? `\nFAQs already written — cover different ground, do not restate these:\n` +
+    ? `\nFAQs already written. Cover different ground, do not restate these:\n` +
       existing.map(f => `- ${f.q}`).join("\n") + "\n"
     : ""
 
@@ -88,15 +88,15 @@ export async function POST(req: NextRequest) {
       maxTokens:  2000,
       effort:     "medium",
       system:
-        `${HOUSE_STYLE} You write the FAQ section of a programme page. Answer only from the ` +
-        `details given. If something is not stated — a start date, an accreditation, a refund ` +
-        `policy, an employment outcome — do not invent it, and do not write a question that ` +
+        `${HOUSE_STYLE} You write the FAQ section of a program page. Answer only from the ` +
+        `details given. If something is not stated, such as a start date, an accreditation, a refund ` +
+        `policy or an employment outcome, do not invent it, and do not write a question that ` +
         `would need it. Prefer the questions a prospective learner actually hesitates over: ` +
         `prior knowledge needed, time commitment, what they leave with, how it is assessed.`,
       user:
         `${context}\n${existingBlock}` +
         (input.notes ? `\nAdditional instruction from the administrator: ${input.notes}\n` : "") +
-        `\nWrite the FAQs for this programme.`,
+        `\nWrite the FAQs for this program.`,
     })
 
     return NextResponse.json({

@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
  *  Refused here as well as hidden in the UI. */
 export async function POST() {
   return NextResponse.json(
-    { error: "Instructors can't create programmes. An administrator assigns programmes to you." },
+    { error: "Instructors can't create programs. An administrator assigns programs to you." },
     { status: 403 },
   )
 }

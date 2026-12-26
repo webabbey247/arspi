@@ -3,12 +3,13 @@ import { db } from "@/lib/db"
 import { collectLessonIds, collectQuizBlocksByLesson } from "@/services/lesson-progress.service"
 import { collectAssignments } from "@/services/assignment.service"
 import { personName } from "@/lib/person"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 export type LearnerProgress = {
   userId: string
   name: string
   email: string
-  status: "ACTIVE" | "COMPLETED" | "DROPPED"
+  status: EnrollmentStatus
   enrolledAt: string
   completedAt: string | null
   lessons:     { done: number; total: number; pct: number }

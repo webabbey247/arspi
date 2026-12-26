@@ -8,6 +8,9 @@ import {
 import { getFinishStates } from "@/services/finish-state.service"
 import { estimateLessonMinutes, curriculumMinutes } from "@/lib/lesson-duration"
 import { programHref } from "@/lib/finish-state"
+import { submissionBlock } from "@/lib/curriculum-progress"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
+import { CANCELLABLE_STATUSES } from "@/lib/enrollment-status"
 
 /**
  * Everything the learner's course home shows, built from the programme and
@@ -104,6 +107,8 @@ export type CourseHomeData = {
   }
   certificate: { verifyCode: string } | null
   completed:   boolean
+  /** The learner may still cancel (and, if eligible, withdraw). */
+  cancellable: boolean
 }
 
 type Lesson = CurriculumLesson & { blocks?: AssignmentLike[] | null }
@@ -116,13 +121,12 @@ function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.filter((v): v is string => typeof v === "string" && v.trim() !== "") : []
 }
 
-function assignmentOf(lesson: Lesson): AssignmentLike | null {
-  return (lesson.blocks ?? []).find(b => b?.type === "assignment" && !!b.id && (b.submissionType ?? "none") !== "none") ?? null
-}
+const assignmentOf = (lesson: Lesson): AssignmentLike | null => submissionBlock(lesson)
 
 export type CourseHomeResult =
   | { ok: true; data: CourseHomeData }
   | { ok: false; reason: "not-found" | "not-enrolled" }
+  | { ok: false; reason: "no-access"; message: string; title: string }
 
 export async function getCourseHome(userId: string, slug: string): Promise<CourseHomeResult> {
   const program = await getProgramBySlug(slug)
@@ -132,6 +136,10 @@ export async function getCourseHome(userId: string, slug: string): Promise<Cours
     where: { userId_courseId: { userId, courseId: program.id } },
   })
   if (!enrollment || enrollment.status === "DROPPED") return { ok: false, reason: "not-enrolled" }
+  // Pending review, declined, cancelled or past the access period.
+  if (!hasCourseAccess(enrollment)) {
+    return { ok: false, reason: "no-access", message: courseAccessError(enrollment)!, title: program.title }
+  }
 
   const [row, submissions, grade, certificate, assessments] = await Promise.all([
     db.lessonProgress.findUnique({ where: { userId_courseId: { userId, courseId: program.id } } }),
@@ -339,6 +347,7 @@ export async function getCourseHome(userId: string, slug: string): Promise<Cours
       cta,
       certificate,
       completed,
+      cancellable: CANCELLABLE_STATUSES.has(enrollment.status),
     },
   }
 }

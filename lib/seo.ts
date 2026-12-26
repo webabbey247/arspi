@@ -13,7 +13,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL ?? "https://www.iarps.c
 export const SITE_NAME = "IARPS Institute"
 
 export const SITE_DESCRIPTION =
-  "Global professional certification programs, research training, software solutions, and institutional consulting for scholars and practitioners worldwide."
+  "Global professional certificate programs, research training, software solutions, and institutional consulting for scholars and practitioners worldwide."
 
 /** Resolves a site-relative path to an absolute URL. Pass-through for anything
  *  already absolute (e.g. an UploadThing CDN image). */

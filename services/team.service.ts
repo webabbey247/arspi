@@ -70,7 +70,7 @@ export async function deleteTeamCategory(id: string): Promise<TeamServiceResult<
 
   const count = existing._count.members
   if (count > 0) {
-    return { success: false, error: `Cannot delete — ${count} team member(s) are assigned to this category.` }
+    return { success: false, error: `Cannot delete: ${count} team member(s) are assigned to this category.` }
   }
   await db.teamCategory.delete({ where: { id } })
   bumpTeamPublicCache()

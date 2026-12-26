@@ -565,7 +565,7 @@ function ProjectDrawer({
             <FieldError msg={errors.title?.message} />
           </Field>
 
-          <Field label="Slug" hint="auto-generated — read only">
+          <Field label="Slug" hint="auto-generated, read only">
             <input {...register("slug")} readOnly className={`${inputCls} bg-[#FAFAFF] text-[#69708A] cursor-default`} />
           </Field>
 
@@ -602,7 +602,7 @@ function ProjectDrawer({
             </Field>
             <Field label="Division">
               <select {...register("divisionId")} className={inputCls}>
-                <option value="">— None —</option>
+                <option value="">None</option>
                 {divisions.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
               </select>
             </Field>
@@ -610,7 +610,7 @@ function ProjectDrawer({
 
           <Field label="Department">
             <select {...register("departmentId")} className={inputCls}>
-              <option value="">— None —</option>
+              <option value="">None</option>
               {departments.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
             </select>
           </Field>
@@ -624,7 +624,7 @@ function ProjectDrawer({
                   options={services}
                   selected={field.value ?? []}
                   onChange={field.onChange}
-                  emptyLabel="No services defined yet — add some on the Services tab."
+                  emptyLabel="No services defined yet. Add some on the Services tab."
                 />
               )}
             />
@@ -1114,7 +1114,7 @@ export default function AdminProjectsPage() {
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
       <AdminPageHeader
         title="Research Projects"
-        description="Projects and the taxonomy that organises them — divisions, departments and services."
+        description="Projects and the taxonomy that organizes them: divisions, departments and services."
         actions={
           <button
             onClick={cta.onClick}
@@ -1143,7 +1143,7 @@ export default function AdminProjectsPage() {
           <StatTile
             label="Clients" value={projStats.clients} loading={loading}
             motif="waves" accent="text-sky-600"
-            hint="Distinct organisations"
+            hint="Distinct organizations"
             tone="bg-sky-50 text-sky-600"
             icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>}
           />
@@ -1257,14 +1257,14 @@ export default function AdminProjectsPage() {
                     </td>
                     <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{p.client}</td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {p.division ? <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{p.division.name}</span> : <span className="text-[#8A90A6]">—</span>}
+                      {p.division ? <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{p.division.name}</span> : <span className="text-[#8A90A6]">–</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
-                      {p.department ? <span className="text-[12px] text-[#171C35]">{p.department.name}</span> : <span className="text-[#8A90A6]">—</span>}
+                      {p.department ? <span className="text-[12px] text-[#171C35]">{p.department.name}</span> : <span className="text-[#8A90A6]">–</span>}
                     </td>
                     <td className="px-4 py-3 whitespace-nowrap">
                       {p.services.length === 0 ? (
-                        <span className="text-[#8A90A6]">—</span>
+                        <span className="text-[#8A90A6]">–</span>
                       ) : (
                         <span className="text-[12px] text-[#69708A]" title={p.services.map(s => s.name).join(", ")}>
                           {p.services[0].name}
@@ -1332,12 +1332,12 @@ export default function AdminProjectsPage() {
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Department</dt>
-                    <dd className="text-[#171C35] font-medium truncate">{p.department?.name ?? "—"}</dd>
+                    <dd className="text-[#171C35] font-medium truncate">{p.department?.name ?? "–"}</dd>
                   </div>
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Services</dt>
                     <dd className="text-[#171C35] font-medium truncate" title={p.services.map(s => s.name).join(", ")}>
-                      {p.services.length === 0 ? "—" : (
+                      {p.services.length === 0 ? "–" : (
                         <>
                           {p.services[0].name}
                           {p.services.length > 1 && <span className="text-[#8A90A6]"> +{p.services.length - 1}</span>}

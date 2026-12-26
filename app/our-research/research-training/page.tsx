@@ -32,7 +32,7 @@ research."
             </h2>
           </div>
           <p className="font-body text-[0.9375rem] sm:text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600">
-            Our programmes follow a structured five-phase learning cycle, taking
+            Our programs follow a structured five-phase learning cycle, taking
             participants from foundational concepts through to published outputs
             and real-world application.
           </p>
@@ -118,7 +118,7 @@ research."
               color: "#4A7FD4",
               bg: "#EEF4FF",
               title: "Expert-Led Live Workshops",
-              desc: "All programmes are facilitated by experienced researchers and academics with real-world publishing and consulting credentials. Live sessions combine instruction, Q&A, and practical exercises.",
+              desc: "All programs are facilitated by experienced researchers and academics with real-world publishing and consulting credentials. Live sessions combine instruction, Q&A, and practical exercises.",
               icon: (
                 <>
                   <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
@@ -131,7 +131,7 @@ research."
               color: "#1A9E6A",
               bg: "#EEF4FF",
               title: "Applied Learning with Real Data",
-              desc: "Participants work on real datasets and research scenarios throughout the programme, applying each method immediately to their own research context for maximum relevance.",
+              desc: "Participants work on real datasets and research scenarios throughout the program, applying each method immediately to their own research context for maximum relevance.",
               icon: (
                 <>
                   <rect x="2" y="3" width="20" height="14" rx="2" />
@@ -150,7 +150,7 @@ research."
               color: "#8B5CF6",
               bg: "#EEF4FF",
               title: "Global Cohort & Peer Network",
-              desc: "Learners join a global cohort of researchers from 120+ countries. Peer discussion boards, group projects, and alumni networks create lasting professional connections.",
+              desc: "Learners join a global cohort of researchers. Peer discussion boards, group projects, and alumni networks create lasting professional connections.",
               icon: (
                 <>
                   <circle cx="12" cy="12" r="10" />
@@ -206,7 +206,7 @@ research."
           </h2>
           <p className="font-body text-[0.9375rem] sm:text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-slate-600 max-w-160">
             ARPS Institute focuses on professional, research, and leadership
-            development fields — providing accessible and high-quality training
+            development fields, providing accessible and high-quality training
             across key disciplines worldwide. We do not provide clinical or
             medical training.
           </p>
@@ -266,7 +266,7 @@ research."
               color: "#4A7FD4",
               bg: "rgba(74,127,212,0.12)",
               title: "R Programming for Data Analysis",
-              desc: "Practical introduction to R for researchers — data wrangling, visualisation, statistical modelling, and reproducible research workflows using RMarkdown.",
+              desc: "Practical introduction to R for researchers: data wrangling, visualization, statistical modeling, and reproducible research workflows using RMarkdown.",
               tags: ["R Studio", "ggplot2", "RMarkdown"],
               icon: (
                 <>
@@ -279,8 +279,8 @@ research."
               num: "06",
               color: "#1A9E6A",
               bg: "rgba(26,158,106,0.12)",
-              title: "Power BI for Research Data Visualisation",
-              desc: "Creating interactive dashboards and data stories from research datasets. Covers data modelling, DAX fundamentals, and publishing reports for institutional use.",
+              title: "Power BI for Research Data Visualization",
+              desc: "Creating interactive dashboards and data stories from research datasets. Covers data modeling, DAX fundamentals, and publishing reports for institutional use.",
               tags: ["Dashboards", "DAX", "Data Stories"],
               icon: (
                 <>
@@ -294,7 +294,7 @@ research."
               color: "#C8770A",
               bg: "rgba(200,119,10,0.12)",
               title: "Systematic Literature Review Methods",
-              desc: "Step-by-step guidance on conducting rigorous systematic reviews — protocol development, database searching, PRISMA reporting, and evidence synthesis.",
+              desc: "Step-by-step guidance on conducting rigorous systematic reviews: protocol development, database searching, PRISMA reporting, and evidence synthesis.",
               tags: ["PRISMA", "Evidence Synthesis"],
               icon: (
                 <>
@@ -328,7 +328,7 @@ research."
               color: "#1A9E6A",
               bg: "rgba(26,158,106,0.12)",
               title: "Artificial Intelligence Tools for Research",
-              desc: "Practical use of AI tools — ChatGPT, Perplexity, Elicit, Semantic Scholar — for literature discovery, writing assistance, data analysis, and research productivity.",
+              desc: "Practical use of AI tools such as ChatGPT, Perplexity, Elicit and Semantic Scholar for literature discovery, writing assistance, data analysis, and research productivity.",
               tags: ["AI Literacy", "Prompt Design", "Elicit"],
               icon: (
                 <>
@@ -357,7 +357,7 @@ research."
               color: "#8B5CF6",
               bg: "rgba(139,92,246,0.12)",
               title: "Proposal Development & Thesis Writing",
-              desc: "Structured guidance for developing research proposals, dissertations, and theses — from formulating research questions to defending findings before academic committees.",
+              desc: "Structured guidance for developing research proposals, dissertations, and theses, from formulating research questions to defending findings before academic committees.",
               tags: ["Dissertation", "Research Design"],
               icon: (
                 <>
@@ -373,7 +373,7 @@ research."
               color: "#4A7FD4",
               bg: "rgba(74,127,212,0.12)",
               title: "Qualitative Data Analysis (NVivo / Atlas.ti)",
-              desc: "Hands-on training in computer-assisted qualitative data analysis using NVivo and Atlas.ti — coding, querying, and visualising qualitative datasets for publication.",
+              desc: "Hands-on training in computer-assisted qualitative data analysis using NVivo and Atlas.ti: coding, querying, and visualizing qualitative datasets for publication.",
               tags: ["NVivo", "Atlas.ti", "Coding"],
               icon: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
             },
@@ -382,7 +382,7 @@ research."
               color: "#4A7FD4",
               bg: "rgba(74,127,212,0.12)",
               title: "Training & Consultancy",
-              desc: "Hands-on training in computer-assisted qualitative data analysis using NVivo and Atlas.ti — coding, querying, and visualising qualitative datasets for publication.",
+              desc: "Hands-on training in computer-assisted qualitative data analysis using NVivo and Atlas.ti: coding, querying, and visualizing qualitative datasets for publication.",
               tags: ["NVivo", "Atlas.ti", "Coding"],
               icon: <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />,
             },
@@ -434,8 +434,8 @@ research."
             </h2>
 
             <p className="font-body text-[0.9375rem] sm:text-[1rem] md:text-[1.0625rem] lg:text-[1.125rem] tracking-[-0.01em] leading-[1.65] font-light text-slate-300 max-w-lg mx-auto">
-              Join scholars and professionals from 120+ countries advancing
-              their research skills with ARPS Institute — fully online, at your
+              Join scholars and professionals around the world advancing
+              their research skills with ARPS Institute, fully online, at your
               own pace.
             </p>
           </div>

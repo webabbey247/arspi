@@ -299,7 +299,7 @@ export async function ensureDefaultRubric() {
 export async function rubricUsableBy(rubricId: string, courseId: string) {
   const r = await db.rubric.findUnique({ where: { id: rubricId }, select: { courseId: true, status: true } })
   if (!r) return { ok: false as const, error: "That rubric doesn't exist." }
-  if (r.courseId && r.courseId !== courseId) return { ok: false as const, error: "That rubric belongs to another programme." }
+  if (r.courseId && r.courseId !== courseId) return { ok: false as const, error: "That rubric belongs to another program." }
   if (r.status === "ARCHIVED") return { ok: false as const, error: "That rubric is archived." }
   return { ok: true as const }
 }

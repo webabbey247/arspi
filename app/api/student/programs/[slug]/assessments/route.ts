@@ -6,6 +6,7 @@ import { attemptBlockFor, parseQuestions, parseRubric } from "@/services/assessm
 import { collectAssignments, isMarkedAssignment } from "@/services/assignment.service"
 import { getCurrentVersions, getVersionsById } from "@/services/rubric.service"
 import { learnerPreview, releasedMarks } from "@/services/rubric-marking.service"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 type Context = { params: Promise<{ slug: string }> }
 
@@ -28,7 +29,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
     const enrollment = await db.enrollment.findUnique({
       where: { userId_courseId: { userId: session.sub, courseId: program.id } },
     })
-    if (!enrollment || enrollment.status === "DROPPED") return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
 
     const [assessments, attempts, grade] = await Promise.all([
       db.assessment.findMany({ where: { courseId: program.id }, orderBy: [{ kind: "asc" }, { orderIndex: "asc" }] }),

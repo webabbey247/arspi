@@ -33,14 +33,14 @@ export function LearnerSettings({
           icon={<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>}
           eyebrow="Your record"
           title="How you appear across the platform"
-          note="These details show on your certificates, on discussion posts and to the facilitators of anything you enrol in."
+          note="These details show on your certificates, on discussion posts and to the facilitators of anything you enroll in."
         >
           <dl className="grid grid-cols-2 gap-x-6 gap-y-4 sm:grid-cols-3">
             <Fact label="Full name"    value={dash(fullName)} />
-            <Fact label="Email"        value={profile?.email ?? "—"} />
+            <Fact label="Email"        value={profile?.email ?? "–"} />
             <Fact label="Role"         value={ROLE_LABELS[role]} />
             <Fact label="Job title"    value={dash(profile?.jobTitle)} />
-            <Fact label="Organisation" value={dash(profile?.organisation)} />
+            <Fact label="Organization" value={dash(profile?.organisation)} />
             <Fact label="Language"     value={dash(profile?.language)} />
           </dl>
           {profile?.bio ? (
@@ -57,7 +57,7 @@ export function LearnerSettings({
           note="Receipts, certificates and account notices go here."
         >
           <div className="grid gap-2.5">
-            <ContactTile icon={<MailIcon size={14} />} label="Email" value={profile?.email ?? "—"} />
+            <ContactTile icon={<MailIcon size={14} />} label="Email" value={profile?.email ?? "–"} />
             <ContactTile
               icon={<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.26-1.26a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z"/></svg>}
               label="Phone" value={dash(profile?.phone)}
@@ -65,7 +65,7 @@ export function LearnerSettings({
             <ContactTile
               icon={<PinIcon size={14} />}
               label="Location"
-              value={[profile?.city, profile?.state, profile?.country].filter(Boolean).join(", ") || "—"}
+              value={[profile?.city, profile?.state, profile?.country].filter(Boolean).join(", ") || "–"}
             />
           </div>
         </Section>

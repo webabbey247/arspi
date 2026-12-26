@@ -6,9 +6,10 @@ import { getProgramsForListing, PROGRAMS_PUBLIC_TAG, type CourseLevel } from "@/
 import { getWorkshops } from "@/services/workshop.service"
 import { computeDurationHours, normalizeFacilitators } from "@/lib/workshop-helpers"
 import { getInsightsForListing, INSIGHTS_PUBLIC_TAG, type InsightListingRow } from "@/services/insight.service"
-import { OFFICES_PUBLIC_TAG, PUBLIC_REVALIDATE_SECONDS, SITE_SETTINGS_TAG, WORKSHOPS_PUBLIC_TAG } from "@/lib/public-cache"
+import { OFFICES_PUBLIC_TAG, PUBLIC_REVALIDATE_SECONDS, SITE_SETTINGS_TAG, TEAM_PUBLIC_TAG, WORKSHOPS_PUBLIC_TAG } from "@/lib/public-cache"
 import { getGlobalOffices } from "@/services/global-office.service"
 import { getContactDetails } from "@/services/site-settings.service"
+import { getPublicTeamData } from "@/services/team.service"
 import { sanitizeHtml } from "@/lib/sanitize"
 import { getProjectsForListing, PROJECTS_PUBLIC_TAG } from "@/services/project.service"
 import { fmtProjectPeriod, PROJECT_STORY, STORY_EXCERPT_MAX } from "@/lib/project-story"
@@ -212,3 +213,12 @@ export const getPublicCaseStudies = unstable_cache(async () => {
     })),
   }))
 }, ["case-studies-v5"], { tags: [PROJECTS_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS })
+
+// ── Team ─────────────────────────────────────────────────────────────────────
+
+/** Every team category with its members, in page order: the Team page (via
+ *  /api/team/public) and the About page's leadership cards. Cleared on any
+ *  team member or category write. */
+export const getPublicTeam = unstable_cache(() => getPublicTeamData(), ["team-public-v2"], {
+  tags: [TEAM_PUBLIC_TAG], revalidate: PUBLIC_REVALIDATE_SECONDS,
+})

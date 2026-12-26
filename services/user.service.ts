@@ -1,6 +1,6 @@
 import { db } from "@/lib/db"
 import { Role, UserStatus } from "@prisma/client"
-import { revokeOtherSessions } from "@/services/session.service"
+import { revokeAllSessions } from "@/services/session.service"
 import { hashPassword } from "@/lib/password-hash"
 
 export type { Role, UserStatus }
@@ -191,6 +191,10 @@ export async function updateUser(
     },
   })
 
+  // A disabled account is signed out everywhere; turning it back on later
+  // doesn't revive the old logins.
+  if (input.status === "DISABLED") await revokeAllSessions(id)
+
   return { success: true, data: user }
 }
 
@@ -205,7 +209,7 @@ export async function adminSetPassword(
   await db.user.update({ where: { id }, data: { password: hashed } })
   // An admin resetting someone's password (usually because the account may be
   // compromised) signs that user out everywhere.
-  await revokeOtherSessions(id, null)
+  await revokeAllSessions(id)
 
   return { success: true, data: null }
 }

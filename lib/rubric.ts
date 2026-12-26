@@ -296,7 +296,7 @@ function crit(
 /** The generic analytic rubric for a written assignment (ARPS build guide, Part A). */
 export const GENERIC_WRITTEN_RUBRIC: RubricContent = {
   title:       "Generic Analytic Rubric for a Written Assignment",
-  description: "Five general criteria that work for essays, reports, case analyses and reflective pieces in any programme.",
+  description: "Five general criteria that work for essays, reports, case analyses and reflective pieces in any program.",
   type:        "ANALYTIC",
   totalPoints: 100,
   passMark:    50,
@@ -311,9 +311,9 @@ export const GENERIC_WRITTEN_RUBRIC: RubricContent = {
       [0, 14,  "Concepts are missing, misunderstood or only copied without explanation."],
     ]),
     crit("analysis", "Analysis and critical thinking", 25, [
-      [23, 25, "Goes beyond description; weighs alternatives, questions assumptions and reaches well-supported judgements."],
-      [19, 22, "Some genuine analysis and comparison; judgements are reasonable but not always fully argued."],
-      [15, 18, "Mostly descriptive; analysis is brief or uneven and judgements are asserted rather than argued."],
+      [23, 25, "Goes beyond description; weighs alternatives, questions assumptions and reaches well-supported judgments."],
+      [19, 22, "Some genuine analysis and comparison; judgments are reasonable but not always fully argued."],
+      [15, 18, "Mostly descriptive; analysis is brief or uneven and judgments are asserted rather than argued."],
       [0, 14,  "Little or no analysis; work restates information without interpretation."],
     ]),
     crit("evidence", "Use of evidence and sources", 20, [
@@ -328,7 +328,7 @@ export const GENERIC_WRITTEN_RUBRIC: RubricContent = {
       [9, 10,  "Makes a link to practice, but it is general or only partly worked out."],
       [0, 8,   "No meaningful link to practice or the learner's own context."],
     ]),
-    crit("organisation", "Organisation and clarity", 15, [
+    crit("organisation", "Organization and clarity", 15, [
       [14, 15, "Logical structure, clear headings and paragraphs, fluent writing; meets the word range and brief."],
       [11, 13, "Clear structure with minor lapses in flow or expression; meets the brief."],
       [9, 10,  "Structure is hard to follow in places; frequent writing errors; partly meets the brief."],

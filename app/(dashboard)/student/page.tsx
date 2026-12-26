@@ -13,6 +13,7 @@ import { TickProgress } from "@/components/ui/TickProgress"
 import NotificationBanner from "@/components/notifications/NotificationBanner"
 import { finishView, type FinishInfo } from "@/lib/finish-state"
 import { fmtDate } from "@/lib/format"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 
 // ── Types (mirrors /api/student/dashboard) ──────────────────────────────────
 
@@ -36,7 +37,7 @@ type ActivityRow = { id: string; kind: ActivityKind; title: string; href: string
 type ProgressRow = {
   id: string; title: string; slug: string
   completedLessons: number; totalLessons: number
-  status: "ACTIVE" | "COMPLETED" | "DROPPED"; lastTouchedAt: string
+  status: EnrollmentStatus; lastTouchedAt: string
   finish: FinishInfo
 }
 
@@ -198,7 +199,7 @@ function ProgressPanel({ lessons, rows }: { lessons: { completed: number; total:
       <div className="px-5 py-4 border-b border-[#F0EFFA] flex items-center justify-between gap-3">
         <div>
           <h2 className="text-[14px] font-bold text-[#171C35]">Your progress</h2>
-          <p className="text-[12px] font-bold text-[#8A90A6] mt-0.5">How far you are through each programme</p>
+          <p className="text-[12px] font-bold text-[#8A90A6] mt-0.5">How far you are through each program</p>
         </div>
         <Link href="/student/programs" className="shrink-0 text-[14px] font-bold text-[#6655DF] hover:text-[#2C2368] transition-colors no-underline">
           See all
@@ -211,7 +212,7 @@ function ProgressPanel({ lessons, rows }: { lessons: { completed: number; total:
           {[
             { label: "Lessons done", value: lessons.completed },
             { label: "Lessons left",  value: Math.max(0, lessons.total - lessons.completed) },
-            { label: "Programmes",    value: rows.length },
+            { label: "Programs",    value: rows.length },
           ].map(s => (
             <div key={s.label} className="rounded-[12px] bg-[#FAFAFF] border border-[#F0EFFA] px-3 py-2.5 text-center sm:text-left">
               <p className="text-[20px] font-extrabold text-[#171C35] leading-none">{s.value}</p>
@@ -483,7 +484,7 @@ const StudentDashboardPage = () => {
         </h1>
         <p className="text-[#69708A] text-[15px] mt-1.5 max-w-180">
           {stats.programs.active > 0
-            ? `You have ${stats.programs.active} programme${stats.programs.active === 1 ? "" : "s"} on the go. Here's where you left things.`
+            ? `You have ${stats.programs.active} program${stats.programs.active === 1 ? "" : "s"} on the go. Here's where you left things.`
             : "Here's an overview of your learning."}
         </p>
       </div>
@@ -493,7 +494,7 @@ const StudentDashboardPage = () => {
       {/* Stats */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 mt-6">
         <StatCard
-          href="/student/programs" label="Programmes enrolled" value={stats.programs.total}
+          href="/student/programs" label="Programs enrolled" value={stats.programs.total}
           icon={<BookOpen className="w-4.5 h-4.5" />} tone="bg-[#EEECFF] text-[#6655DF]"
           sub={stats.programs.thisMonth > 0 ? `${stats.programs.thisMonth} joined this month` : `${stats.programs.completed} completed`}
         />
@@ -511,7 +512,7 @@ const StudentDashboardPage = () => {
         <StatCard
           href="/student/certificates" label="Certificates" value={stats.certificates.total}
           icon={<GraduationCap className="w-4.5 h-4.5" />} tone="bg-emerald-50 text-emerald-600"
-          sub={stats.certificates.thisMonth > 0 ? `${stats.certificates.thisMonth} earned this month` : "Finish a programme to earn one"}
+          sub={stats.certificates.thisMonth > 0 ? `${stats.certificates.thisMonth} earned this month` : "Finish a program to earn one"}
         />
       </div>
 

@@ -22,7 +22,7 @@ function Field({ label, hint, required, error, children }: {
     <div>
       <label className="block text-[12px] font-bold text-[#171C35] mb-1.5">
         {label}{required && <span className="text-rose-500"> *</span>}
-        {hint && <span className="font-normal text-[#8A90A6]"> — {hint}</span>}
+        {hint && <span className="font-normal text-[#8A90A6]">: {hint}</span>}
       </label>
       {children}
       {error && <p className="text-[12px] text-rose-600 mt-1">{error}</p>}
@@ -102,9 +102,9 @@ export default function FacilitatorFormModal({ facilitator, initialName, onSaved
               <p className="text-[12px] text-white/80 mt-0.5">
                 {editing
                   ? facilitator!.programmes > 0
-                    ? `Changes appear on all ${facilitator!.programmes} programme${facilitator!.programmes === 1 ? "" : "s"} that list them.`
-                    : "Not on any programme yet."
-                  : "Saved to the facilitator directory, ready to add to any programme."}
+                    ? `Changes appear on all ${facilitator!.programmes} program${facilitator!.programmes === 1 ? "" : "s"} that list them.`
+                    : "Not on any program yet."
+                  : "Saved to the facilitator directory, ready to add to any program."}
               </p>
             </div>
             <DialogPrimitive.Close asChild>
@@ -132,7 +132,7 @@ export default function FacilitatorFormModal({ facilitator, initialName, onSaved
               <Field label="Biography" required error={errors.bio}>
                 <RichTextEditor value={bio} onChange={setBio} placeholder="Background, expertise and experience…" minHeight={180} />
               </Field>
-              <Field label="Credentials" hint="optional — one per line">
+              <Field label="Credentials" hint="optional, one per line">
                 <textarea value={credentials} onChange={e => setCredentials(e.target.value)} rows={3} maxLength={1000} className={`${inputCls} resize-none`} placeholder={"e.g. PhD Research Methods\n15+ Years Research Practice"} />
               </Field>
             </div>

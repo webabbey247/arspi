@@ -128,8 +128,8 @@ export default function RubricMarker({
     } else if (kind === "project") {
       toast.success(
         d.passed
-          ? `Released — passed at ${d.pct}%.${d.courseCompleted ? " Certificate issued." : ""}`
-          : d.mayResubmit ? `Released at ${d.pct}% — the learner can resubmit.` : `Released — not passed at ${d.pct}%.`,
+          ? `Released: passed at ${d.pct}%.${d.courseCompleted ? " Certificate issued." : ""}`
+          : d.mayResubmit ? `Released at ${d.pct}%. The learner can resubmit.` : `Released: not passed at ${d.pct}%.`,
       )
     } else {
       toast.success(d.status === "RETURNED" ? "Released and returned for revision." : "Released to the learner.")
@@ -147,7 +147,7 @@ export default function RubricMarker({
           <li>Mark each criterion separately; a weakness in one should not lower the score in another.</li>
           <li>Choose the level first, then the score within its range: the top for a secure match, the bottom for a borderline one.</li>
           <li>Write at least one comment per criterion saying what was done well or what to improve next time.</li>
-          <li>If the work does not follow the brief or is far outside the word range, cap Organisation and clarity at Satisfactory.</li>
+          <li>If the work does not follow the brief or is far outside the word range, cap Organization and clarity at Satisfactory.</li>
         </ul>
       </details>
 
@@ -161,7 +161,7 @@ export default function RubricMarker({
             <div className="flex items-start justify-between gap-3 px-3.5 py-2.5 bg-[#FAFAFF] border-b border-[#DFE2ED]" aria-hidden>
               <span className="text-[14px] font-bold text-[#171C35]">{c.title}</span>
               <span className="text-[13px] font-bold text-[#69708A] whitespace-nowrap">
-                {m ? `${m.score} / ${c.maxPoints}` : `— / ${c.maxPoints}`}
+                {m ? `${m.score} / ${c.maxPoints}` : `– / ${c.maxPoints}`}
               </span>
             </div>
 

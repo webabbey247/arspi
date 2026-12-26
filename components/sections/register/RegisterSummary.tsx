@@ -12,7 +12,7 @@ const RegisterSummary = () => {
         Account Created!
       </h2>
       <p className="text-[15px] leading-[1.6] text-[#69708A] max-w-xs mx-auto mb-8">
-        Welcome to ARPS Institute. We&apos;ve sent a verification email — please
+        Welcome to ARPS Institute. We&apos;ve sent a verification email. Please
         confirm it to activate all features. You can start exploring now.
       </p>
 

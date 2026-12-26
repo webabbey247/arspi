@@ -109,7 +109,7 @@ const ResearchProjectsPage = () => {
         captionTextOne="Evidence-led "
         highlightText="Projects."
         captionTextTwo="Real-World Impact."
-        description="Explore the research, evaluation, and policy projects we deliver in partnership with foundations, governments, and civil society organisations across the United States and beyond."
+        description="Explore the research, evaluation, and policy projects we deliver in partnership with foundations, governments, and civil society organizations across the United States and beyond."
         pageType=""
         imageUrl="/images/about-arps.webp"
       />
@@ -240,7 +240,7 @@ const ResearchProjectsPage = () => {
                             </div>
                           ) : (
                             <div className="w-8 h-8 rounded-full bg-[#0474C4] text-white font-body text-[0.8125rem] font-medium flex items-center justify-center shrink-0">
-                              {initials || "—"}
+                              {initials || "–"}
                             </div>
                           )}
                           <span className="font-body text-[0.8125rem] font-normal text-slate-600 truncate">
@@ -285,7 +285,7 @@ const ResearchProjectsPage = () => {
                   {projects.length === 0 ? "No projects available" : "No projects match your filters"}
                 </p>
                 <p className="font-body text-[0.75rem] sm:text-[0.8125rem] text-slate-500">
-                  {hasActiveFilter ? "Try clearing some filters to see more results." : "Check back soon — new projects are added regularly."}
+                  {hasActiveFilter ? "Try clearing some filters to see more results." : "Check back soon. New projects are added regularly."}
                 </p>
               </div>
             )}

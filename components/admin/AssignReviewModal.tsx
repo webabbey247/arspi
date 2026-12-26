@@ -67,7 +67,7 @@ export default function AssignReviewModal({
     })
     const d = await res.json().catch(() => ({}))
     setSaving(false)
-    if (!res.ok) return toast.error(d.error ?? "Could not assign the programme.")
+    if (!res.ok) return toast.error(d.error ?? "Could not assign the program.")
     toast.success(`Assigned to ${d.instructorName}. They've been notified.`)
     onDone()
     onClose()
@@ -79,7 +79,7 @@ export default function AssignReviewModal({
         <div className="bg-[linear-gradient(135deg,#241C61,#6756DF)] px-5 py-4 flex items-start justify-between gap-4 shrink-0">
           <div className="min-w-0">
             <h2 id="assign-title" className="text-[16px] font-extrabold text-white">
-              {program.instructorId ? "Reassign programme" : "Assign for review"}
+              {program.instructorId ? "Reassign program" : "Assign for review"}
             </h2>
             <p className="text-[12px] text-white/75 mt-0.5 truncate">{program.title}</p>
           </div>
@@ -90,7 +90,7 @@ export default function AssignReviewModal({
 
         <div className="px-5 pt-4 pb-2 shrink-0">
           <p className="text-[13px] text-[#69708A] mb-3">
-            The instructor reviews and edits the programme, submits it for your approval, and grades its learners.
+            The instructor reviews and edits the program, submits it for your approval, and grades its learners.
           </p>
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-[#8A90A6]" />
@@ -135,7 +135,7 @@ export default function AssignReviewModal({
                         {u.id === program.instructorId && <span className="ml-2 text-[11px] font-bold text-[#6655DF]">current</span>}
                       </span>
                       <span className="block text-[12px] text-[#8A90A6] truncate">
-                        {u.email} · {u._count.taughtCourses} programme{u._count.taughtCourses === 1 ? "" : "s"}
+                        {u.email} · {u._count.taughtCourses} program{u._count.taughtCourses === 1 ? "" : "s"}
                         {u.invitePending && " · invite pending"}
                       </span>
                     </span>

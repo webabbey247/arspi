@@ -23,6 +23,7 @@ import { slugify } from "@/lib/slug"
 import { inputCls } from "@/components/admin/AdminKit"
 import ImageUploadField from "@/components/ui/ImageUploadField"
 import { AuthoringTools, Category, ClassificationRow, CourseLevel, CurriculumEditor, EMPTY_FORM, FaqEditor, FaqItem, Field, FieldError, LessonFocus, PAYMENT_TYPE_OPTIONS, PRICING_OPTIONS, ProgramFormValues, RichTextEditor, StepIndicator, StringListEditor, Toggle, inRange, pct } from "@/components/programs/editor/parts"
+import { DEFAULT_ENTRY_REQUIREMENTS } from "@/lib/enrollment-access"
 
 
 
@@ -38,7 +39,7 @@ const MANUAL_END_DATE_FORMATS = new Set(["Live Online"])
 export const STEPS = [
   { label: "Basic Info",   desc: "Title, pricing & schedule"    },
   { label: "Objectives",   desc: "Outcomes & target audience"   },
-  { label: "Curriculum",   desc: "Programme outline"            },
+  { label: "Curriculum",   desc: "Program outline"            },
   { label: "Grading",      desc: "Marks, pass marks & attempts" },
   { label: "Facilitators", desc: "Who is credited on the page"  },
   { label: "FAQs",         desc: "Frequently asked questions"   },
@@ -53,13 +54,14 @@ export const programSchema = yup.object({
   pricing:     yup.string().oneOf(["free", "paid"], "Invalid pricing").required("Pricing is required"),
   paymentType: yup.string().when("pricing", {
     is:   "paid",
-    then: s => s.required("Payment type is required for paid programmes"),
+    then: s => s.required("Payment type is required for paid programs"),
   }),
   price:       yup.string(),
   level:       yup.string().oneOf(["BEGINNER", "INTERMEDIATE", "ADVANCED"], "Invalid level").required("Level is required"),
   categoryId:  yup.string().required("Category is required"),
   tagline:     yup.string().max(500, "Tagline is too long").required("Tagline is required"),
   featured:    yup.boolean().required(),
+  manualReview: yup.boolean().required(),
   predefinedAnalytics: yup.boolean().required(),
 
   format:      yup.string(),
@@ -83,6 +85,7 @@ export const programSchema = yup.object({
 
   // Step 2
   overview:           yup.string(),
+  entryRequirements:  yup.string().trim().required("Entry requirements are required").max(1000, "Keep the entry requirements under 1,000 characters"),
   outlineIntro:       yup.string().max(5000, "Keep the outline introduction under 5,000 characters"),
   welcomeNote:        yup.string().max(20000, "The welcome note is too long"),
   targetAudience:     yup.array(yup.string().default("")).min(1, "Add at least one target audience entry"),
@@ -147,8 +150,8 @@ export const programSchema = yup.object({
 })
 
 export const STEP_FIELDS: Record<number, (keyof ProgramFormValues)[]> = {
-  1: ["title", "slug", "excerpt", "thumbnail", "pricing", "paymentType", "price", "level", "categoryId", "tagline", "featured", "durationWeeks", "hoursPerWeek", "predefinedAnalytics", "rating", "reviewCount", "enrolledCount", "countriesCount", "welcomeNote"],
-  2: ["overview", "targetAudience", "learningObjectives", "whatIsIncluded"],
+  1: ["title", "slug", "excerpt", "thumbnail", "pricing", "paymentType", "price", "level", "categoryId", "tagline", "featured", "manualReview", "durationWeeks", "hoursPerWeek", "predefinedAnalytics", "rating", "reviewCount", "enrolledCount", "countriesCount", "welcomeNote"],
+  2: ["overview", "entryRequirements", "targetAudience", "learningObjectives", "whatIsIncluded"],
   3: ["outlineIntro", "curriculum"],
   4: ["gradingEnabled", "quizWeight", "projectWeight", "passMark", "componentPassMark", "maxQuizAttempts", "attemptCooldownHours", "maxProjectResubmissions"],
   5: ["facilitators"],
@@ -249,7 +252,7 @@ export function RegenerateFaqsButton({
       // there is.
       onClick={() => (written.length ? setConfirming(true) : run())}
       disabled={!context.title.trim()}
-      title={context.title.trim() ? undefined : "Add a programme title first"}
+      title={context.title.trim() ? undefined : "Add a program title first"}
       className="flex items-center gap-1 text-[11px] font-bold text-[#6655DF] hover:text-[#2C2368] uppercase tracking-[0.4px] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
     >
       <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M21 2v6h-6"/><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M3 22v-6h6"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/></svg>
@@ -298,6 +301,7 @@ export function ProgramModalInner({
     categoryId:  program.categoryId  ?? "",
     tagline:     program.tagline     ?? "",
     featured:    program.featured,
+    manualReview: program.manualReview ?? false,
     predefinedAnalytics: program.predefinedAnalytics ?? false,
     format:         program.format         ?? "",
     duration:       program.duration       ?? "",
@@ -321,6 +325,7 @@ export function ProgramModalInner({
     attemptCooldownHours:    String(program.attemptCooldownHours    ?? 24),
     maxProjectResubmissions: String(program.maxProjectResubmissions ?? 2),
     overview:           program.overview ?? "",
+    entryRequirements:  program.entryRequirements ?? DEFAULT_ENTRY_REQUIREMENTS,
     outlineIntro:       program.outlineIntro ?? "",
     welcomeNote:        program.welcomeNote ?? "",
     targetAudience:     Array.isArray(program.targetAudience)     ? (program.targetAudience as string[])     : [],
@@ -466,7 +471,7 @@ export function ProgramModalInner({
             {program ? program.title : "Create Program"}
           </h2>
           <p className="text-[12px] text-white/80 mt-1">
-            {aiGenerated ? "AI-generated — review every field, then upload a cover image and save." : STEPS[step - 1].desc}
+            {aiGenerated ? "AI-generated. Review every field, then upload a cover image and save." : STEPS[step - 1].desc}
           </p>
         </div>
 
@@ -494,10 +499,10 @@ export function ProgramModalInner({
               <FieldError msg={errors.thumbnail?.message} />
             </Field>
             <Field label="Title" required>
-              <input autoFocus {...register("title")} className={inputCls} placeholder="e.g. Policy Leadership Programme" />
+              <input autoFocus {...register("title")} className={inputCls} placeholder="e.g. Policy Leadership Program" />
               <FieldError msg={errors.title?.message} />
             </Field>
-            <Field label="Slug" required hint="auto-generated from title — read only">
+            <Field label="Slug" required hint="auto-generated from title, read only">
               <input
                 {...register("slug")}
                 readOnly
@@ -510,7 +515,7 @@ export function ProgramModalInner({
               <FieldError msg={errors.tagline?.message} />
             </Field>
             <Field label="Excerpt / Summary" required hint="Short note shown on listing cards">
-              <textarea {...register("excerpt")} rows={3} className={inputCls} placeholder="A concise summary of this programme…" />
+              <textarea {...register("excerpt")} rows={3} className={inputCls} placeholder="A concise summary of this program…" />
               <FieldError msg={errors.excerpt?.message} />
             </Field>
             <Field label="Welcome note" hint="Optional. Shown to enrolled learners at the top of their course home.">
@@ -547,7 +552,7 @@ export function ProgramModalInner({
                     control={control} name="paymentType"
                     render={({ field }) => (
                       <SearchableSelect
-                        label="Payment type" placeholder="— Select —" searchPlaceholder="Search payment types"
+                        label="Payment type" placeholder="Select" searchPlaceholder="Search payment types"
                         options={PAYMENT_TYPE_OPTIONS}
                         value={field.value ?? ""} onChange={field.onChange}
                         invalid={!!errors.paymentType}
@@ -565,18 +570,18 @@ export function ProgramModalInner({
 
             {/* Duration — stored as display text ("7 weeks (8 to 10 hours per week)") */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label="Duration (weeks)" required hint="How long the programme runs">
+              <Field label="Duration (weeks)" required hint="How long the program runs">
                 <input type="number" min={1} max={MAX_DURATION_WEEKS} step={1} inputMode="numeric" {...register("durationWeeks")} className={inputCls} placeholder="e.g. 7" />
                 <FieldError msg={errors.durationWeeks?.message} />
               </Field>
-              <Field label="Study time per week" hint="optional — hours, e.g. 8 to 10">
+              <Field label="Study time per week" hint="optional: hours, e.g. 8 to 10">
                 <input {...register("hoursPerWeek")} className={inputCls} placeholder="e.g. 8 to 10" />
                 <FieldError msg={errors.hoursPerWeek?.message} />
               </Field>
             </div>
             {watchedDurationText && (
               <p className="text-[12px] text-[#69708A] -mt-1">
-                Shown on the programme page as <span className="font-bold text-[#171C35]">{watchedDurationText}</span>
+                Shown on the program page as <span className="font-bold text-[#171C35]">{watchedDurationText}</span>
               </p>
             )}
 
@@ -591,7 +596,15 @@ export function ProgramModalInner({
                 control={control}
                 render={({ field }) => <Toggle label="Predefined Analytics" checked={!!field.value} onChange={field.onChange} />}
               />
+              <Controller
+                name="manualReview"
+                control={control}
+                render={({ field }) => <Toggle label="Review each enrollment" checked={!!field.value} onChange={field.onChange} />}
+              />
             </div>
+            <p className="text-[12px] text-[#69708A] -mt-2">
+              With enrollment review on, the course stays closed until an administrator approves each enrollment under Enrollments. Off approves automatically.
+            </p>
 
             {watchedPredefinedAnalytics && <>
               {/* Metrics (admin-only) */}
@@ -635,10 +648,14 @@ export function ProgramModalInner({
                   <RichTextEditor
                     value={field.value ?? ""}
                     onChange={field.onChange}
-                    placeholder="A short overview of what this programme is about…"
+                    placeholder="A short overview of what this program is about…"
                   />
                 )}
               />
+            </Field>
+            <Field label="Entry requirements" required hint="Shown beside the price and on the enrollment page. Learners confirm they meet them before paying.">
+              <textarea {...register("entryRequirements")} rows={3} className={inputCls} />
+              <FieldError msg={errors.entryRequirements?.message} />
             </Field>
             <Field label="Learning Objectives" required>
               <Controller
@@ -648,7 +665,7 @@ export function ProgramModalInner({
                   <StringListEditor
                     items={field.value ?? []}
                     onChange={field.onChange}
-                    placeholder="e.g. Design results-based M&E frameworks aligned to programme logics"
+                    placeholder="e.g. Design results-based M&E frameworks aligned to program logics"
                     addLabel="Add objective"
                   />
                 )}
@@ -693,14 +710,14 @@ export function ProgramModalInner({
           {/* Step 3 — Curriculum */}
           {step === 3 && <>
             <p className="text-[13px] text-[#69708A] leading-relaxed">
-              Build the programme outline. Each module appears as an accordion on the public page.
+              Build the program outline. Each module appears as an accordion on the public page.
             </p>
-            <Field label="Outline introduction" hint="Shown under “Programme Outline” on the public page. Leave empty to use a default sentence based on the number of modules.">
+            <Field label="Outline introduction" hint="Shown under “Program Outline” on the public page. Leave empty to use a default sentence based on the number of modules.">
               <textarea
                 {...register("outlineIntro")}
                 rows={3}
                 className={inputCls}
-                placeholder="e.g. The programme runs over 7 modules. Each combines short videos, worked examples and a practical assignment…"
+                placeholder="e.g. The program runs over 7 modules. Each combines short videos, worked examples and a practical assignment…"
               />
               <FieldError msg={errors.outlineIntro?.message} />
             </Field>
@@ -710,7 +727,7 @@ export function ProgramModalInner({
           {/* Step 4 — Grading */}
           {step === 4 && <>
             <p className="text-[13px] text-[#69708A] leading-relaxed">
-              How this programme is marked. Leave grading off for a programme that is read-only or
+              How this program is marked. Leave grading off for a program that is read-only or
               certificate-on-completion; the settings below then have no effect.
             </p>
 
@@ -721,7 +738,7 @@ export function ProgramModalInner({
                 className="mt-0.5 h-4 w-4 shrink-0 accent-[#6655DF] cursor-pointer"
               />
               <span className="min-w-0">
-                <span className="block text-[13px] font-bold text-[#171C35]">Grade this programme</span>
+                <span className="block text-[13px] font-bold text-[#171C35]">Grade this program</span>
                 <span className="block text-[12px] text-[#69708A] mt-0.5">
                   Computes an overall mark from coursework and the final project, and decides who passes.
                 </span>
@@ -729,7 +746,7 @@ export function ProgramModalInner({
             </label>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <Field label="Coursework weight (%)" hint="Chapter quizzes plus module assignments (when they count — see the Assessments tab)">
+              <Field label="Coursework weight (%)" hint="Chapter quizzes plus module assignments (when they count, see the Assessments tab)">
                 <input type="number" min={0} max={100} {...register("quizWeight")} className={inputCls} />
                 <FieldError msg={errors.quizWeight?.message} />
               </Field>
@@ -776,7 +793,7 @@ export function ProgramModalInner({
           {step === 6 && <>
             <div className="flex items-start justify-between gap-4">
               <p className="text-[13px] text-[#69708A] leading-relaxed">
-                Add frequently asked questions shown in an accordion on the programme page. At least one FAQ is required.
+                Add frequently asked questions shown in an accordion on the program page. At least one FAQ is required.
               </p>
               <span className="shrink-0 pt-0.5">
                 <RegenerateFaqsButton
@@ -796,7 +813,7 @@ export function ProgramModalInner({
                 />
               </span>
             </div>
-            <FaqEditor control={control} register={register} errors={errors} courseTitle={watchedTitle || "this programme"} />
+            <FaqEditor control={control} register={register} errors={errors} courseTitle={watchedTitle || "this program"} />
           </>}
         </div>
 
@@ -934,7 +951,7 @@ export function AiCourseBuilderModal({
               <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9L12 2z"/></svg>
               AI Program Builder
             </div>
-            <p className="text-[12px] text-white/80 mt-0.5">Generate a draft using our programme structure — you review before publishing.</p>
+            <p className="text-[12px] text-white/80 mt-0.5">Generate a draft using our program structure. You review before publishing.</p>
           </div>
           <button type="button" onClick={onClose} className="text-white/70 hover:text-white shrink-0 bg-white/10 hover:bg-white/20 rounded-full w-8 h-8 flex items-center justify-center transition-colors cursor-pointer">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
@@ -982,7 +999,7 @@ export function AiCourseBuilderModal({
                   ))}
                 </div>
               </Field>
-              <Field label="Course Topic" required hint="what should this programme teach?">
+              <Field label="Course Topic" required hint="what should this program teach?">
                 <textarea
                   autoFocus
                   value={topic}
@@ -996,7 +1013,7 @@ export function AiCourseBuilderModal({
               <div className="grid grid-cols-2 gap-3">
                 <Field label="Category" required>
                   <select value={categoryId} onChange={e => setCategoryId(e.target.value)} className={inputCls} required>
-                    {categories.length === 0 && <option value="">— No categories —</option>}
+                    {categories.length === 0 && <option value="">No categories</option>}
                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
                   </select>
                 </Field>
@@ -1008,7 +1025,7 @@ export function AiCourseBuilderModal({
                   </select>
                 </Field>
               </div>
-              <Field label="Duration (weeks)" hint="optional — leave blank and the AI suggests one">
+              <Field label="Duration (weeks)" hint="optional, leave blank and the AI suggests one">
                 <input
                   type="number" min={1} max={MAX_DURATION_WEEKS} step={1} inputMode="numeric"
                   value={aiWeeks}
@@ -1030,7 +1047,7 @@ export function AiCourseBuilderModal({
                 <div className="min-w-0">
                   <p className="text-[12.5px] font-semibold text-[#171C35]">Generate a cover image</p>
                   <p className="text-[11.5px] text-[#8A90A6] mt-0.5">
-                    A cover is required before the programme can be saved — you can replace it in review.
+                    A cover is required before the program can be saved. You can replace it in review.
                   </p>
                 </div>
                 <Toggle label="" checked={withCover} onChange={setWithCover} />

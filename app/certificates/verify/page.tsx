@@ -1,11 +1,11 @@
 import type { Metadata } from "next"
 import { redirect } from "next/navigation"
 import { parseCertificateRef, verifyPath, VERIFY_HOME } from "@/lib/certificate-ref"
-import { SITE_NAME, absoluteUrl } from "@/lib/seo"
+import { absoluteUrl } from "@/lib/seo"
 import VerifyForm from "./VerifyForm"
 
 export const metadata: Metadata = {
-  title: `Verify a Certificate · ${SITE_NAME}`,
+  title: "Verify a Certificate",
   description: "Check that an ARPS Institute certificate is genuine. Enter the certificate number printed on it.",
   alternates: { canonical: absoluteUrl(VERIFY_HOME) },
 }

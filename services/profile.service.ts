@@ -1,6 +1,8 @@
 import { db } from "@/lib/db"
 import type { ProfileInfoInput } from "@/lib/validators/onboarding"
 import { hashPassword, verifyPassword } from "@/lib/password-hash"
+import { recordMarketingChoice } from "@/services/consent.service"
+import { revokeAllSessions } from "@/services/session.service"
 
 export type AccountProfile = {
   email:        string
@@ -127,7 +129,7 @@ export async function getAccountProfile(userId: string): Promise<AccountProfile 
     dateOfBirth:  user.profile?.dateOfBirth?.toISOString() ?? null,
     language:     user.profile?.language     ?? null,
     timezone:     user.profile?.timezone     ?? null,
-    emailOptIn:   user.profile?.emailOptIn   ?? true,
+    emailOptIn:   user.profile?.emailOptIn   ?? false,
 
     role:          user.role,
     status:        user.status,
@@ -141,8 +143,15 @@ export async function updateAccountProfile(
   userId: string,
   input:  AccountUpdateInput,
 ): Promise<AccountServiceResult<AccountProfile>> {
-  const existing = await db.user.findUnique({ where: { id: userId }, select: { id: true } })
+  const existing = await db.user.findUnique({
+    where: { id: userId }, select: { id: true, profile: { select: { emailOptIn: true } } },
+  })
   if (!existing) return { success: false, error: "User not found." }
+
+  // A changed marketing choice is a new consent answer: keep the record.
+  if (input.emailOptIn !== undefined && input.emailOptIn !== (existing.profile?.emailOptIn ?? false)) {
+    await recordMarketingChoice(userId, input.emailOptIn)
+  }
 
   await db.profile.upsert({
     where:  { userId },
@@ -184,5 +193,6 @@ export async function disableOwnAccount(userId: string): Promise<AccountServiceR
   if (!user) return { success: false, error: "User not found." }
 
   await db.user.update({ where: { id: userId }, data: { status: "DISABLED" } })
+  await revokeAllSessions(userId)
   return { success: true, data: null }
 }

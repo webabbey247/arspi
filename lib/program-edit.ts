@@ -60,6 +60,7 @@ export const instructorProgramSchema = z.object({
   countriesCount: z.number().int().min(0).nullable().optional(),
   overview:           z.string().nullable().optional(),
   outlineIntro:       z.string().max(5000).nullable().optional(),
+  entryRequirements:  z.string().trim().min(1).max(1000).optional(),
   /** Course-home welcome (rich text). The editor suggests 150 to 300 words. */
   welcomeNote:        z.string().max(20000).nullable().optional(),
   targetAudience:     z.array(z.string()).nullable().optional(),

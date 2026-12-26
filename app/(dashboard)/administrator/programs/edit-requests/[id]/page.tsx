@@ -34,7 +34,7 @@ type Review = {
 
 const fmt = (d: string | null) => d
   ? new Date(d).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })
-  : "—"
+  : "–"
 
 // ── Diff rendering ───────────────────────────────────────────────────────────
 
@@ -158,17 +158,17 @@ type Decision = "approve" | "changes" | "reject"
 const DECISION_COPY: Record<Decision, { title: string; body: string; button: string; noteLabel: string; required: boolean }> = {
   approve: {
     title: "Approve and publish these changes",
-    body: "The live programme is replaced with the proposed version straight away, and the public page refreshes. The instructor is notified.",
+    body: "The live program is replaced with the proposed version straight away, and the public page refreshes. The instructor is notified.",
     button: "Approve", noteLabel: "Note to the instructor (optional)", required: false,
   },
   changes: {
     title: "Request changes",
-    body: "The request goes back to the instructor to edit and resubmit. The live programme stays as it is.",
+    body: "The request goes back to the instructor to edit and resubmit. The live program stays as it is.",
     button: "Send back", noteLabel: "What should they change?", required: true,
   },
   reject: {
     title: "Reject this edit",
-    body: "The request is closed and the live programme stays as it is. The instructor can start a new request later.",
+    body: "The request is closed and the live program stays as it is. The instructor can start a new request later.",
     button: "Reject", noteLabel: "Reason", required: true,
   },
 }
@@ -223,7 +223,7 @@ function DecisionDialog({ decision, review, onClose, onDone }: {
           {decision === "approve" && (review.liveChangedSince || staleConfirm) && (
             <label className="flex gap-2 items-start rounded-[10px] border border-amber-200 bg-amber-50 px-3 py-2.5 text-[13px] text-amber-900 cursor-pointer">
               <input type="checkbox" checked={staleConfirm} onChange={e => setStaleConfirm(e.target.checked)} className="mt-0.5 accent-amber-600" />
-              <span>The live programme was changed after this request was started. I understand approving replaces those changes with the proposed version.</span>
+              <span>The live program was changed after this request was started. I understand approving replaces those changes with the proposed version.</span>
             </label>
           )}
           {problems.length > 0 && (
@@ -313,7 +313,7 @@ export default function EditRequestReviewPage() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <AdminButton as="link" variant="secondary" href={`/administrator/programs/${review.course.slug}`}>Open programme</AdminButton>
+          <AdminButton as="link" variant="secondary" href={`/administrator/programs/${review.course.slug}`}>Open program</AdminButton>
           <a href={`/programs/${review.course.slug}`} target="_blank" rel="noopener noreferrer"
             className="inline-flex items-center px-4 py-2 rounded-[10px] text-[14px] font-bold bg-white border border-[#DFE2ED] text-[#69708A] hover:border-[#6655DF] hover:text-[#6655DF]">
             Live page ↗
@@ -338,7 +338,7 @@ export default function EditRequestReviewPage() {
         )}
         {open && review.liveChangedSince && (
           <div className="rounded-[12px] border border-amber-200 bg-amber-50 px-4 py-3 text-[13.5px] text-amber-900" role="status">
-            <span className="font-bold">The live programme changed after this request was started.</span>{" "}
+            <span className="font-bold">The live program changed after this request was started.</span>{" "}
             The comparison below is against the live version now, so it may show changes the instructor didn&apos;t make. Approving replaces the live version with the proposed one.
           </div>
         )}
@@ -349,9 +349,9 @@ export default function EditRequestReviewPage() {
           </div>
         )}
 
-        <Panel title="Programme details" note={fields.length ? `${fields.length} field${fields.length === 1 ? "" : "s"} changed` : "No changes"}>
+        <Panel title="Program details" note={fields.length ? `${fields.length} field${fields.length === 1 ? "" : "s"} changed` : "No changes"}>
           {fields.length === 0 ? (
-            <p className="text-[13px] text-[#69708A]">None of the programme&apos;s details changed.</p>
+            <p className="text-[13px] text-[#69708A]">None of the program&apos;s details changed.</p>
           ) : (
             <div className="space-y-4">
               {fields.map(f => (

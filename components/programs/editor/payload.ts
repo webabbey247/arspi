@@ -55,6 +55,7 @@ export function programPayload(values: ProgramFormValues) {
     level:       values.level,
     categoryId:  values.categoryId || null,
     featured:    values.featured,
+    manualReview: values.manualReview,
 
     tagline:         values.tagline   || null,
     duration:        values.duration  || null,
@@ -66,6 +67,7 @@ export function programPayload(values: ProgramFormValues) {
 
     overview:           values.overview || null,
     outlineIntro:       values.outlineIntro?.trim() || null,
+    entryRequirements:  values.entryRequirements.trim(),
     welcomeNote:        richOrNull(values.welcomeNote),
     targetAudience:     nonEmptyStrings(values.targetAudience),
     learningObjectives: nonEmptyStrings(values.learningObjectives),

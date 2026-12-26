@@ -5,6 +5,7 @@ import { db } from "@/lib/db"
 import { getProgramBySlug } from "@/services/program.service"
 import { getLessonProgress, getQuizProgress, collectLessonIds, stripQuizAnswers } from "@/services/lesson-progress.service"
 import { getCertificateForEnrollment } from "@/services/certificate.service"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 type Context = { params: Promise<{ slug: string }> }
 
@@ -26,8 +27,8 @@ export async function GET(_req: NextRequest, { params }: Context) {
     const enrollment = await db.enrollment.findUnique({
       where: { userId_courseId: { userId: session.sub, courseId: program.id } },
     })
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
 
     const [completedIds, passedQuizIds, certificate] = await Promise.all([
@@ -81,8 +82,8 @@ export async function PATCH(req: NextRequest, { params }: Context) {
     const enrollment = await db.enrollment.findUnique({
       where: { userId_courseId: { userId: session.sub, courseId: program.id } },
     })
-    if (!enrollment || enrollment.status === "DROPPED") {
-      return NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 })
+    if (!hasCourseAccess(enrollment)) {
+      return NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 })
     }
 
     const parsed = patchSchema.safeParse(await req.json())

@@ -7,14 +7,14 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 
-export const metadata: Metadata = { title: "Support Centre" };
+export const metadata: Metadata = { title: "Support Center" };
 
 const categories = [
   { icon: BookOpen,     title: "Getting Started",         desc: "Account setup, platform navigation, onboarding guides.", count: 14, href: "#getting-started", color: "#4F46E5", bg: "#EEF2FF" },
-  { icon: Star,         title: "Programmes & Enrolment",  desc: "How to enrol, payment plans, cohort schedules, cancellations.", count: 22, href: "#programmes", color: "#0D9488", bg: "#CCFBF1" },
+  { icon: Star,         title: "Programs & Enrollment",  desc: "How to enroll, payment plans, cohort schedules, cancellations.", count: 22, href: "#programmes", color: "#0D9488", bg: "#CCFBF1" },
   { icon: CheckCircle,  title: "Certificates",            desc: "Download, verify, and share your certificate.", count: 8, href: "#certificates", color: "#B45309", bg: "#FEF3C7" },
   { icon: Shield,       title: "ResolveRite Support",     desc: "Setup guides, workflows, user management, troubleshooting.", count: 31, href: "#resolverite", color: "#2563EB", bg: "#DBEAFE" },
-  { icon: Users,        title: "MentorTrack Support",     desc: "Programme setup, matching, session logging, reporting.", count: 28, href: "#mentortrack", color: "#0D9488", bg: "#CCFBF1" },
+  { icon: Users,        title: "MentorTrack Support",     desc: "Program setup, matching, session logging, reporting.", count: 28, href: "#mentortrack", color: "#0D9488", bg: "#CCFBF1" },
   { icon: CreditCard,   title: "Billing & Payments",      desc: "Invoices, receipts, refund policies, instalment plans.", count: 16, href: "#billing", color: "#7C3AED", bg: "#EDE9FE" },
 ];
 
@@ -26,24 +26,24 @@ const faqSections = [
     color: "#4F46E5",
     bg: "#EEF2FF",
     faqs: [
-      { q: "How do I create an ARPS Institute account?", a: "Visit the ARPS Institute website and click 'Sign Up'. Enter your email address, create a password, and complete your profile. You'll receive a verification email — click the link to activate your account." },
+      { q: "How do I create an ARPS Institute account?", a: "Visit the ARPS Institute website and click 'Sign Up'. Enter your email address, create a password, and complete your profile. You'll receive a verification email. Click the link to activate your account." },
       { q: "How do I reset my password?", a: "Click 'Sign In' and then 'Forgot Password?'. Enter your registered email and we'll send a reset link within a few minutes. The link expires after 24 hours. If you don't receive the email, check your spam folder." },
-      { q: "Can I access ARPS Institute from any country?", a: "Yes. ARPS Institute is fully online and accessible from 120+ countries. All programmes, workshops, and software products are delivered digitally. Payment is supported in multiple currencies." },
+      { q: "Can I access ARPS Institute from any country?", a: "Yes. ARPS Institute is fully online and accessible worldwide. All programs, workshops, and software products are delivered digitally. Payment is supported in multiple currencies." },
       { q: "What browsers and devices are supported?", a: "The platform supports Chrome, Firefox, Safari, and Edge (latest two versions) on desktop, tablet, and mobile. We recommend Chrome or Firefox for the best experience." },
     ],
   },
   {
     id: "programmes",
-    title: "Programmes & Enrolment",
+    title: "Programs & Enrollment",
     icon: Star,
     color: "#0D9488",
     bg: "#CCFBF1",
     faqs: [
-      { q: "How do I enrol in a programme?", a: "Navigate to the Programmes page, find the programme you're interested in, and click 'Enrol Now'. You'll be prompted to log in, complete a brief application form, and proceed to payment." },
-      { q: "Can I access recorded sessions if I miss a live class?", a: "Yes. All live sessions are recorded and uploaded to your dashboard within 24 hours. Recordings are available for 12 months from your programme start date." },
-      { q: "What is your cancellation and refund policy?", a: "We offer a 14-day money-back guarantee for all certificate programmes. Contact support@iarps.com within 14 days of your cohort start date for a full refund." },
-      { q: "Can I transfer to a different cohort?", a: "Yes. You can request a cohort transfer up to 7 days before your current cohort starts — free of charge. After the cohort has started, a one-cohort extension is available." },
-      { q: "Do you offer group or institutional pricing?", a: "Yes. We offer group discounts for 3+ staff from the same organisation. Contact programs@iarps.com for a group quote." },
+      { q: "How do I enroll in a program?", a: "Navigate to the Programs page, find the program you're interested in, and click 'Enroll Now'. You'll be prompted to log in, complete a brief application form, and proceed to payment." },
+      { q: "Can I access recorded sessions if I miss a live class?", a: "Yes. All live sessions are recorded and uploaded to your dashboard within 24 hours. Recordings are available for 12 months from your program start date." },
+      { q: "What is your cancellation and refund policy?", a: "We offer a 14-day money-back guarantee for all certificate programs. Contact support@iarps.com within 14 days of your cohort start date for a full refund." },
+      { q: "Can I transfer to a different cohort?", a: "Yes. You can request a cohort transfer up to 7 days before your current cohort starts, free of charge. After the cohort has started, a one-cohort extension is available." },
+      { q: "Do you offer group or institutional pricing?", a: "Yes. We offer group discounts for 3+ staff from the same organization. Contact programs@iarps.com for a group quote." },
     ],
   },
   {
@@ -53,7 +53,7 @@ const faqSections = [
     color: "#B45309",
     bg: "#FEF3C7",
     faqs: [
-      { q: "When will I receive my certificate?", a: "Certificates are issued automatically within 48 hours of your programme completion being confirmed. You'll receive an email notification with a download link." },
+      { q: "When will I receive my certificate?", a: "Certificates are issued automatically within 48 hours of your program completion being confirmed. You'll receive an email notification with a download link." },
       { q: "How do I verify or share my certificate?", a: "Each certificate includes a unique QR code that links to a verification page. A 'Share on LinkedIn' button on your dashboard lets you add the credential to your LinkedIn profile in one click." },
       { q: "Can I request a replacement if I lose my certificate?", a: "Your certificate is permanently stored in your account and can be re-downloaded at any time from 'My Certificates'. Contact support if you've lost access to your account." },
     ],
@@ -65,7 +65,7 @@ const faqSections = [
     color: "#7C3AED",
     bg: "#EDE9FE",
     faqs: [
-      { q: "What payment methods do you accept?", a: "We accept Visa, Mastercard, American Express, and PayPal for individual enrolments. Bank transfer is available for institutional invoicing. All payments are processed securely via Stripe." },
+      { q: "What payment methods do you accept?", a: "We accept Visa, Mastercard, American Express, and PayPal for individual enrollments. Bank transfer is available for institutional invoicing. All payments are processed securely via Stripe." },
       { q: "How do I get a receipt or invoice?", a: "A receipt is automatically emailed after payment. You can also download receipts from Account → Billing → Purchase History at any time." },
       { q: "Do you offer reduced pricing for low-income countries?", a: "Yes. We offer purchasing power parity (PPP) pricing for participants from low- and middle-income countries. Discounts of 30–60% are available. Contact billing@iarps.com to apply." },
     ],
@@ -80,7 +80,7 @@ const services = [
 export default function SupportPage() {
   return (
     <>
-      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Support Centre" }]} />
+      <Breadcrumb items={[{ label: "Home", href: "/" }, { label: "Support Center" }]} />
 
       {/* Hero search */}
       <section className="bg-ink-deep relative overflow-hidden px-8 md:px-16 py-20 text-center">
@@ -88,7 +88,7 @@ export default function SupportPage() {
         <div className="absolute -top-16 left-1/4 w-[400px] h-[400px] rounded-full bg-sapphire/8 blur-[100px] pointer-events-none" />
         <div className="absolute -top-16 right-1/4 w-[400px] h-[400px] rounded-full bg-sapphire/8 blur-[100px] pointer-events-none" />
         <div className="relative z-10 max-w-xl mx-auto">
-          <p className="eyebrow mb-3">Support Centre</p>
+          <p className="eyebrow mb-3">Support Center</p>
           <h1 className="font-serif text-sky-light text-4xl md:text-5xl font-normal leading-[1.12] mb-4 tracking-tight">
             How Can We <em className="italic text-sky">Help You?</em>
           </h1>
@@ -184,7 +184,7 @@ export default function SupportPage() {
               <select className="h-10 w-full rounded-sm border border-sapphire/25 bg-sky-light px-3 py-2 text-sm font-light text-ink outline-none focus:border-sapphire">
                 <option>Select a category...</option>
                 <option>Account & Access</option>
-                <option>Programmes & Enrolment</option>
+                <option>Programs & Enrollment</option>
                 <option>Certificates</option>
                 <option>ResolveRite</option>
                 <option>MentorTrack</option>
@@ -198,7 +198,7 @@ export default function SupportPage() {
           {/* Popular articles */}
           <div>
             <div className="font-serif text-sm text-ink mb-3">Popular Articles</div>
-            {["How to download your certificate", "Resetting your password", "Requesting a cohort transfer", "Sharing certificate on LinkedIn", "Setting up ResolveRite", "Group enrolment & invoicing"].map((a) => (
+            {["How to download your certificate", "Resetting your password", "Requesting a cohort transfer", "Sharing certificate on LinkedIn", "Setting up ResolveRite", "Group enrollment & invoicing"].map((a) => (
               <Link key={a} href="#" className="flex items-center gap-2 py-2.5 border-b border-sapphire/18 last:border-b-0 group no-underline">
                 <span className="text-[0.82rem] text-ink group-hover:text-sapphire transition-colors flex-1 font-light">{a}</span>
                 <span className="text-slate-300 group-hover:text-sapphire transition-colors text-xs">›</span>

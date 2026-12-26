@@ -92,17 +92,17 @@ export async function notifyNewStudent(u: { id: string; email: string }) {
   })
 }
 
-export async function notifyEnrolment(e: { userId: string; courseId: string; paid?: boolean }) {
+export async function notifyEnrolment(e: { userId: string; courseId: string; paid?: boolean; pending?: boolean }) {
   const course = await db.course.findUnique({ where: { id: e.courseId }, select: { title: true, slug: true, instructorId: true } })
   if (!course) return
   const who = await learnerName(e.userId)
   const n = {
     type: "enrolment",
-    title: `New enrolment: ${course.title}`,
-    body: `${who} enrolled${e.paid ? " (paid)" : ""}.`,
+    title: e.pending ? `Enrollment to review: ${course.title}` : `New enrollment: ${course.title}`,
+    body: `${who} enrolled${e.paid ? " (paid)" : ""}${e.pending ? " and is waiting for approval" : ""}.`,
     context: course.title,
   }
-  await notifyAdmins({ ...n, link: `/administrator/programs/${course.slug}` })
+  await notifyAdmins({ ...n, link: e.pending ? "/administrator/enrollments" : `/administrator/programs/${course.slug}` })
   if (course.instructorId) await notifyUsers([course.instructorId], { ...n, link: "/instructor/students" })
 }
 
@@ -134,7 +134,7 @@ export async function notifyMarked(m: {
   const verdict = {
     passed:   "You passed.",
     accepted: "It was accepted.",
-    returned: "It was returned — you can revise and resubmit.",
+    returned: "It was returned. You can revise and resubmit.",
     graded:   "It has been graded.",
   }[m.outcome]
   await notifyUsers([m.userId], {
@@ -173,7 +173,7 @@ export async function notifyCertificate(c: { userId: string; courseId: string })
     db.user.findUnique({ where: { id: c.userId }, select: { email: true, profile: { select: { firstName: true } } } }),
     db.certificate.findUnique({ where: { userId_courseId: { userId: c.userId, courseId: c.courseId } }, select: { number: true } }),
   ])
-  const title = course?.title ?? "your programme"
+  const title = course?.title ?? "your program"
   await notifyUsers([c.userId], {
     type: "certificate",
     title: "Your certificate is ready",

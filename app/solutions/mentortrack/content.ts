@@ -3,8 +3,8 @@
 export const mentortrackSteps = [
   {
     n: "01",
-    title: "Programme Setup",
-    desc: "Administrators create the programme, define milestones, configure matching criteria, and set timelines through the setup wizard.",
+    title: "Program Setup",
+    desc: "Administrators create the program, define milestones, configure matching criteria, and set timelines through the setup wizard.",
   },
   {
     n: "02",
@@ -19,27 +19,27 @@ export const mentortrackSteps = [
   {
     n: "04",
     title: "Ongoing Sessions & Milestones",
-    desc: "Pairs log sessions, submit milestones, and share resources. Progress is tracked automatically against the programme timeline.",
+    desc: "Pairs log sessions, submit milestones, and share resources. Progress is tracked automatically against the program timeline.",
   },
   {
     n: "05",
     title: "Completion & Certification",
-    desc: "Certificates are issued on completion, final feedback collected, and aggregated impact data presented to programme administrators.",
+    desc: "Certificates are issued on completion, final feedback collected, and aggregated impact data presented to program administrators.",
   },
 ];
 
 export const mentortrackFaqs = [
   {
     q: "Can mentors sign up voluntarily or must they be invited?",
-    a: "Both options are supported. You can run an open registration where mentors and mentees self-enrol, or use a controlled invitation-only model where administrators curate the participant list.",
+    a: "Both options are supported. You can run an open registration where mentors and mentees self-enroll, or use a controlled invitation-only model where administrators curate the participant list.",
   },
   {
     q: "What happens if a mentor-mentee match is not working?",
     a: "Administrators can initiate a re-match at any time. The original match is archived with its session history. Both participants receive a notification, and the new match is activated immediately.",
   },
   {
-    q: "Can we run multiple mentorship programmes simultaneously?",
-    a: "Yes. Growth and Enterprise plans support multiple concurrent programmes — each with its own milestones, matching criteria, and cohort of participants. All programmes are managed from the same dashboard.",
+    q: "Can we run multiple mentorship programs simultaneously?",
+    a: "Yes. Growth and Enterprise plans support multiple concurrent programs, each with its own milestones, matching criteria, and cohort of participants. All programs are managed from the same dashboard.",
   },
   {
     q: "Is video conferencing built into MentorTrack?",
@@ -55,7 +55,7 @@ export const mentortrackFaqs = [
   },
   {
     q: "Can mentors mentor more than one mentee?",
-    a: "Yes. Administrators configure the maximum mentee load per mentor. Some mentors may carry one mentee, others may carry three or four — the system enforces the limits you set.",
+    a: "Yes. Administrators configure the maximum mentee load per mentor. Some mentors may carry one mentee, others may carry three or four. The system enforces the limits you set.",
   },
   {
     q: "What file types can be shared in session records?",

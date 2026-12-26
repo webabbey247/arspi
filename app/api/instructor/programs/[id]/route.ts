@@ -50,8 +50,8 @@ export async function PUT(req: NextRequest, { params }: Context) {
       const active = await activeLearnerCount(check.program.id)
       return NextResponse.json({
         error: active > 0
-          ? "This programme is live with active learners. Use Request edit to propose a minor change."
-          : "This programme is live. Your changes go through an edit request for an administrator to approve.",
+          ? "This program is live with active learners. Use Request edit to propose a minor change."
+          : "This program is live. Your changes go through an edit request for an administrator to approve.",
         code: "EDIT_REQUEST_REQUIRED",
       }, { status: 409 })
     }
@@ -95,5 +95,5 @@ export async function PUT(req: NextRequest, { params }: Context) {
 /** DELETE /api/instructor/programs/[id] — disabled. An instructor edits and
  *  submits the programmes assigned to them; deleting is for admins. */
 export async function DELETE() {
-  return NextResponse.json({ error: "Only an administrator can delete a programme." }, { status: 403 })
+  return NextResponse.json({ error: "Only an administrator can delete a program." }, { status: 403 })
 }

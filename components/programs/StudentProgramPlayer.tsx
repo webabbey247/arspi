@@ -94,8 +94,8 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
   if (error || !data) {
     return (
       <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
-        <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error || "Programme not found."}</p>
-        <Link href={backHref} className="inline-block mt-4 text-[13px] font-semibold text-[#6655DF] hover:text-[#2C2368]">← {preview ? "Back to programme" : "Back to course home"}</Link>
+        <p className="text-[13px] text-red-600 bg-red-50 border border-red-200 rounded-lg px-3 py-2">{error || "Program not found."}</p>
+        <Link href={backHref} className="inline-block mt-4 text-[13px] font-semibold text-[#6655DF] hover:text-[#2C2368]">← {preview ? "Back to program" : "Back to course home"}</Link>
       </div>
     )
   }
@@ -164,7 +164,7 @@ export default function StudentProgramPlayer({ slug, preview }: { slug: string; 
         <div ref={stageRef} className="flex-1 min-w-0 overflow-y-auto bg-[#F5F6FB]">
           {chapters.length === 0 ? (
             <div className="px-4 py-16 text-center">
-              <p className="text-[13px] text-[#8A90A6]">This programme&apos;s curriculum hasn&apos;t been published yet.</p>
+              <p className="text-[13px] text-[#8A90A6]">This program&apos;s curriculum hasn&apos;t been published yet.</p>
             </div>
           ) : !selected ? (
             <div className="px-4 py-16 text-center">

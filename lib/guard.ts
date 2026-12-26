@@ -77,7 +77,7 @@ export async function requireCourseStructureEditor(courseId: string): Promise<Gu
     return {
       ok: false,
       response: NextResponse.json({
-        error: "This programme is live, so graded quizzes, the project and grading can't be changed directly. Ask an administrator, or use Request edit.",
+        error: "This program is live, so graded quizzes, the project and grading can't be changed directly. Ask an administrator, or use Request edit.",
         code:  "EDIT_REQUEST_REQUIRED",
       }, { status: 409 }),
     }

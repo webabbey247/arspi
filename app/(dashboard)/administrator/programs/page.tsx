@@ -437,13 +437,13 @@ export default function AdminProgramsPage() {
       const res = await fetch(`/api/programs/${p.id}`)
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        toast.error(d.error ?? "Could not open that programme for editing.")
+        toast.error(d.error ?? "Could not open that program for editing.")
         return
       }
       const { program } = await res.json()
       setProgramModal(program as Program)
     } catch {
-      toast.error("Could not open that programme for editing.")
+      toast.error("Could not open that program for editing.")
     } finally {
       setHydratingId(null)
     }
@@ -480,7 +480,7 @@ export default function AdminProgramsPage() {
       {
         // The editor needs a round trip to fetch the full record, so say so
         // rather than appearing to do nothing on a slow connection.
-        label:    hydratingId === p.id ? "Opening…" : "Edit programme",
+        label:    hydratingId === p.id ? "Opening…" : "Edit program",
         onSelect: () => openProgramEditor(p),
         icon:     RowIcon.edit,
       },
@@ -492,7 +492,7 @@ export default function AdminProgramsPage() {
     ]
     if (p.status === "DRAFT") {
       actions.push({
-        label:    "Approve programme",
+        label:    "Approve program",
         onSelect: () => handleSetProgramStatus(p, "PUBLISHED"),
         icon:     RowIcon.publish,
       })
@@ -506,13 +506,13 @@ export default function AdminProgramsPage() {
       })
     } else {
       actions.push({
-        label:    "Archive programme",
+        label:    "Archive program",
         onSelect: () => handleSetProgramStatus(p, "DRAFT"),
         icon:     RowIcon.archive,
       })
     }
     actions.push({ type: "separator" })
-    actions.push({ label: "Delete programme", onSelect: () => setDeleteProgram(p), icon: RowIcon.trash, danger: true })
+    actions.push({ label: "Delete program", onSelect: () => setDeleteProgram(p), icon: RowIcon.trash, danger: true })
     return actions
   }
 
@@ -615,7 +615,7 @@ export default function AdminProgramsPage() {
       {/* Page header */}
       <AdminPageHeader
         title="Programs"
-        description="Learning programmes and the lookups that classify them."
+        description="Learning programs and the lookups that classify them."
         actions={<>
           {tab === "programs" && (
             <Link
@@ -666,7 +666,7 @@ export default function AdminProgramsPage() {
       {tab === "programs" && (
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 mt-6">
           <StatTile
-            label="Programmes" value={programs.length} loading={programsLoading}
+            label="Programs" value={programs.length} loading={programsLoading}
             motif="dots"  accent="text-[#6655DF]"
             tone="bg-[#EEECFF] text-[#6655DF]"
             icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>}
@@ -676,9 +676,9 @@ export default function AdminProgramsPage() {
             ]}
           />
           <StatTile
-            label="Enrolments" value={totalEnrolments} loading={programsLoading}
+            label="Enrollments" value={totalEnrolments} loading={programsLoading}
             motif="waves" accent="text-sky-600"
-            hint="Across every programme"
+            hint="Across every program"
             tone="bg-sky-50 text-sky-600"
             icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
           />
@@ -771,7 +771,7 @@ export default function AdminProgramsPage() {
                   Category
                   {categoryFilter !== "All" && (
                     <span className="ml-1 max-w-28 truncate bg-white text-[#6655DF] text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                      {categoryFilter === "none" ? "None" : categories.find(c => c.id === categoryFilter)?.name ?? "—"}
+                      {categoryFilter === "none" ? "None" : categories.find(c => c.id === categoryFilter)?.name ?? "–"}
                     </span>
                   )}
                 </button>
@@ -844,8 +844,8 @@ export default function AdminProgramsPage() {
                 ) : filteredPrograms.length === 0 ? (
                   <tr><td colSpan={7} className="px-4 py-12 text-center text-[14px] font-bold text-[#8A90A6]">
                     {search.trim() || pricingFilter !== "All" || levelFilter !== "All" || categoryFilter !== "All"
-                      ? "No programmes match those filters."
-                      : "No programmes yet."}
+                      ? "No programs match those filters."
+                      : "No programs yet."}
                   </td></tr>
                 ) : paginatedPrograms.map(p => (
                   <tr key={p.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">
@@ -876,7 +876,7 @@ export default function AdminProgramsPage() {
                             )}
                           </div>
                           <p className={`text-[11px] mt-0.5 ${p.instructor ? "text-[#8A90A6]" : "text-amber-700 font-semibold"}`}>
-                            {p.instructor ? instructorName(p) : "Unassigned — use “Assign for review”"}
+                            {p.instructor ? instructorName(p) : "Unassigned. Use “Assign for review”"}
                           </p>
                           {p.featured && (
                             <span className="inline-flex items-center gap-0.5 text-[10px] font-semibold text-[#6655DF] mt-0.5">
@@ -892,7 +892,7 @@ export default function AdminProgramsPage() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       {p.category
                         ? <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{p.category.name}</span>
-                        : <span className="text-[#8A90A6]">—</span>}
+                        : <span className="text-[#8A90A6]">–</span>}
                     </td>
 
                     {/* Level */}
@@ -916,7 +916,7 @@ export default function AdminProgramsPage() {
                     <td className="px-4 py-3 whitespace-nowrap">
                       {facilitatorSummary(p)
                         ? <span className="text-[12px] text-[#171C35]">{facilitatorSummary(p)}</span>
-                        : <span className="text-[#8A90A6]">—</span>}
+                        : <span className="text-[#8A90A6]">–</span>}
                     </td>
 
                     {/* Enrolled */}
@@ -942,8 +942,8 @@ export default function AdminProgramsPage() {
               <EmptyState
                 className="border-0 rounded-none"
                 title={search.trim() || pricingFilter !== "All" || levelFilter !== "All" || categoryFilter !== "All"
-                  ? "No programmes match those filters."
-                  : "No programmes yet."}
+                  ? "No programs match those filters."
+                  : "No programs yet."}
                 hint="Create one by hand, or let the AI Program Builder draft the whole curriculum."
                 icon={<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>}
               />
@@ -999,7 +999,7 @@ export default function AdminProgramsPage() {
                 <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Instructors</dt>
-                    <dd className="text-[#171C35] font-medium truncate">{facilitatorSummary(p) || "—"}</dd>
+                    <dd className="text-[#171C35] font-medium truncate">{facilitatorSummary(p) || "–"}</dd>
                   </div>
                   <div>
                     <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Enrolled</dt>

@@ -83,14 +83,14 @@ const metaCls = "text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8
 
 function blockMessage(b: Blocked, cooldownHours: number): string {
   switch (b.reason) {
-    case "already-passed":   return "Passed — nothing more to do here."
+    case "already-passed":   return "Passed. Nothing more to do here."
     case "in-progress":      return "You have an attempt open."
     case "no-attempts-left": return `No attempts left (${b.used} of ${b.max} used). Ask your instructor to grant another.`
     case "cooldown": {
       const when = new Date(b.availableAt)
       return `Available again ${when.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} (${cooldownHours}h between attempts).`
     }
-    case "grading-disabled": return "Assessments aren't switched on for this programme."
+    case "grading-disabled": return "Assessments aren't switched on for this program."
     default:                 return "You can't sit this right now."
   }
 }
@@ -112,7 +112,7 @@ function QuizRunner({
   async function submit() {
     if (answered < questions.length) {
       const miss = questions.length - answered
-      if (!window.confirm(`${miss} question${miss === 1 ? "" : "s"} unanswered — they'll score zero. Submit anyway?`)) return
+      if (!window.confirm(`${miss} question${miss === 1 ? "" : "s"} unanswered. They'll score zero. Submit anyway?`)) return
     }
     setSaving(true)
     const res = await fetch(`/api/student/programs/${slug}/attempts/${attemptId}`, {
@@ -124,7 +124,7 @@ function QuizRunner({
     setSaving(false)
     if (!res.ok) return toast.error(d.error ?? "Could not submit.")
     setResult({ score: d.score, maxScore: d.maxScore, pct: d.pct, passed: d.passed })
-    if (d.certificate) toast.success("Programme complete — your certificate has been issued.")
+    if (d.certificate) toast.success("Program complete. Your certificate has been issued.")
   }
 
   if (result) {
@@ -139,7 +139,7 @@ function QuizRunner({
         <p className="text-[22px] font-extrabold text-[#171C35] leading-none">{result.pct}%</p>
         <p className="text-[14px] font-bold text-[#69708A] mt-1.5">{result.score} of {result.maxScore} marks</p>
         <p className={cn("text-[14px] font-bold mt-3", result.passed ? "text-emerald-700" : "text-amber-700")}>
-          {result.passed ? "Passed." : "Not passed yet — revise and retake when the cooldown is up."}
+          {result.passed ? "Passed." : "Not passed yet. Revise and retake when the cooldown is up."}
         </p>
         <button
           type="button" onClick={onDone}
@@ -242,7 +242,7 @@ function ProjectSubmitter({
     const d = await res.json().catch(() => ({}))
     setBusy(false)
     if (!res.ok) return toast.error(d.error ?? "Could not submit.")
-    toast.success("Submitted — your instructor will grade it.")
+    toast.success("Submitted. Your instructor will grade it.")
     onDone()
   }
 
@@ -385,7 +385,7 @@ export default function StudentAssessments({ slug, preview = false }: { slug: st
   async function start(a: AssessmentRow) {
     if (preview) {
       return toast.info(a.kind === "CHAPTER_QUIZ"
-        ? "Attempts aren't recorded in preview. The questions are in the programme's assessment editor."
+        ? "Attempts aren't recorded in preview. The questions are in the program's assessment editor."
         : "Submissions are turned off in preview.")
     }
     const res = await fetch(`/api/student/programs/${slug}/assessments/${a.id}/attempts`, { method: "POST" })
@@ -406,7 +406,7 @@ export default function StudentAssessments({ slug, preview = false }: { slug: st
     return (
       <div className="rounded-[16px] border border-dashed border-[#DFE2ED] bg-white px-4 py-12 text-center">
         <ClipboardCheck className="w-8 h-8 text-[#C9CCDD] mx-auto mb-2.5" />
-        <p className="text-[14px] font-bold text-[#171C35]">This programme isn&apos;t graded.</p>
+        <p className="text-[14px] font-bold text-[#171C35]">This program isn&apos;t graded.</p>
         <p className="text-[13px] text-[#69708A] mt-1">Finish every lesson to earn your certificate.</p>
       </div>
     )
@@ -451,7 +451,7 @@ export default function StudentAssessments({ slug, preview = false }: { slug: st
             "px-5 py-2.5 text-[13.5px] font-bold border-t",
             grade.passed ? "bg-emerald-50 border-emerald-100 text-emerald-800" : "bg-amber-50 border-amber-100 text-amber-800",
           )}>
-            {grade.passed ? "You've passed this programme." : "Not passing yet — keep going."}
+            {grade.passed ? "You've passed this program." : "Not passing yet. Keep going."}
           </p>
         )}
       </div>
@@ -461,7 +461,7 @@ export default function StudentAssessments({ slug, preview = false }: { slug: st
           <div className="px-5 py-4 border-b border-[#F0EFFA]">
             <h3 className="text-[14px] font-bold text-[#171C35]">Graded assignments</h3>
             <p className="text-[12px] font-bold text-[#8A90A6] mt-0.5">
-              Submitted from the lessons. Your highest mark on each counts{board.assignmentsInCoursework ? " — module assignments make up the coursework half" : ""}.
+              Submitted from the lessons. Your highest mark on each counts{board.assignmentsInCoursework ? ", and module assignments make up the coursework half" : ""}.
             </p>
           </div>
           <ul className="divide-y divide-[#F0EFFA]">

@@ -98,7 +98,7 @@ function initials(profile: UserRow["profile"], email: string) {
 
 function exportCSV(rows: UserRow[], audience: Audience) {
   const header = audience === "staff"
-    ? ["Name", "Email", "Role", "Status", "Invite", "Programmes", "Joined"]
+    ? ["Name", "Email", "Role", "Status", "Invite", "Programs", "Joined"]
     : ["Name", "Email", "Status", "Email Verified", "Enrollments", "Joined"]
   const body   = rows.map(u => audience === "staff" ? [
     fullName(u.profile, u.email),
@@ -292,7 +292,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
       setUsers(Array.isArray(data) ? data : [])
     } catch (e) {
       if ((e as Error).name === "AbortError") return
-      toast.error("Network error — could not reach server")
+      toast.error("Network error: could not reach server")
     } finally {
       if (inflight.current === controller) setLoading(false)
     }
@@ -368,7 +368,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
       <AdminPageHeader
         title={staff ? "Staff & Roles" : "Students"}
         description={staff
-          ? "Admins and instructors. Instructors join by invitation and only see the programmes assigned to them."
+          ? "Admins and instructors. Instructors join by invitation and only see the programs assigned to them."
           : "Everyone who has created an account. New sign-ups are students by default."}
         actions={staff ? (
           <>
@@ -401,7 +401,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
               label="Instructors" value={userStats.instructors} loading={loading}
               motif="waves" accent="text-sky-600" tone="bg-sky-50 text-sky-600"
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>}
-              hint="Assigned programmes to review and grade"
+              hint="Assigned programs to review and grade"
             />
             <StatTile
               label="Invites pending" value={userStats.pending} loading={loading}
@@ -425,7 +425,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
               breakdown={[{ label: "active", value: userStats.active, tone: "emerald" }, { label: "disabled", value: userStats.disabled, tone: "slate" }]}
             />
             <StatTile
-              label="Enrolments" value={userStats.enrolments} loading={loading}
+              label="Enrollments" value={userStats.enrolments} loading={loading}
               motif="waves" accent="text-sky-600" tone="bg-sky-50 text-sky-600"
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c0 1 3 3 6 3s6-2 6-3v-5"/></svg>}
               hint="Across every student"
@@ -440,7 +440,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
               label="Not yet enrolled" value={users.filter(u => u._count.enrollments === 0).length} loading={loading}
               motif="rings" accent="text-amber-600" tone="bg-amber-50 text-amber-600"
               icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>}
-              hint="Signed up, no programme yet"
+              hint="Signed up, no program yet"
             />
           </>
         )}
@@ -513,7 +513,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
             <thead>
               <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
                 {(staff
-                  ? ["Name", "Role", "Status", "Invite", "Programmes", "Joined", ""]
+                  ? ["Name", "Role", "Status", "Invite", "Programs", "Joined", ""]
                   : ["Student", "Status", "Verified", "Enrolled", "Joined", ""]
                 ).map((col, i) => (
                   <th key={i} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">
@@ -660,7 +660,7 @@ export default function UsersDirectory({ audience }: { audience: Audience }) {
 
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                 <div>
-                  <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">{staff ? "Programmes" : "Enrolled"}</dt>
+                  <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">{staff ? "Programs" : "Enrolled"}</dt>
                   <dd className="text-[#171C35] font-medium">{staff ? user._count.taughtCourses : user._count.enrollments}</dd>
                 </div>
                 <div>

@@ -31,14 +31,20 @@ export type GlossaryEntry = z.infer<typeof glossaryEntrySchema>
 export function glossaryToPrompt(glossary: GlossaryEntry[]): string {
   if (glossary.length === 0) return ""
   return (
-    `Use these terms exactly as defined — do not introduce synonyms for them:\n` +
+    `Use these terms exactly as defined. Do not introduce synonyms for them:\n` +
     glossary.map(g => `- ${g.term}: ${g.definition}`).join("\n")
   )
 }
 
+/** Spelling and punctuation every generated text follows (the site's style). */
+export const WRITING_RULES =
+  "Use clear, professional US English spelling (program, enrollment, organization, visualization), " +
+  "but keep official names and the titles of cited works exactly as they are. " +
+  "Do not use em dashes: use a comma, a colon or a full stop instead."
+
 export const HOUSE_STYLE =
   "You are writing for ARPS Institute, a research, leadership and analytics training provider. " +
-  "Use clear, professional British English pitched at a working professional taking this course. " +
+  `${WRITING_RULES} Pitch it at a working professional taking this course. ` +
   "Do not invent statistics, named people, institutions, URLs or accreditations."
 
 /** One structured-output call, normalised across both providers.

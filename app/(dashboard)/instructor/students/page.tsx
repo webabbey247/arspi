@@ -8,10 +8,12 @@ import { cn } from "@/lib/utils"
 import { TableSkeletonRows, SkeletonCardList } from "@/components/ui/skeleton"
 import { FilterSelect } from "@/components/admin/AdminKit"
 import { fmtDate } from "@/lib/format"
+import { ENROLLMENT_STATUSES, ENROLLMENT_STATUS_LABEL, type EnrollmentStatus } from "@/lib/enrollment-status"
+import EnrollmentStatusBadge from "@/components/programs/EnrollmentStatusBadge"
 
 type Row = {
   enrollmentId: string
-  status: "ACTIVE" | "COMPLETED" | "DROPPED"
+  status: EnrollmentStatus
   enrolledAt: string
   completedAt: string | null
   progressPct: number
@@ -23,11 +25,6 @@ type Row = {
   student: { id: string; email: string; name: string; avatar: string | null }
 }
 
-const STATUS_PILL: Record<Row["status"], string> = {
-  ACTIVE:    "bg-sky-50 text-sky-700",
-  COMPLETED: "bg-emerald-50 text-emerald-700",
-  DROPPED:   "bg-[#F5F6FB] text-[#69708A]",
-}
 
 const PAGE_SIZE = 20
 
@@ -56,7 +53,7 @@ function Progress({ r }: { r: Row }) {
 }
 
 function Marking({ n }: { n: number }) {
-  if (n === 0) return <span className="text-[12.5px] text-[#8A90A6]">—</span>
+  if (n === 0) return <span className="text-[12.5px] text-[#8A90A6]">–</span>
   return (
     <Link href="/instructor/grading" className="inline-flex items-center px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-bold no-underline hover:bg-amber-100">
       {n} to mark
@@ -114,7 +111,7 @@ export default function InstructorStudentsPage() {
         <span className="block text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF] mb-1.5">Instructor</span>
         <h1 className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] tracking-[-0.035em] font-extrabold text-[#171C35]">Students</h1>
         <p className="text-[#69708A] text-[15px] mt-1.5 max-w-180">
-          Learners enrolled in the programmes assigned to you
+          Learners enrolled in the programs assigned to you
           {!loading && rows!.length > 0 && <> · {learners} learner{learners === 1 ? "" : "s"}{toMark > 0 && <>, <Link href="/instructor/grading" className="font-bold text-amber-700 underline">{toMark} submission{toMark === 1 ? "" : "s"} to mark</Link></>}</>}
         </p>
       </div>
@@ -131,19 +128,17 @@ export default function InstructorStudentsPage() {
           </div>
           <div className="sm:ml-auto flex flex-wrap items-center gap-2">
             <FilterSelect
-              label="Filter by programme" menuWidth="w-72"
+              label="Filter by program" menuWidth="w-72"
               value={programme} onChange={v => { setProgramme(v); setPage(1) }}
-              options={[{ value: "ALL", label: "All programmes" }, ...programmes.map(p => ({ value: p.id, label: p.title }))]}
+              options={[{ value: "ALL", label: "All programs" }, ...programmes.map(p => ({ value: p.id, label: p.title }))]}
             />
             <FilterSelect
               label="Filter by status"
               value={status} onChange={v => { setStatus(v); setPage(1) }}
               options={[
                 { value: "ALL", label: "All statuses" },
-                { value: "ACTIVE", label: "Active" },
-                { value: "COMPLETED", label: "Completed" },
-                { value: "DROPPED", label: "Dropped" },
-              ] as const}
+                ...ENROLLMENT_STATUSES.map(v => ({ value: v, label: ENROLLMENT_STATUS_LABEL[v] })),
+              ]}
             />
           </div>
         </div>
@@ -155,7 +150,7 @@ export default function InstructorStudentsPage() {
           <table className="w-full text-[13px]">
             <thead>
               <tr className="bg-[#FAFAFF] border-b border-[#DFE2ED]">
-                {["Student", "Programme", "Progress", "Grade", "To mark", "Status", "Enrolled"].map(c => (
+                {["Student", "Program", "Progress", "Grade", "To mark", "Status", "Enrolled"].map(c => (
                   <th key={c} className="px-4 py-2.5 text-left text-[11px] font-bold text-[#8A90A6] tracking-[0.5px] uppercase whitespace-nowrap">{c}</th>
                 ))}
               </tr>
@@ -167,7 +162,7 @@ export default function InstructorStudentsPage() {
                   <p className="text-[13.5px] font-bold text-[#171C35]">
                     {rows!.length === 0 ? "No learners yet." : "No students match these filters."}
                   </p>
-                  {rows!.length === 0 && <p className="text-[12.5px] text-[#8A90A6] mt-1">Learners appear here once they enrol in a programme assigned to you.</p>}
+                  {rows!.length === 0 && <p className="text-[12.5px] text-[#8A90A6] mt-1">Learners appear here once they enroll in a program assigned to you.</p>}
                 </td></tr>
               ) : shown.map(r => (
                 <tr key={r.enrollmentId} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF]">
@@ -187,11 +182,11 @@ export default function InstructorStudentsPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     {r.grade
                       ? <span className={cn("font-bold", r.grade.passed ? "text-emerald-700" : "text-[#171C35]")}>{Math.round(r.grade.finalMarks)}/100{r.grade.passed ? " · passed" : ""}</span>
-                      : <span className="text-[#8A90A6]">—</span>}
+                      : <span className="text-[#8A90A6]">–</span>}
                   </td>
                   <td className="px-4 py-3"><Marking n={r.pendingMarking} /></td>
                   <td className="px-4 py-3">
-                    <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize", STATUS_PILL[r.status])}>{r.status.toLowerCase()}</span>
+                    <EnrollmentStatusBadge status={r.status} />
                   </td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(r.enrolledAt)}</td>
                 </tr>
@@ -212,7 +207,7 @@ export default function InstructorStudentsPage() {
                   <p className="font-semibold text-[14px] text-[#171C35] truncate">{r.student.name}</p>
                   <p className="text-[12px] text-[#8A90A6] truncate">{r.programme.title}</p>
                 </div>
-                <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold capitalize shrink-0", STATUS_PILL[r.status])}>{r.status.toLowerCase()}</span>
+                <EnrollmentStatusBadge status={r.status} className="shrink-0" />
               </div>
               <Progress r={r} />
               <div className="flex items-center justify-between text-[12px]">
@@ -227,7 +222,7 @@ export default function InstructorStudentsPage() {
 
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 px-3 sm:px-4 py-2.5 bg-[#FAFAFF] border-t border-[#DFE2ED]">
           <p className="text-[11px] text-[#8A90A6]">
-            Showing <span className="font-semibold text-[#69708A]">{filtered.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)}</span> of <span className="font-semibold text-[#69708A]">{filtered.length}</span> enrolments
+            Showing <span className="font-semibold text-[#69708A]">{filtered.length === 0 ? 0 : (current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)}</span> of <span className="font-semibold text-[#69708A]">{filtered.length}</span> enrollments
           </p>
           {filtered.length > PAGE_SIZE && (
             <div className="flex items-center gap-1.5">

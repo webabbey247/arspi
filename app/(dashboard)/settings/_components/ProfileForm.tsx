@@ -98,7 +98,7 @@ export function ProfileForm({ profile, setProfile, profileDefaults, avatar, init
             <input {...form.register("jobTitle")} className={inputCls} placeholder="Senior Researcher" />
           </div>
           <div>
-            <label className={labelCls}>Organisation</label>
+            <label className={labelCls}>Organization</label>
             <input {...form.register("organisation")} className={inputCls} placeholder="ARPS Institute" />
           </div>
           <div>

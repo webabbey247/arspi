@@ -53,11 +53,11 @@ const chapterPlanSchema = z.object({
       "writer defers instead of repeating them."
     ),
     wantsDiagram: z.boolean().describe(
-      "True only where a diagram genuinely aids understanding — a process flow, a " +
+      "True only where a diagram genuinely aids understanding: a process flow, a " +
       "decision path, a framework's structure. False for ordinary prose lessons."
     ),
   })).min(2).max(6).describe(
-    "Decide how many lessons this chapter needs to reach its outcome — enough to cover " +
+    "Decide how many lessons this chapter needs to reach its outcome, enough to cover " +
     "it properly, no padding."
   ),
 })
@@ -90,8 +90,8 @@ export async function POST(req: NextRequest) {
       maxTokens:  4000,
       effort:     "high",
       system:
-        `${HOUSE_STYLE} You plan one chapter of a programme. You decide how many lessons it ` +
-        `needs and what each one owns. You do not write the lesson content itself — a separate ` +
+        `${HOUSE_STYLE} You plan one chapter of a program. You decide how many lessons it ` +
+        `needs and what each one owns. You do not write the lesson content itself. A separate ` +
         `agent writes each lesson from the brief you produce, and those agents cannot see one ` +
         `another's work, so your briefs are the only thing preventing them from overlapping.`,
       user:
@@ -101,7 +101,7 @@ export async function POST(req: NextRequest) {
         `Chapter summary: ${chapter.desc}\n` +
         `Chapter outcome: ${chapter.outcome}\n\n` +
         (siblingChapters.length > 0
-          ? `Other chapters in this course — do not take their territory:\n` +
+          ? `Other chapters in this course. Do not take their territory:\n` +
             siblingChapters.map(c => `- ${c.title}: ${c.outcome}`).join("\n") + "\n\n"
           : "") +
         glossaryToPrompt(glossary) +

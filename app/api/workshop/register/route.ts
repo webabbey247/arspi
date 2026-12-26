@@ -75,7 +75,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: result.error }, { status: 500 })
     }
 
-    sendWorkshopConfirmation({ email: validated.email, firstName: validated.firstName, workshopTitle, workshopDate, workshopTime, fee }, workshop, !requirePayment)
+    // A repeat registration already had its email; don't send another.
+    if (!result.duplicate) sendWorkshopConfirmation({ email: validated.email, firstName: validated.firstName, workshopTitle, workshopDate, workshopTime, fee }, workshop, !requirePayment)
 
     return NextResponse.json(
       { message: requirePayment ? "Registration submitted! Proceed to payment." : "You're registered! Check your email for confirmation." },

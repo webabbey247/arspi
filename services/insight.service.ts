@@ -125,7 +125,7 @@ export async function deleteInsightCategory(id: string): Promise<ServiceResult<n
   if (existing._count.insights > 0) {
     return {
       success: false,
-      error: `Cannot delete — ${existing._count.insights} insight(s) are assigned to this category.`,
+      error: `Cannot delete: ${existing._count.insights} insight(s) are assigned to this category.`,
     }
   }
 

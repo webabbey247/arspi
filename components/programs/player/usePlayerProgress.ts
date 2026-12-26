@@ -39,7 +39,7 @@ export function usePlayerProgress({ slug, apiBase, isPreview, onLoaded }: Option
       try {
         const res = await fetch(apiBase)
         const d   = await res.json()
-        if (!res.ok) throw new Error(d.error ?? "Failed to load programme.")
+        if (!res.ok) throw new Error(d.error ?? "Failed to load program.")
         if (cancelled) return
         setData(d)
         const completed = new Set<string>(d.completedIds ?? [])

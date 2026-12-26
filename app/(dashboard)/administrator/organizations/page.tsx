@@ -246,7 +246,7 @@ export default function AdminOrganizationsPage() {
     <div className="px-4 sm:px-6 lg:px-8 py-6 sm:py-8 max-w-350 mx-auto">
       <AdminPageHeader
         title="Organizations"
-        description="Affiliated organisations shown on the research projects page."
+        description="Affiliated organizations shown on the research projects page."
         actions={<><button
           onClick={() => setDrawer("create")}
           className="flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors cursor-pointer self-start sm:self-auto"
@@ -257,7 +257,7 @@ export default function AdminOrganizationsPage() {
       />
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6 mt-6">
         <StatTile
-          label="Organisations" value={orgs.length} loading={loading}
+          label="Organizations" value={orgs.length} loading={loading}
           motif="dots" accent="text-[#6655DF]" tone="bg-[#EEECFF] text-[#6655DF]"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>}
           hint="Listed publicly"
@@ -314,7 +314,7 @@ export default function AdminOrganizationsPage() {
                   </td>
                   <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{o.name}</td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">
-                    {o.url ? <a href={o.url} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">{o.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a> : <span className="text-[#8A90A6]">—</span>}
+                    {o.url ? <a href={o.url} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">{o.url.replace(/^https?:\/\//, "").replace(/\/$/, "")}</a> : <span className="text-[#8A90A6]">–</span>}
                   </td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{o.displayOrder}</td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(o.updatedAt)}</td>
@@ -374,9 +374,9 @@ export default function AdminOrganizationsPage() {
               <RowActions
                 label={`Actions for ${o.name}`}
                 items={[
-                  { label: "Edit organisation",   icon: RowIcon.edit,  onSelect: () => setDrawer(o) },
+                  { label: "Edit organization",   icon: RowIcon.edit,  onSelect: () => setDrawer(o) },
                   { type: "separator" },
-                  { label: "Delete organisation", icon: RowIcon.trash, danger: true, onSelect: () => setToDelete(o) },
+                  { label: "Delete organization", icon: RowIcon.trash, danger: true, onSelect: () => setToDelete(o) },
                 ]}
               />
             </div>

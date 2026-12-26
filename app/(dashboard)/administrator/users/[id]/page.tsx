@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { useState, useEffect, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
@@ -13,6 +14,7 @@ import { AdminPageHeader, StatTile } from "@/components/admin/AdminKit"
 import { fmtDate } from "@/lib/format"
 import { toast } from "sonner"
 import { newPasswordField } from "@/lib/validators/password"
+import ConsentRecords from "./_components/ConsentRecords"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -185,7 +187,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
       <span className="w-36 shrink-0 text-[12px] font-medium text-[#8A90A6] uppercase tracking-wide pt-0.5">
         {label}
       </span>
-      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">—</span>}</span>
+      <span className="text-[13px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">–</span>}</span>
     </div>
   )
 }
@@ -321,6 +323,17 @@ export default function UserDetailPage() {
           {menuOpen && (
             <div className="absolute right-0 top-[calc(100%+6px)] z-20 bg-white border border-[#DFE2ED] rounded-xl shadow-lg py-1.5 w-52">
 
+              {/* Export, correct or delete their personal data */}
+              <Link
+                href={`/administrator/personal-data?email=${encodeURIComponent(user.email)}`}
+                className="w-full flex items-center gap-2.5 px-3.5 py-2 text-[13px] font-medium text-left text-[#171C35] hover:bg-[#F5F6FB] no-underline transition-colors"
+              >
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                </svg>
+                Personal data
+              </Link>
+
               {/* Change Password */}
               <button
                 onClick={() => { setMenuOpen(false); setPwdOpen(true) }}
@@ -370,16 +383,16 @@ export default function UserDetailPage() {
           route already returns, so nothing extra is fetched. */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatTile
-          label="Enrolments" value={user._count.enrollments}
+          label="Enrollments" value={user._count.enrollments}
           motif="dots" accent="text-[#6655DF]" tone="bg-[#EEECFF] text-[#6655DF]"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>}
-          hint="Programmes joined"
+          hint="Programs joined"
         />
         <StatTile
           label="Lessons done" value={user._count.lessonCompletions}
           motif="waves" accent="text-sky-600" tone="bg-sky-50 text-sky-600"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>}
-          hint="Across every programme"
+          hint="Across every program"
         />
         <StatTile
           label="Certificates" value={user._count.certificates}
@@ -435,7 +448,7 @@ export default function UserDetailPage() {
             </div>
             <div className="px-5 divide-y-0">
               <InfoRow label="Job Title"    value={user.profile?.jobTitle} />
-              <InfoRow label="Organisation" value={user.profile?.organisation} />
+              <InfoRow label="Organization" value={user.profile?.organisation} />
               <InfoRow label="Role Type"    value={user.profile?.roleType} />
               <InfoRow label="Country"      value={user.profile?.country} />
               <InfoRow label="Phone"        value={user.profile?.phone} />
@@ -483,6 +496,8 @@ export default function UserDetailPage() {
               } />
             </div>
           </div>
+
+          <ConsentRecords userId={id} />
         </div>
 
         {/* Right — account stats */}

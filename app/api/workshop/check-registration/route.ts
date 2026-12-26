@@ -1,53 +1,42 @@
 import { NextRequest, NextResponse } from "next/server"
 import { db } from "@/lib/db"
-import { enforceRateLimit } from "@/lib/rate-limit"
+import { getSession } from "@/lib/session"
+
+const NONE = { status: "none" } as const
 
 /**
  * GET /api/workshop/check-registration?email=...&workshopId=...
  *
- * Returns the registration state for a given email + workshop combination:
+ * The registration state for the signed-in person's own email:
  *   { status: "none" }
  *   { status: "confirmed" }
  *   { status: "pending", invoiceId: string, paymentDate: string }
+ *
+ * Anyone else (signed out, or asking about another email) always gets "none",
+ * so this can't be used to find out who registered for a workshop. A guest's
+ * repeat free registration is absorbed by the register route instead.
  */
 export async function GET(req: NextRequest) {
-  // Public and keyed on an email address: capped so it can't be used to probe
-  // which emails registered for which workshops.
-  const limited = enforceRateLimit(req, { name: "workshop-check-registration", limit: 20, windowMs: 60 * 60_000 })
-  if (limited) return limited
-
   const { searchParams } = req.nextUrl
   const email      = searchParams.get("email")?.trim().toLowerCase()
   const workshopId = searchParams.get("workshopId")?.trim()
 
   if (!email || !workshopId) {
-    return NextResponse.json(
-      { error: "email and workshopId are required." },
-      { status: 400 },
-    )
+    return NextResponse.json({ error: "email and workshopId are required." }, { status: 400 })
   }
+
+  const session = await getSession()
+  if (!session || session.email.toLowerCase() !== email) return NextResponse.json(NONE)
 
   try {
     const registration = await db.workshopRegistration.findFirst({
-      where: {
-        email:      { equals: email, mode: "insensitive" },
-        workshopId,
-      },
-      select: {
-        id:        true,
-        status:    true,
-        createdAt: true,
-      },
+      where:   { email: { equals: email, mode: "insensitive" }, workshopId },
+      select:  { id: true, status: true, createdAt: true },
       orderBy: { createdAt: "desc" },
     })
 
-    if (!registration) {
-      return NextResponse.json({ status: "none" })
-    }
-
-    if (registration.status === "CONFIRMED") {
-      return NextResponse.json({ status: "confirmed" })
-    }
+    if (!registration) return NextResponse.json(NONE)
+    if (registration.status === "CONFIRMED") return NextResponse.json({ status: "confirmed" })
 
     // PENDING (or any other non-confirmed state)
     return NextResponse.json({

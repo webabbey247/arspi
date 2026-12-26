@@ -20,16 +20,17 @@ import { DropdownMenu, type DropdownItem } from "@/components/ui/DropdownMenu"
 import PreviewAsSwitch from "@/components/programs/PreviewAsSwitch"
 import AssignReviewModal from "@/components/admin/AssignReviewModal"
 import { publicPreviewHref, studentPreviewHref } from "@/lib/program-preview-links"
-import { fmtDate } from "@/lib/format"
+import { fmtDate, fmtUsd } from "@/lib/format"
 import { downloadCsvRows } from "@/lib/csv"
 import { LEVEL_LABELS, LEVEL_COLORS } from "@/lib/levels"
 import { verifyPath } from "@/lib/certificate-ref"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
+import EnrollmentStatusBadge from "@/components/programs/EnrollmentStatusBadge"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 type CourseLevel  = "BEGINNER" | "INTERMEDIATE" | "ADVANCED"
 type CourseStatus = "DRAFT" | "PUBLISHED"
-type EnrollStatus = "ACTIVE" | "COMPLETED" | "DROPPED"
 
 /** The curriculum JSON, as the editor writes it. Chapters hold lessons, and a
  *  lesson's real content is its block list — the same shape the student player
@@ -116,7 +117,7 @@ type Enrollment = {
   id:          string
   userId:      string
   courseId:    string
-  status:      EnrollStatus
+  status:      EnrollmentStatus
   enrolledAt:  string
   completedAt: string | null
   certificate: CertInfo | null
@@ -137,11 +138,6 @@ type LessonKind = "video" | "quiz" | "assignment" | "resource" | "reading"
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const STATUS_COLORS: Record<EnrollStatus, string> = {
-  ACTIVE:    "bg-blue-50 text-blue-700",
-  COMPLETED: "bg-emerald-50 text-emerald-700",
-  DROPPED:   "bg-red-50 text-red-600",
-}
 
 /** Stable per-lesson accent for the fallback stage, so a lesson without media
  *  still gets a distinct, repeatable look rather than a blank grey box. */
@@ -232,7 +228,7 @@ function lessonKind(lesson: Lesson): LessonKind {
  *  marked complete, because progress is keyed on it. */
 function lessonIssues(lesson: Lesson): string[] {
   const out: string[] = []
-  if (!lesson.id)                      out.push("No id — progress can't be recorded")
+  if (!lesson.id)                      out.push("No id, so progress can't be recorded")
   if (!(lesson.blocks ?? []).length)   out.push("No content blocks")
   if (!lesson.title?.trim())           out.push("No title")
   return out
@@ -283,7 +279,7 @@ function InfoRow({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex items-start gap-4 py-3 border-b border-[#F0EFFA] last:border-none">
       <span className={cn("w-28 shrink-0 pt-0.5", metaCls)}>{label}</span>
-      <span className="text-[14px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">—</span>}</span>
+      <span className="text-[14px] text-[#171C35] flex-1">{value ?? <span className="text-[#8A90A6]">–</span>}</span>
     </div>
   )
 }
@@ -345,7 +341,7 @@ export default function ProgramDetailPage() {
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        toast.error(d.error ?? "Could not mark this enrolment complete.")
+        toast.error(d.error ?? "Could not mark this enrollment complete.")
         return
       }
       const data = await res.json()
@@ -410,7 +406,7 @@ export default function ProgramDetailPage() {
       })
       if (!res.ok) {
         const d = await res.json().catch(() => ({}))
-        toast.error(d.error ?? "Failed to update programme status.")
+        toast.error(d.error ?? "Failed to update program status.")
         return
       }
       // Publishing is the approval: the pending submission (if any) is closed.
@@ -439,7 +435,7 @@ export default function ProgramDetailPage() {
         const data = await res.json()
         if (!cancelled) setProgram(data.program)
       } catch {
-        if (!cancelled) setError("Failed to load programme.")
+        if (!cancelled) setError("Failed to load program.")
       } finally {
         if (!cancelled) setLoading(false)
       }
@@ -560,12 +556,12 @@ export default function ProgramDetailPage() {
     return (
       <div className="h-full flex items-center justify-center bg-[#F5F6FB] px-4">
         <div className="text-center">
-          <p className="text-[15px] font-bold text-[#171C35]">{error ?? "Programme not found."}</p>
+          <p className="text-[15px] font-bold text-[#171C35]">{error ?? "Program not found."}</p>
           <button
             onClick={() => router.push("/administrator/programs")}
             className="mt-4 inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] text-[13px] font-semibold bg-[#6655DF] text-white hover:bg-[#2C2368] transition-colors cursor-pointer"
           >
-            Back to programmes
+            Back to programs
           </button>
         </div>
       </div>
@@ -590,7 +586,7 @@ export default function ProgramDetailPage() {
   const menuItems: DropdownItem[] = [
     {
       label: "Preview as public visitor",
-      description: live ? "The public page, with your latest changes" : "Draft — preview it before publishing",
+      description: live ? "The public page, with your latest changes" : "Draft: preview it before publishing",
       icon: Icon.external,
       onSelect: () => window.open(publicPreviewHref(program.slug), "_blank", "noopener"),
     },
@@ -601,8 +597,8 @@ export default function ProgramDetailPage() {
       onSelect: () => router.push(studentPreviewHref("ADMIN", program.slug)),
     },
     {
-      label: "Edit programme",
-      description: "Opens the editor on the programme list",
+      label: "Edit program",
+      description: "Opens the editor on the program list",
       icon: Icon.edit,
       onSelect: () => router.push("/administrator/programs"),
     },
@@ -614,7 +610,7 @@ export default function ProgramDetailPage() {
     ...(enrollments.length > 0
       ? [{
           label: "Export learners CSV",
-          description: `${total} enrolment${total === 1 ? "" : "s"}`,
+          description: `${total} enrollment${total === 1 ? "" : "s"}`,
           icon: Icon.download,
           onSelect: () => exportCSV(enrollments, program.title),
         } as DropdownItem]
@@ -625,17 +621,17 @@ export default function ProgramDetailPage() {
           label: "Can't archive",
           description: `${active} active learner${active === 1 ? "" : "s"} still taking it`,
           icon: Icon.archive,
-          onSelect: () => toast.error("This programme can't be archived while learners are still taking it."),
+          onSelect: () => toast.error("This program can't be archived while learners are still taking it."),
         }
     : live
       ? {
-          label: statusSaving ? "Archiving…" : "Archive programme",
+          label: statusSaving ? "Archiving…" : "Archive program",
           description: "Back to draft, off the public site",
           icon: Icon.archive,
           onSelect: () => setStatus("DRAFT"),
         }
       : {
-          label: statusSaving ? "Approving…" : "Approve programme",
+          label: statusSaving ? "Approving…" : "Approve program",
           description: "Publish it to the public site",
           icon: Icon.publish,
           onSelect: () => setStatus("PUBLISHED"),
@@ -756,7 +752,7 @@ export default function ProgramDetailPage() {
           className="shrink-0 inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[9px] text-[12px] font-semibold text-white/70 hover:text-white hover:bg-white/10 transition-colors no-underline"
         >
           {Icon.back}
-          <span className="hidden sm:inline">Programmes</span>
+          <span className="hidden sm:inline">Programs</span>
         </Link>
 
         <div className="w-px h-5 bg-white/15 shrink-0 hidden sm:block" />
@@ -800,7 +796,7 @@ export default function ProgramDetailPage() {
               ) : (
                 <>
                   <p className="text-[12px] font-bold text-[#171C35]">
-                    {completed} of {total} enrolment{total === 1 ? "" : "s"} complete
+                    {completed} of {total} enrollment{total === 1 ? "" : "s"} complete
                   </p>
                   <TickProgress
                     value={completionPct}
@@ -835,12 +831,12 @@ export default function ProgramDetailPage() {
         <PreviewAsSwitch slug={program.slug} role="ADMIN" tone="dark" className="hidden md:inline-flex shrink-0" />
 
         <DropdownMenu
-          triggerLabel="Programme actions"
+          triggerLabel="Program actions"
           trigger={Icon.dots}
           items={menuItems}
           align="right"
           menuWidth="w-64"
-          header={<span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A90A6]">Programme</span>}
+          header={<span className="text-[11px] font-bold uppercase tracking-[0.08em] text-[#8A90A6]">Program</span>}
           triggerClassName="shrink-0 w-8 h-8 flex items-center justify-center rounded-[9px] text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
         />
 
@@ -848,7 +844,7 @@ export default function ProgramDetailPage() {
         <button
           type="button"
           onClick={() => setRailOpen(o => !o)}
-          aria-label={railOpen ? "Hide programme content" : "Show programme content"}
+          aria-label={railOpen ? "Hide program content" : "Show program content"}
           className="hidden lg:flex shrink-0 w-8 h-8 items-center justify-center rounded-[9px] text-white/70 hover:text-white hover:bg-white/10 transition-colors cursor-pointer"
         >
           {Icon.panel}
@@ -980,7 +976,7 @@ export default function ProgramDetailPage() {
 
             {/* Tabs */}
             <div className="max-w-5xl mx-auto px-4 sm:px-6">
-              <TabScroller activeKey={tab} role="tablist" aria-label="Programme view">
+              <TabScroller activeKey={tab} role="tablist" aria-label="Program view">
                 {TABS.map(t => (
                   <button
                     key={t.key}
@@ -1040,8 +1036,8 @@ export default function ProgramDetailPage() {
               !selected ? (
                 <Hollow>
                   {lessonTotal === 0
-                    ? "No curriculum has been authored for this programme yet, so there is no lesson to preview."
-                    : "Pick a lesson from Programme content to preview exactly what a learner sees."}
+                    ? "No curriculum has been authored for this program yet, so there is no lesson to preview."
+                    : "Pick a lesson from Program content to preview exactly what a learner sees."}
                 </Hollow>
               ) : (
                 <div className="space-y-5">
@@ -1120,7 +1116,7 @@ export default function ProgramDetailPage() {
                   <StatTile label="Enrolled" value={total} />
                   <StatTile label="Completion" value={`${completionPct}%`} />
                   <StatTile label="Certificates" value={certified} />
-                  <StatTile label="Revenue" value={program.price > 0 ? `$${revenue.toLocaleString()}` : "Free"} />
+                  <StatTile label="Revenue" value={program.price > 0 ? fmtUsd(revenue) : "Free"} />
                   <StatTile label="Lessons"  value={lessonTotal} />
                   <StatTile label="Sections" value={chapterTotal} />
                   <StatTile label="Content"  value={`${fmtMins(totalMinutes)}`} />
@@ -1132,7 +1128,7 @@ export default function ProgramDetailPage() {
 
                 <p className="text-[11px] text-[#8A90A6] -mt-3">
                   Content times are estimated from each lesson&apos;s material, not measured playback. Revenue prices
-                  completed enrolments at list price — the schema records no payments.
+                  completed enrollments at list price. The schema records no payments.
                 </p>
 
                 {program.excerpt && (
@@ -1144,7 +1140,7 @@ export default function ProgramDetailPage() {
 
                 {program.overview && (
                   <section>
-                    <SectionHeading>About this programme</SectionHeading>
+                    <SectionHeading>About this program</SectionHeading>
                     <div className={proseCls} dangerouslySetInnerHTML={{ __html: sanitizeHtml(program.overview) }} />
                   </section>
                 )}
@@ -1211,20 +1207,20 @@ export default function ProgramDetailPage() {
                     </p>
                     <p className="text-[12.5px] text-amber-800 mt-0.5">
                       A lesson with no blocks opens empty for a learner, and one without an id can never be marked
-                      complete — progress is keyed on it. Flagged lessons are marked amber in the rail.
+                      complete, as progress is keyed on it. Flagged lessons are marked amber in the rail.
                     </p>
                   </div>
                 )}
 
                 {chapterTotal === 0 ? (
-                  <Hollow>No curriculum has been authored yet. Add sections and lessons from the programme editor.</Hollow>
+                  <Hollow>No curriculum has been authored yet. Add sections and lessons from the program editor.</Hollow>
                 ) : (
                   chapters.map((chapter, ci) => {
                     const lessons = chapter.lessons ?? []
                     return (
                       <Card
                         key={ci}
-                        title={`Section ${ci + 1} — ${chapter.title}`}
+                        title={`Section ${ci + 1}: ${chapter.title}`}
                         aside={
                           <span className="text-[11px] font-bold text-[#8A90A6]">
                             {lessons.length} lesson{lessons.length === 1 ? "" : "s"} · {fmtMins(lessons.reduce((s, l) => s + estimateLessonMinutes(l), 0))}
@@ -1287,7 +1283,7 @@ export default function ProgramDetailPage() {
             {/* Learners — the roster, with the certificate actions */}
             {tab === "learners" && (
               <Card
-                title="Enrolments"
+                title="Enrollments"
                 aside={
                   !enrollLoading && enrollments.length > 0 ? (
                     <button
@@ -1303,11 +1299,11 @@ export default function ProgramDetailPage() {
                   <InlineSkeleton rows={3} />
                 ) : enrollments.length === 0 ? (
                   <div className="px-5 py-12 text-center">
-                    <p className="text-[14px] font-bold text-[#171C35]">No enrolments yet</p>
+                    <p className="text-[14px] font-bold text-[#171C35]">No enrollments yet</p>
                     <p className="text-[13px] text-[#69708A] mt-1">
                       {live
-                        ? "This programme is live, so enrolments will appear here as they come in."
-                        : "This programme is a draft, so it is not open for enrolment."}
+                        ? "This program is live, so enrollments will appear here as they come in."
+                        : "This program is a draft, so it is not open for enrollment."}
                     </p>
                   </div>
                 ) : (
@@ -1327,9 +1323,7 @@ export default function ProgramDetailPage() {
                               <td className="px-4 py-3 font-semibold text-[#171C35] whitespace-nowrap">{userName(e)}</td>
                               <td className="px-4 py-3 text-[#69708A]">{e.user.email}</td>
                               <td className="px-4 py-3">
-                                <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", STATUS_COLORS[e.status])}>
-                                  {e.status.charAt(0) + e.status.slice(1).toLowerCase()}
-                                </span>
+                                <EnrollmentStatusBadge status={e.status} />
                               </td>
                               <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(e.enrolledAt)}</td>
                               <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{fmtDate(e.completedAt)}</td>
@@ -1356,7 +1350,7 @@ export default function ProgramDetailPage() {
                                     {actionId === e.id ? "Issuing…" : "Issue certificate"}
                                   </button>
                                 ) : (
-                                  <span className="text-[#8A90A6]">—</span>
+                                  <span className="text-[#8A90A6]">–</span>
                                 )}
                               </td>
 
@@ -1408,9 +1402,7 @@ export default function ProgramDetailPage() {
                               <p className="font-bold text-[#171C35] text-[14px] leading-tight truncate">{userName(e)}</p>
                               <p className="text-[12px] text-[#8A90A6] mt-0.5 truncate">{e.user.email}</p>
                             </div>
-                            <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0", STATUS_COLORS[e.status])}>
-                              {e.status.charAt(0) + e.status.slice(1).toLowerCase()}
-                            </span>
+                            <EnrollmentStatusBadge status={e.status} className="shrink-0" />
                           </div>
 
                           <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-[12px]">
@@ -1446,7 +1438,7 @@ export default function ProgramDetailPage() {
                                     {actionId === e.id ? "Issuing…" : "Issue certificate"}
                                   </button>
                                 ) : (
-                                  <span className="text-[#8A90A6]">—</span>
+                                  <span className="text-[#8A90A6]">–</span>
                                 )}
                               </dd>
                             </div>
@@ -1493,10 +1485,10 @@ export default function ProgramDetailPage() {
               <div className="space-y-5">
                 {!program.gradingEnabled && (
                   <div className="rounded-[14px] border border-[#DFE2ED] bg-white px-4 py-3">
-                    <p className="text-[13px] font-bold text-[#171C35]">Grading is off for this programme</p>
+                    <p className="text-[13px] font-bold text-[#171C35]">Grading is off for this program</p>
                     <p className="text-[12.5px] text-[#69708A] mt-0.5">
                       Learners can still take quizzes, but no overall grade is computed and the pass marks below are
-                      not applied. Turn it on in the programme editor.
+                      not applied. Turn it on in the program editor.
                     </p>
                   </div>
                 )}
@@ -1523,13 +1515,13 @@ export default function ProgramDetailPage() {
                     <InfoRow label="Project resubmissions" value={
                       program.maxProjectResubmissions > 0
                         ? `${program.maxProjectResubmissions} allowed`
-                        : "None — one submission only"
+                        : "None: one submission only"
                     } />
                     <InfoRow label="Weighting" value={
                       program.quizWeight + program.projectWeight === 100
                         ? <span className="text-emerald-700 font-semibold">Coursework and final project weights total 100%</span>
                         : <span className="text-amber-700 font-semibold">
-                            Weights total {program.quizWeight + program.projectWeight}% — grades will not scale to the pass mark correctly
+                            Weights total {program.quizWeight + program.projectWeight}%, so grades will not scale to the pass mark correctly
                           </span>
                     } />
                   </div>
@@ -1562,7 +1554,7 @@ export default function ProgramDetailPage() {
                 </Card>
 
                 {facilitators.length === 0 ? (
-                  <Hollow>No facilitators have been added. The public programme page will show only the instructor of record.</Hollow>
+                  <Hollow>No facilitators have been added. The public program page will show only the instructor of record.</Hollow>
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                     {facilitators.map((f, i) => (
@@ -1577,7 +1569,7 @@ export default function ProgramDetailPage() {
                           <InfoRow label="Photo" value={
                             f.imageUrl
                               ? <span className="font-mono text-[12px] text-[#69708A] break-all">{f.imageUrl}</span>
-                              : <span className="text-amber-700 font-semibold">Missing — a placeholder initial will show</span>
+                              : <span className="text-amber-700 font-semibold">Missing: a placeholder initial will show</span>
                           } />
                         </div>
                       </Card>
@@ -1590,7 +1582,7 @@ export default function ProgramDetailPage() {
             {/* FAQs */}
             {tab === "faqs" && (
               faqs.length === 0 ? (
-                <Hollow>No FAQs have been authored for this programme.</Hollow>
+                <Hollow>No FAQs have been authored for this program.</Hollow>
               ) : (
                 <Card title={`FAQs · ${faqs.length}`}>
                   <div className="divide-y divide-[#F0EFFA]">
@@ -1636,7 +1628,7 @@ export default function ProgramDetailPage() {
                     } />
                     <InfoRow label="Price" value={
                       program.price > 0
-                        ? `$${program.price}`
+                        ? fmtUsd(program.price)
                         : <span className="text-emerald-700 font-semibold">Free</span>
                     } />
                     <InfoRow label="Pricing" value={program.price > 0 ? "Paid" : "Free"} />
@@ -1684,8 +1676,8 @@ export default function ProgramDetailPage() {
                   </div>
                   <p className="px-5 pb-4 text-[11.5px] text-[#8A90A6]">
                     {program.predefinedAnalytics
-                      ? "These are the numbers shown on the public page. They are authored, not measured — the live count is "
-                      : "The public page shows the live enrolment count, which is currently "}
+                      ? "These are the numbers shown on the public page. They are authored, not measured. The live count is "
+                      : "The public page shows the live enrollment count, which is currently "}
                     <span className="font-bold text-[#171C35]">{program._count?.enrollments ?? total}</span>.
                   </p>
                 </Card>
@@ -1703,7 +1695,7 @@ export default function ProgramDetailPage() {
           )}
         >
           <div className="shrink-0 flex items-center justify-between gap-2 px-4 h-12 border-b border-[#DFE2ED]">
-            <h2 className="text-[14px] font-bold text-[#171C35]">Programme content</h2>
+            <h2 className="text-[14px] font-bold text-[#171C35]">Program content</h2>
             <span className="text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]">
               {lessonTotal} lesson{lessonTotal === 1 ? "" : "s"}
             </span>
@@ -1719,7 +1711,7 @@ export default function ProgramDetailPage() {
           <div className="w-[88%] max-w-90 bg-white flex flex-col shadow-2xl">
             <div className="shrink-0 flex items-center justify-between gap-2 px-4 h-13 border-b border-[#DFE2ED]">
               <h2 className="text-[14px] font-bold text-[#171C35]">
-                Programme content
+                Program content
                 <span className="ml-2 text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]">
                   {lessonTotal}
                 </span>
@@ -1727,7 +1719,7 @@ export default function ProgramDetailPage() {
               <button
                 type="button"
                 onClick={() => setDrawerOpen(false)}
-                aria-label="Close programme content"
+                aria-label="Close program content"
                 className="w-7 h-7 flex items-center justify-center rounded-full text-[#69708A] hover:bg-[#F5F6FB] cursor-pointer"
               >
                 {Icon.close}

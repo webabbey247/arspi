@@ -4,6 +4,7 @@ import { lessonTakesSubmission, type CurriculumChapter } from "@/services/lesson
 import { collectAssignments } from "@/services/assignment.service"
 
 import type { FinishInfo } from "@/lib/finish-state"
+import type { EnrollmentStatus } from "@/lib/enrollment-status"
 export type { FinishState, FinishInfo } from "@/lib/finish-state"
 
 /**
@@ -14,7 +15,7 @@ export type { FinishState, FinishInfo } from "@/lib/finish-state"
  */
 export type FinishInput = {
   courseId:       string
-  status:         "ACTIVE" | "COMPLETED" | "DROPPED"
+  status:         EnrollmentStatus
   curriculum:     unknown
   gradingEnabled: boolean
   completedIds:   string[]

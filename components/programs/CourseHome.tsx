@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils"
 import { MARKING_TURNAROUND } from "@/components/programs/HowYouFinish"
 import type { CourseHomeData, ItemStatus, MapModule } from "@/services/course-home.service"
 import { certificateDownloadPath } from "@/lib/certificate-ref"
+import CancelEnrollment from "./CancelEnrollment"
 
 /**
  * The learner's course home: what the course is, how it's organised, how to
@@ -161,7 +162,7 @@ export default function CourseHome({ data }: { data: CourseHomeData }) {
   const hasAbout = !!about.overview || about.objectives.length > 0 || !!about.duration || !!about.format || about.modules > 0
 
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+    <div className="max-w-350 mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-5">
       <Link href="/student/programs" className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#69708A] hover:text-[#6655DF] no-underline">
         <span className="rotate-180">{Icon.arrow}</span> My Learning
       </Link>
@@ -170,7 +171,7 @@ export default function CourseHome({ data }: { data: CourseHomeData }) {
       <header className="relative rounded-[20px] overflow-hidden min-h-56 flex items-end">
         <div className="absolute inset-0">
           {data.thumbnail ? (
-            <Image src={data.thumbnail} alt="" fill priority sizes="(max-width: 1024px) 100vw, 900px" className="object-cover" />
+            <Image src={data.thumbnail} alt="" fill priority sizes="(max-width: 1024px) 100vw, 1400px" className="object-cover" />
           ) : (
             <div className="w-full h-full bg-gradient-to-br from-[#2C2368] via-[#4B3BA8] to-[#6655DF]" />
           )}
@@ -236,7 +237,7 @@ export default function CourseHome({ data }: { data: CourseHomeData }) {
       {data.map.length > 0 && (
         <section className={card}>
           <span className={cn(kicker, "mb-1.5")}>Course map</span>
-          <h2 className={cn(h2, "mb-1")}>How the course is organised</h2>
+          <h2 className={cn(h2, "mb-1")}>How the course is organized</h2>
           <p className="text-[13.5px] text-[#69708A] mb-4">Open any lesson from here. Each module unlocks once the one before it is finished.</p>
           <CourseMap modules={data.map} />
         </section>
@@ -384,6 +385,8 @@ export default function CourseHome({ data }: { data: CourseHomeData }) {
         <p className="text-[16px] font-extrabold text-white mb-3">Ready when you are.</p>
         <Cta data={data} tone="light" />
       </section>
+
+      {data.cancellable && <CancelEnrollment slug={data.slug} />}
     </div>
   )
 }

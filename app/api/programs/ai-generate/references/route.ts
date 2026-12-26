@@ -75,8 +75,8 @@ export async function POST(req: NextRequest) {
     `(${levelLabel} level).\n\n` +
     `Course lessons:\n${lessonTitles.map(t => `- ${t}`).join("\n")}\n\n` +
     `For each lesson you find a genuinely relevant, real resource for (not every lesson needs ` +
-    `one — skip lessons with no good match, and use at most 2 resources per lesson), respond ` +
-    `with one line in EXACTLY this format and nothing else — no commentary, no markdown, no ` +
+    `one: skip lessons with no good match, and use at most 2 resources per lesson), respond ` +
+    `with one line in EXACTLY this format and nothing else: no commentary, no markdown, no ` +
     `numbering:\n` +
     `LESSON: <lesson title copied exactly from the list above> | TITLE: <resource title> | URL: <url>`
 

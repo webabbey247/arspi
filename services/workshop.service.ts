@@ -14,12 +14,23 @@ export type { Facilitator } from "@/lib/workshop-helpers"
 // ── Registration (existing) ───────────────────────────────────────────────────
 
 export type WorkshopRegistrationResult =
-  | { success: true; id: string }
+  | { success: true; id: string; duplicate: boolean }
   | { success: false; error: string }
 
 export async function registerForWorkshop(
   input: WorkshopRegistrationPayload
 ): Promise<WorkshopRegistrationResult> {
+  // Registering twice is a no-op: the caller answers exactly as for a new
+  // registration, so the reply never reveals that an email was already on
+  // the list.
+  if (input.workshopId) {
+    const existing = await db.workshopRegistration.findFirst({
+      where:  { workshopId: input.workshopId, email: { equals: input.email, mode: "insensitive" } },
+      select: { id: true },
+    })
+    if (existing) return { success: true, id: existing.id, duplicate: true }
+  }
+
   const registration = await db.workshopRegistration.create({
     data: {
       firstName:     input.firstName,
@@ -48,7 +59,7 @@ export async function registerForWorkshop(
     }))
   }
 
-  return { success: true, id: registration.id }
+  return { success: true, id: registration.id, duplicate: false }
 }
 
 // ── Workshop CRUD ─────────────────────────────────────────────────────────────
@@ -297,7 +308,7 @@ export async function deleteWorkshop(id: string): Promise<WorkshopServiceResult<
   if (existing._count.registrations > 0) {
     return {
       success: false,
-      error: `Cannot delete — ${existing._count.registrations} registration(s) exist for this workshop.`,
+      error: `Cannot delete: ${existing._count.registrations} registration(s) exist for this workshop.`,
     }
   }
 

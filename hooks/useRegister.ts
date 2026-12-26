@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import type { SignupConsent } from "@/lib/consent"
 
 type Result<T> =
   | { success: true; data: T }
@@ -12,7 +13,7 @@ export function useRegister() {
   async function register(payload: {
     email: string
     password: string
-  }): Promise<Result<{ userId: string }>> {
+  } & SignupConsent): Promise<Result<{ userId: string }>> {
     setIsLoading(true)
     try {
       const res = await fetch("/api/basic-information", {

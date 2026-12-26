@@ -50,7 +50,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
       where:   { userId_courseId: { userId: session.sub, courseId: program.id } },
       include: { sessions: { orderBy: { date: "asc" } } },
     })
-    if (!plan) return NextResponse.json({ error: "No study plan for this programme." }, { status: 404 })
+    if (!plan) return NextResponse.json({ error: "No study plan for this program." }, { status: 404 })
 
     const now = stamp(new Date())
     const lines: string[] = [
@@ -59,7 +59,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
       "PRODID:-//ARPS Institute//Study Plan//EN",
       "CALSCALE:GREGORIAN",
       "METHOD:PUBLISH",
-      `X-WR-CALNAME:${esc(program.title)} — study plan`,
+      `X-WR-CALNAME:${esc(program.title)}: study plan`,
     ]
 
     for (const s of plan.sessions) {
@@ -76,7 +76,7 @@ export async function GET(_req: NextRequest, { params }: Context) {
         `DTSTAMP:${now}`,
         `DTSTART:${day}T${hm(s.startMinute)}`,
         `DTEND:${day}T${hm(s.endMinute)}`,
-        fold(`SUMMARY:${esc(`${program.title}${s.chapterTitle ? ` — ${s.chapterTitle}` : ""}`)}`),
+        fold(`SUMMARY:${esc(`${program.title}${s.chapterTitle ? `: ${s.chapterTitle}` : ""}`)}`),
         fold(`DESCRIPTION:${esc(titles.map((t, i) => `${i + 1}. ${t}`).join("\n") || "Study session")}`),
         `STATUS:${s.status === "DONE" ? "CONFIRMED" : "TENTATIVE"}`,
         "END:VEVENT",

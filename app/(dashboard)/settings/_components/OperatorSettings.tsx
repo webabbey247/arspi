@@ -4,6 +4,8 @@ import type { AvatarApi } from "./AvatarUploader"
 import { ChangePasswordModal } from "./ChangePasswordForm"
 import { SessionsCard } from "./SessionsCard"
 import { SiteContactCard } from "./SiteContactCard"
+import { PoliciesCard } from "./PoliciesCard"
+import { EnrollmentRulesCard } from "./EnrollmentRulesCard"
 import { useProfileForm, type ProfileValues } from "./useProfileForm"
 import { Fact, OpsCard, PencilIcon, ROLE_LABELS, fmtDay, inputCls, labelCls, primaryBtnCls, type Role } from "./settings-ui"
 
@@ -37,7 +39,7 @@ export function OperatorSettings({ profile, setProfile, role, fullName, profileD
             <div className="min-w-0">
               <p className="text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]">Name</p>
               <p className="mt-1 text-[16px] font-extrabold text-[#171C35] break-words">
-                {fullName || "—"}
+                {fullName || "–"}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +89,7 @@ export function OperatorSettings({ profile, setProfile, role, fullName, profileD
           )}
 
           <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-5 sm:grid-cols-3">
-            <Fact valueCls="text-[14.5px]" label="Email" value={profile?.email ?? "—"} />
+            <Fact valueCls="text-[14.5px]" label="Email" value={profile?.email ?? "–"} />
             <Fact valueCls="text-[14.5px]" label="Role" value={ROLE_LABELS[role]} />
             <Fact valueCls="text-[14.5px]" label="Joined" value={fmtDay(profile?.createdAt)} />
             <Fact
@@ -111,7 +113,7 @@ export function OperatorSettings({ profile, setProfile, role, fullName, profileD
               label="Account status"
               value={profile?.status
                 ? profile.status.charAt(0) + profile.status.slice(1).toLowerCase()
-                : "—"}
+                : "–"}
             />
           </dl>
 
@@ -125,6 +127,8 @@ export function OperatorSettings({ profile, setProfile, role, fullName, profileD
 
         <div className="min-w-0 space-y-5">
           {role === "ADMIN" && <SiteContactCard />}
+          {role === "ADMIN" && <PoliciesCard />}
+          {role === "ADMIN" && <EnrollmentRulesCard />}
           <SessionsCard />
         </div>
       </div>

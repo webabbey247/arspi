@@ -223,7 +223,7 @@ const WorkshopArchivePage = () => {
         captionTextOne="Past Workshops & "
         highlightText="Recorded Sessions"
         captionTextTwo="Archive"
-        description="Browse the full catalogue of ARPS Institute workshops, masterclasses, and webinars that have already taken place. Many sessions are available on demand."
+        description="Browse the full catalog of ARPS Institute workshops, masterclasses, and webinars that have already taken place. Many sessions are available on demand."
         pageType="workshops"
         imageUrl="/images/about-arps.webp"
       />
@@ -324,7 +324,7 @@ const WorkshopArchivePage = () => {
                   <div className="sm:col-span-2 bg-white border border-[#0474C4]/15 rounded p-6 sm:p-8 md:p-10 text-center">
                     <p className="font-heading text-[0.9375rem] sm:text-[1rem] font-semibold text-ink mb-1.5">No archived workshops match your filters</p>
                     <p className="font-body text-[0.75rem] sm:text-[0.8125rem] text-slate-500">
-                      {hasActiveFilter ? "Try clearing some filters to see more sessions." : "Nothing in the archive yet — check back as workshops conclude."}
+                      {hasActiveFilter ? "Try clearing some filters to see more sessions." : "Nothing in the archive yet. Check back as workshops conclude."}
                     </p>
                   </div>
                 ) : (

@@ -18,7 +18,7 @@ export default function InstructorsPanel({ program, facilitators }: { program: P
   return (
     <div className="space-y-5">
       <div className="rounded-[14px] border border-[#DFE2ED] bg-white p-4">
-        <p className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#8A90A6]">Programme lead</p>
+        <p className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#8A90A6]">Program lead</p>
         <p className="text-[15px] font-extrabold text-[#171C35] mt-1">{instructorName(program)}</p>
         {program.instructor && <p className="text-[12.5px] text-[#69708A] mt-0.5">{program.instructor.email}</p>}
       </div>

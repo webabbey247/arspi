@@ -14,6 +14,7 @@ import {
 import PageHero from "@/components/sections/PageHero";
 import FilterAccordion from "@/components/listing/FilterAccordion"
 import { pageWindow, toggleIn } from "@/lib/listing"
+import { fmtPrice } from "@/lib/format"
 
 const PAGE_SIZE = 20;
 
@@ -176,7 +177,7 @@ const ProgramsPage = ({ initial }: { initial?: ProgramsInitialData }) => {
         captionTextOne="Build "
         highlightText="Expert Skills."
         captionTextTwo="Earn a Global Certificate"
-        description="Short-term professional certification programs — typically 1 to 4 months — combining theoretical knowledge with applied learning across six key discipline areas."
+        description="Short-term professional certificate programs, typically 1 to 4 months, combining theoretical knowledge with applied learning across six key discipline areas."
         pageType="programs"
         imageUrl="/images/about-arps.webp"
         programCount={programs.length}
@@ -223,14 +224,14 @@ const ProgramsPage = ({ initial }: { initial?: ProgramsInitialData }) => {
                 <SearchFromUrl onFound={setQuery} />
               </React.Suspense>
               <form role="search" onSubmit={e => e.preventDefault()} className="relative mt-2 mb-3">
-                <label htmlFor="program-search" className="sr-only">Search programmes</label>
+                <label htmlFor="program-search" className="sr-only">Search programs</label>
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden />
                 <input
                   id="program-search"
                   type="search"
                   value={query}
                   onChange={e => setQuery(e.target.value)}
-                  placeholder="Search programmes"
+                  placeholder="Search programs"
                   autoComplete="off"
                   enterKeyHint="search"
                   className="w-full h-10 pl-9 pr-9 rounded-sm border border-[#0474C4]/20 bg-white font-body text-[0.875rem] text-ink placeholder:text-slate-400 outline-none focus:border-[#0474C4]/45 focus:ring-[3px] focus:ring-[#0474C4]/8 [&::-webkit-search-cancel-button]:hidden"
@@ -308,7 +309,7 @@ const ProgramsPage = ({ initial }: { initial?: ProgramsInitialData }) => {
             ) : paginated.length > 0 ? (
               <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-4">
                 {paginated.map((prog) => {
-                  const price = prog.price > 0 ? `$${prog.price.toLocaleString()}` : "Free";
+                  const price = fmtPrice(prog.price);
                   const level = prog.level.charAt(0) + prog.level.slice(1).toLowerCase();
 
                   return (
@@ -391,7 +392,7 @@ const ProgramsPage = ({ initial }: { initial?: ProgramsInitialData }) => {
                       : "No programs match your filters"}
                 </p>
                 <p className="font-body text-[0.8125rem] text-slate-500">
-                  {hasActiveFilter ? "Try a different word, or clear the search and filters." : "Check back soon — new programs are added regularly."}
+                  {hasActiveFilter ? "Try a different word, or clear the search and filters." : "Check back soon. New programs are added regularly."}
                 </p>
                 {hasActiveFilter && (
                   <button

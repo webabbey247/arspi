@@ -32,7 +32,7 @@ export const DEFAULT_PROGRAMME_FACILITATOR: ProgrammeFacilitator = {
   facilitatorId: INSTITUTE_FACILITATOR_ID,
   name:          SITE_NAME,
   imageUrl:      "",
-  title:         "Programme Faculty",
+  title:         "Program Faculty",
   bio:           `<p>Delivered by the faculty of ${SITE_NAME}.</p>`,
   credentials:   "",
 }

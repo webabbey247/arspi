@@ -148,7 +148,7 @@ export default function RubricPicker({
   const isOwnCopy = !!selected?.courseId && selected.courseId === scope?.courseId
 
   const label = (r: RubricOption) =>
-    `${r.title} (${r.totalPoints} pts)${r.isDefault ? " — default" : ""}${r.status !== "ACTIVE" ? ` — ${r.status.toLowerCase()}` : ""}`
+    `${r.title} (${r.totalPoints} pts)${r.isDefault ? ", default" : ""}${r.status !== "ACTIVE" ? `, ${r.status.toLowerCase()}` : ""}`
 
   async function openBuilder() {
     if (!selected || !scope) return
@@ -191,7 +191,7 @@ export default function RubricPicker({
       >
         <option value="">{library === null ? "Loading rubrics…" : emptyLabel}</option>
         {mine.length > 0 && (
-          <optgroup label="This programme">
+          <optgroup label="This program">
             {mine.map(r => <option key={r.id} value={r.id}>{label(r)}</option>)}
           </optgroup>
         )}
@@ -211,13 +211,13 @@ export default function RubricPicker({
           {scope ? (
             <button type="button" onClick={openBuilder} disabled={opening} className={linkCls}>
               {isOwnCopy
-                ? <><PencilLine className="w-3.5 h-3.5" /> Edit for this programme</>
-                : <><Copy className="w-3.5 h-3.5" /> Customise for this programme</>}
+                ? <><PencilLine className="w-3.5 h-3.5" /> Edit for this program</>
+                : <><Copy className="w-3.5 h-3.5" /> Customize for this program</>}
             </button>
           ) : (
-            <span className="text-[11px] text-[#8A90A6]">Save the programme to customise its rubric.</span>
+            <span className="text-[11px] text-[#8A90A6]">Save the program to customize its rubric.</span>
           )}
-          {isOwnCopy && <span className="text-[11px] font-bold text-[#8A90A6]">Used by this programme only</span>}
+          {isOwnCopy && <span className="text-[11px] font-bold text-[#8A90A6]">Used by this program only</span>}
         </div>
       )}
 

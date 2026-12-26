@@ -14,7 +14,7 @@ const SolutionsPage = () => {
             tagline="Our Software Solutions"
             captionTextOne="Digital Tools Built for "
             highlightText="Research &amp; Learning"
-            description="ARPS Institute develops and commercialises specialised software platforms designed to support researchers, institutions, and learning professionals with smarter digital tools — purpose-built for the modern knowledge environment."
+            description="ARPS Institute develops and commercializes specialized software platforms designed to support researchers, institutions, and learning professionals with smarter digital tools, purpose-built for the modern knowledge environment."
             pageType="solutions"
             imageUrl="/images/about-arps.webp"
           />
@@ -58,7 +58,7 @@ const SolutionsPage = () => {
       own approval structure.
       <br /><br />
       It replaces emails, spreadsheets and unclear hand-offs with a single
-      controlled record — configurable per faculty, department, centre or
+      controlled record, configurable per faculty, department, center or
       institute, with live budget, commitment and payment visibility, and a
       timestamped audit trail behind every decision and document.
     </p>
@@ -101,7 +101,7 @@ const SolutionsPage = () => {
 
     <div className="p-4 sm:p-5 md:p-6">
       <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0.07em] uppercase font-medium text-[rgba(247,243,237,0.3)] mb-2.5">
-        Publication Expenditure — 2026 Cycle
+        Publication Expenditure: 2026 Cycle
       </div>
 
       {/* Budget spotlight */}
@@ -148,10 +148,10 @@ const SolutionsPage = () => {
 
       <div className="flex flex-col gap-1.5 sm:gap-2">
         {[
-          { dot: "#93C5FD", text: "APC — Faculty of Health Sciences",      status: "Screening", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
-          { dot: "#FEBC2E", text: "APC — Dept. of Environmental Science",  status: "Director",  statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
-          { dot: "#C4B5FD", text: "APC — Centre for Data Innovation",      status: "Finance",   statusBg: "rgba(196,181,253,0.1)", statusColor: "#C4B5FD" },
-          { dot: "#86EFAC", text: "APC — School of Education",             status: "Paid",      statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
+          { dot: "#93C5FD", text: "APC: Faculty of Health Sciences",      status: "Screening", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
+          { dot: "#FEBC2E", text: "APC: Dept. of Environmental Science",  status: "Director",  statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
+          { dot: "#C4B5FD", text: "APC: Center for Data Innovation",      status: "Finance",   statusBg: "rgba(196,181,253,0.1)", statusColor: "#C4B5FD" },
+          { dot: "#86EFAC", text: "APC: School of Education",             status: "Paid",      statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
         ].map(({ dot, text, status, statusBg, statusColor }) => (
           <div key={text} className="flex items-center gap-2 bg-[rgba(247,243,237,0.03)] rounded px-2.5 sm:px-3 py-2">
             <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: dot }} />
@@ -204,8 +204,8 @@ const SolutionsPage = () => {
     <p className="font-body text-[0.9375rem] sm:text-[1rem] tracking-[-0.005em] leading-[1.7] font-normal text-[#64748B]">
       ResolveRite is a purpose-built case and dispute management platform
       designed for academic institutions, NGOs, HR departments, and governance
-      bodies. It streamlines the entire resolution lifecycle — from intake and
-      assignment to investigation, outcome tracking, and reporting — in one
+      bodies. It streamlines the entire resolution lifecycle, from intake and
+      assignment to investigation, outcome tracking, and reporting, in one
       secure, auditable system.
       <br /><br />
       Whether managing student grievances, staff complaints, institutional
@@ -272,10 +272,10 @@ const SolutionsPage = () => {
 
       <div className="flex flex-col gap-1.5 sm:gap-2">
         {[
-          { dot: "#FCA5A5", text: "Student grievance — Dept. of Education",  status: "Open",      statusBg: "rgba(252,165,165,0.1)", statusColor: "#FCA5A5" },
-          { dot: "#86EFAC", text: "HR complaint — Policy violation review",   status: "Resolved",  statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
-          { dot: "#93C5FD", text: "Academic integrity — Investigation phase", status: "In Review", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
-          { dot: "#FEBC2E", text: "Staff misconduct — Awaiting response",     status: "Pending",   statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
+          { dot: "#FCA5A5", text: "Student grievance: Dept. of Education",  status: "Open",      statusBg: "rgba(252,165,165,0.1)", statusColor: "#FCA5A5" },
+          { dot: "#86EFAC", text: "HR complaint: Policy violation review",   status: "Resolved",  statusBg: "rgba(134,239,172,0.1)", statusColor: "#86EFAC" },
+          { dot: "#93C5FD", text: "Academic integrity: Investigation phase", status: "In Review", statusBg: "rgba(147,197,253,0.1)", statusColor: "#93C5FD" },
+          { dot: "#FEBC2E", text: "Staff misconduct: Awaiting response",     status: "Pending",   statusBg: "rgba(254,188,46,0.1)",  statusColor: "#FEBC2E" },
         ].map(({ dot, text, status, statusBg, statusColor }) => (
           <div key={text} className="flex items-center gap-2 bg-[rgba(247,243,237,0.03)] rounded px-2.5 sm:px-3 py-2">
             <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: dot }} />
@@ -321,14 +321,14 @@ const SolutionsPage = () => {
             Dr. Amara Diallo
           </div>
           <div className="font-body text-[0.625rem] sm:text-[0.6875rem] tracking-[0em] leading-normal font-normal text-[rgba(247,243,237,0.35)] truncate">
-            Research Fellow — Cohort 2026
+            Research Fellow, Cohort 2026
           </div>
         </div>
       </div>
 
       {/* Progress bars */}
       {[
-        { label: "Programme Progress",    value: "68%", width: "68%" },
+        { label: "Program Progress",    value: "68%", width: "68%" },
         { label: "Milestones Completed",  value: "8 / 12", width: "66%" },
       ].map(({ label, value, width }) => (
         <div key={label} className="mb-3">
@@ -358,12 +358,12 @@ const SolutionsPage = () => {
             icon: <><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></>,
           },
           {
-            text: "Group cohort debrief — Cohort 2026",
+            text: "Group cohort debrief: Cohort 2026",
             time: "Fri, 2pm",
             icon: <><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></>,
           },
           {
-            text: "Submit milestone 9 — Chapter draft",
+            text: "Submit milestone 9: Chapter draft",
             time: "Due Mon",
             icon: <><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></>,
           },
@@ -419,10 +419,10 @@ const SolutionsPage = () => {
       MentorTrack is a comprehensive mentorship and learning management
       platform designed to connect mentors and mentees, structure learning
       journeys, track progress against milestones, and measure the impact
-      of mentorship programmes at scale.
+      of mentorship programs at scale.
       <br /><br />
-      Built for academic institutions, research organisations, and
-      professional development programmes, MentorTrack replaces ad-hoc
+      Built for academic institutions, research organizations, and
+      professional development programs, MentorTrack replaces ad-hoc
       mentorship with a structured, data-driven system that keeps both
       mentors and mentees engaged, accountable, and on track.
     </p>

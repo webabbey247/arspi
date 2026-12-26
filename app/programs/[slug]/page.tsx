@@ -11,6 +11,7 @@ import {
 } from "@/services/program.service"
 import withLayout from "@/hooks/useLayout"
 import EnrollCTA from "./EnrollCTA"
+import { ACCESS_MONTHS, ACCESS_PERIOD_TEXT } from "@/lib/enrollment-access"
 import ShareButton from "./ShareButton"
 import CurriculumAccordion from "./CurriculumAccordion"
 import FaqAccordion from "./FaqAccordion"
@@ -20,6 +21,9 @@ import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, absoluteUrl, metaDescription } f
 import { getSession } from "@/lib/session"
 import PreviewBanner from "@/components/programs/PreviewBanner"
 import StaffViewBar from "@/components/programs/StaffViewBar"
+import { fmtPrice } from "@/lib/format"
+import { countLessonKinds, fmtLessonKinds } from "@/lib/curriculum-outline"
+import type { ProgressChapter } from "@/lib/curriculum-progress"
 
 // Belt-and-braces cache safety net: program create/update/delete already call
 // bumpProgramDetailCache() to invalidate this exact path immediately, but this
@@ -57,9 +61,12 @@ type PageProgram = {
   countriesCount: number | null
   overview:       string | null
   outlineIntro:   string | null
+  entryRequirements: string
   objectives:     string[]
   audience:       string[]
   modules:        PageModule[]
+  /** "22 lessons, 5 assignments and 1 final project". */
+  outlineCounts:  string
   faqs:           PageFaq[]
   included:       string[]
   instructor: {
@@ -164,7 +171,7 @@ function SectionHeading({ children }: { children: React.ReactNode }) {
 // ── Program mini card (You May Also Like / More by Instructor) ─────────────────
 
 function ProgramMiniCard({ program }: { program: RelatedProgram }) {
-  const price = program.price > 0 ? `$${program.price.toLocaleString()}` : "Free"
+  const price = fmtPrice(program.price)
   return (
     <Link
       href={`/programs/${program.slug}`}
@@ -192,10 +199,10 @@ function ProgramMiniCard({ program }: { program: RelatedProgram }) {
 // ── Purchase card — sticky rail, overlaps the hero via CSS grid row-span ───────
 
 function PurchaseCard({ prog }: { prog: PageProgram }) {
-  const priceLabel = prog.price > 0 ? `$${prog.price.toLocaleString()}` : "Free"
+  const priceLabel = fmtPrice(prog.price)
   const bullets = prog.included.length > 0
     ? prog.included.slice(0, 4)
-    : [prog.duration, "Verified digital certificate", "Full lifetime access"].filter(Boolean)
+    : [prog.duration, "Verified digital certificate"].filter(Boolean)
 
   return (
     <div className="bg-white rounded-[4px] overflow-hidden shadow-[0_24px_60px_rgba(6,28,50,0.28)] text-[#1C2430]">
@@ -210,7 +217,7 @@ function PurchaseCard({ prog }: { prog: PageProgram }) {
           ▶
         </button>
         <div className="absolute left-3.5 bottom-3 z-10 font-body text-[11px] tracking-[0.1em] uppercase text-[#5A6675]">
-          Preview this programme
+          Preview this program
         </div>
       </div>
 
@@ -224,16 +231,20 @@ function PurchaseCard({ prog }: { prog: PageProgram }) {
             </div>
           </div>
           <div className="font-body text-[11px] tracking-[0.12em] uppercase text-[#0E6E57] bg-[#E8F5F0] px-2.25 py-1.25 rounded-[3px] whitespace-nowrap">
-            Open enrolment
+            Open enrollment
           </div>
         </div>
 
+        <div className="mt-5 rounded-[3px] border border-[#E9D9B5] bg-[#FBF6EA] px-4 py-3">
+          <div className="font-body text-[10.5px] tracking-[0.16em] uppercase text-[#8A6516]">Entry requirements</div>
+          <p className="mt-1.5 font-body text-[13px] leading-[1.5] text-[#3E4A59]">{prog.entryRequirements}</p>
+        </div>
+
         <EnrollCTA
-          programId={prog.id}
           programSlug={prog.slug}
           className="mt-5 w-full h-12 rounded-[3px] bg-[#0B6FC4] hover:bg-[#0A5CA5] text-white font-body text-[13px] font-semibold tracking-[0.14em] uppercase transition-colors duration-200"
         >
-          Enrol Now
+          Enroll Now
         </EnrollCTA>
 
         <div className="mt-3.5 flex justify-center">
@@ -241,9 +252,9 @@ function PurchaseCard({ prog }: { prog: PageProgram }) {
         </div>
 
         <div className="mt-5.5 pt-5 border-t border-[#EAE5DC]">
-          <div className="font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">In this programme</div>
+          <div className="font-body text-[10.5px] tracking-[0.16em] uppercase text-[#5A6675]">In this program</div>
           <div className="grid gap-2.5 mt-3">
-            {bullets.map((item) => (
+            {[...bullets, ACCESS_PERIOD_TEXT].map((item) => (
               <div key={item} className="flex gap-2.25">
                 <span className="text-[#128C6E] shrink-0">✓</span>
                 <span className="font-body text-[13.5px] leading-[1.45] text-[#3E4A59]">{item}</span>
@@ -316,7 +327,7 @@ function profileStats(rows: { slug: string; title: string; duration: string | nu
   const programs: InstructorProgramStat[] = rows.map(p => ({
     slug: p.slug, title: p.title,
     meta: `${p.duration ?? "Self-Paced"} · ${levelLabel(p.level)}`,
-    price: p.price > 0 ? `$${p.price.toLocaleString()}` : "Free",
+    price: fmtPrice(p.price),
     rating: p.rating, reviewCount: p.reviewCount,
   }))
   const rated = programs.filter(p => p.rating != null && p.reviewCount != null)
@@ -417,7 +428,7 @@ async function resolveProgramUncached(slug: string, allowDraft = false): Promise
     slug:  p.slug,
     title: p.title,
     meta:  `${p.duration ?? "Self-Paced"} · ${levelLabel(p.level)}`,
-    price: p.price > 0 ? `$${p.price.toLocaleString()}` : "Free",
+    price: fmtPrice(p.price),
     rating:      p.rating,
     reviewCount: p.reviewCount,
   }))
@@ -466,9 +477,11 @@ async function resolveProgramUncached(slug: string, allowDraft = false): Promise
     countriesCount: dbProg.countriesCount,
     overview:       dbProg.overview,
     outlineIntro:   dbProg.outlineIntro,
+    entryRequirements: dbProg.entryRequirements,
     objectives:     toStrArr(dbProg.learningObjectives),
     audience:       toStrArr(dbProg.targetAudience),
     modules:        toModules(dbProg.curriculum),
+    outlineCounts:  fmtLessonKinds(countLessonKinds(Array.isArray(dbProg.curriculum) ? dbProg.curriculum as ProgressChapter[] : [])),
     faqs:           toFaqs(dbProg.faqs),
     included:       toStrArr(dbProg.whatIsIncluded),
     instructor:     pickFirstFacilitator(dbProg.facilitators),
@@ -500,7 +513,9 @@ export async function generateMetadata({
   const prog = await resolveProgram(slug, false)
   if (!prog) return {}
 
-  const title       = `${prog.title} — ARPS Institute`
+  // The layout's title template adds " | ARPS Institute" to the tab title;
+  // link previews have no template, so they get the full name here.
+  const title       = `${prog.title} | ARPS Institute`
   const description = metaDescription(prog.description) ?? metaDescription(prog.overview) ?? SITE_DESCRIPTION
   const url         = `${SITE_URL}/programs/${prog.slug}`
   // Falls through to the site-wide app/opengraph-image.tsx when a programme
@@ -508,7 +523,7 @@ export async function generateMetadata({
   const images      = prog.thumbnail ? [{ url: absoluteUrl(prog.thumbnail) }] : undefined
 
   return {
-    title,
+    title:       prog.title,
     description,
     alternates: { canonical: url },
     openGraph: { type: "website", url, title, description, siteName: SITE_NAME, images },
@@ -524,8 +539,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
   const prog = await resolveProgram(slug, previewer !== null)
   if (!prog) notFound()
 
-  const priceLabel = prog.price > 0 ? `$${prog.price.toLocaleString()}` : "Free"
-  const totalLessonCount = prog.modules.reduce((sum, m) => sum + (m.topics?.length ?? 0), 0)
+  const priceLabel = fmtPrice(prog.price)
 
   const quickFacts = [
     { label: "Duration",    value: prog.duration },
@@ -533,6 +547,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
     { label: "Format",      value: prog.format ?? "Online" },
     { label: "Language",    value: "English" },
     { label: "Certificate", value: "Verified Digital" },
+    { label: "Access",      value: `${ACCESS_MONTHS} months` },
   ]
 
   // Course structured data — makes this page eligible for Google's course
@@ -670,7 +685,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
             <div>
               <div className="font-heading text-[16px]">ARPS Institute Certificate</div>
               <div className="mt-1.5 font-body text-[13px] leading-[1.5] text-[#A9BACB]">
-                Upon completion you will receive a digitally signed, QR-verified certificate – shareable on LinkedIn and recognised globally.
+                Upon completion you will receive a digitally signed, QR-verified certificate – shareable on LinkedIn and recognized globally.
               </div>
             </div>
           </div>
@@ -701,7 +716,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
 
           {prog.audience.length > 0 && (
             <section className="mt-16">
-              <Kicker>Who this programme is for</Kicker>
+              <Kicker>Who this program is for</Kicker>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-3 mt-5">
                 {prog.audience.map((a) => (
                   <div key={a} className="bg-[#FAF6EF] border border-[#EFE9DE] rounded-[3px] px-5 py-4.5 font-body text-[15px] leading-[1.5] text-[#2A3441]">
@@ -715,7 +730,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
           {prog.included.length > 0 && (
             <section className="mt-16">
               <Kicker>Included</Kicker>
-              <div className="mt-3.5 mb-5.5"><SectionHeading>This Programme Includes</SectionHeading></div>
+              <div className="mt-3.5 mb-5.5"><SectionHeading>This Program Includes</SectionHeading></div>
               <div className="grid grid-cols-[repeat(auto-fit,minmax(250px,1fr))] gap-x-8 gap-y-3.5">
                 {prog.included.map((item) => (
                   <div key={item} className="flex gap-3 items-start">
@@ -731,10 +746,10 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
             <section className="mt-18 pt-14 border-t border-[#EAE5DC] max-[760px]:mt-12 max-[760px]:pt-10">
               <Kicker>Curriculum</Kicker>
               <div className="flex flex-wrap items-baseline justify-between gap-3 mt-3.5">
-                <SectionHeading>Programme Outline</SectionHeading>
+                <SectionHeading>Program Outline</SectionHeading>
                 <div className="font-body text-[13px] text-[#6B7684] tracking-[0.02em]">
                   {prog.modules.length} {prog.modules.length === 1 ? "module" : "modules"}
-                  {totalLessonCount > 0 && <> · {totalLessonCount} {totalLessonCount === 1 ? "lesson" : "lessons"}</>}
+                  {prog.outlineCounts && <> · {prog.outlineCounts}</>}
                   {" "}· {prog.duration}
                 </div>
               </div>
@@ -742,7 +757,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
                 <RichText value={prog.outlineIntro} className="mt-4 max-w-[40em] font-body text-[16px] leading-[1.66] text-[#3E4A59] text-pretty" />
               ) : (
                 <p className="mt-4 max-w-[40em] font-body text-[16px] leading-[1.66] text-[#3E4A59] text-pretty">
-                  The programme is structured across {prog.modules.length} {prog.modules.length === 1 ? "module" : "modules"}, each covering one stage of learning.
+                  The program is structured across {prog.modules.length} {prog.modules.length === 1 ? "module" : "modules"}, each covering one stage of learning.
                 </p>
               )}
               <CurriculumAccordion modules={prog.modules} />
@@ -751,7 +766,7 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
 
           {prog.facilitators.length > 0 && (
             <section className="mt-18 pt-14 border-t border-[#EAE5DC] max-[760px]:mt-12 max-[760px]:pt-10">
-              <Kicker>{prog.facilitators.length === 1 ? "Programme facilitator" : "Programme facilitators"}</Kicker>
+              <Kicker>{prog.facilitators.length === 1 ? "Program facilitator" : "Program facilitators"}</Kicker>
               <div className="mt-3.5 mb-7">
                 <SectionHeading>{prog.facilitators.length === 1 ? "Meet Your Instructor" : "Meet Your Instructors"}</SectionHeading>
               </div>
@@ -825,12 +840,11 @@ const ProgramDetailPage = async ({ params }: { params: Promise<{ slug: string }>
           <div className="font-heading text-[20px] leading-none text-white">{priceLabel}</div>
         </div>
         <EnrollCTA
-          programId={prog.id}
           programSlug={prog.slug}
           className="h-11 px-6 rounded-[3px] bg-[#0B6FC4] hover:bg-[#0A5CA5] text-white font-body text-[13px] font-semibold tracking-[0.14em] uppercase transition-colors duration-200 shrink-0"
           staffNote={false}
         >
-          Enrol Now
+          Enroll Now
         </EnrollCTA>
       </div>
 

@@ -151,7 +151,7 @@ export function ChangePasswordModal({ onClose }: { onClose: () => void }) {
         <div className="px-5 py-5">
           <ChangePasswordForm onChanged={onClose} />
           <p className="mt-4 border-t border-dashed border-[#DFE2ED] pt-4 text-[12.5px] text-[#8A90A6]">
-            Changing it does not end your other sessions — use the Sessions card for that.
+            Changing it does not end your other sessions. Use the Sessions card for that.
           </p>
         </div>
       </div>

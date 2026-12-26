@@ -64,7 +64,7 @@ function asArr(val: unknown): string[] {
 }
 
 function fmtSalary(min: number | null, max: number | null, currency: string) {
-  if (min === null && max === null) return "—"
+  if (min === null && max === null) return "–"
   const fmt = (n: number) => `${currency} ${n.toLocaleString()}`
   if (min !== null && max !== null) return `${fmt(min)} – ${fmt(max)}`
   return fmt((min ?? max) as number)
@@ -202,7 +202,7 @@ export default function AdminCareerDetailPage() {
         />
         <StatTile
           label="Conversion"
-          value={career.views > 0 ? `${((career.applications / career.views) * 100).toFixed(1)}%` : "\u2014"}
+          value={career.views > 0 ? `${((career.applications / career.views) * 100).toFixed(1)}%` : "\u2013"}
           motif="rings" accent="text-amber-600" tone="bg-amber-50 text-amber-600"
           icon={<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>}
           hint="Applications per view"
@@ -328,14 +328,14 @@ export default function AdminCareerDetailPage() {
                       <td className="px-3 py-3">
                         {a.coverLetterUrl
                           ? <a href={staffFileHref(a.coverLetterUrl)} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">View</a>
-                          : <span className="text-[#8A90A6]">—</span>}
+                          : <span className="text-[#8A90A6]">–</span>}
                       </td>
                       <td className="px-3 py-3">
                         {a.linkedinUrl
                           ? <a href={a.linkedinUrl} target="_blank" rel="noreferrer" className="text-[#6655DF] hover:underline">Profile</a>
-                          : <span className="text-[#8A90A6]">—</span>}
+                          : <span className="text-[#8A90A6]">–</span>}
                       </td>
-                      <td className="px-3 py-3 text-[#343A52]">{a.source ?? "—"}</td>
+                      <td className="px-3 py-3 text-[#343A52]">{a.source ?? "–"}</td>
                       <td className="px-5 py-3 text-[#8A90A6] whitespace-nowrap">{fmtDate(a.createdAt)}</td>
                     </tr>
                   ))}
@@ -362,7 +362,7 @@ export default function AdminCareerDetailPage() {
                     </div>
                     <div>
                       <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Source</dt>
-                      <dd className="text-[#171C35] font-medium">{a.source ?? "—"}</dd>
+                      <dd className="text-[#171C35] font-medium">{a.source ?? "–"}</dd>
                     </div>
                     <div>
                       <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Submitted</dt>

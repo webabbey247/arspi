@@ -61,7 +61,7 @@ export type LinkPromptResult = "set" | "removed" | "cancelled" | "invalid"
  */
 export function promptForLink(editor: Editor): LinkPromptResult {
   const existing = (editor.getAttributes("link").href as string | undefined) ?? ""
-  const raw = window.prompt("Link URL — leave empty to remove the link", existing)
+  const raw = window.prompt("Link URL: leave empty to remove the link", existing)
 
   // `null` is dismissal; "" is a deliberate clear.
   if (raw === null) return "cancelled"

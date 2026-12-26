@@ -168,7 +168,7 @@ export default function InstructorProgramsPage() {
       const res = await fetch(`/api/instructor/programs/${p.id}`)
       const d = await res.json().catch(() => ({}))
       if (!res.ok || !d.program) {
-        toast.error(d.error ?? "Could not open the programme.")
+        toast.error(d.error ?? "Could not open the program.")
         return
       }
       setEditingRevision(null)
@@ -200,7 +200,7 @@ export default function InstructorProgramsPage() {
       }
       const res = await fetch(`/api/instructor/programs/${p.id}`)
       const d = await res.json().catch(() => ({}))
-      if (!res.ok || !d.program) { toast.error(d.error ?? "Could not open the programme."); return }
+      if (!res.ok || !d.program) { toast.error(d.error ?? "Could not open the program."); return }
       setEditingRevision(summary ?? { id: rev!.id, kind: rev!.kind, status: "DRAFT", decisionNote: null, submittedAt: null })
       // The live record with the draft copy's values laid over it.
       setProgramModal({ ...(d.program as Program), ...(rev!.content as Partial<Program>) })
@@ -237,7 +237,7 @@ export default function InstructorProgramsPage() {
     if (p.status !== "PUBLISHED") {
       return [
         ...common,
-        { label: opening ? "Opening…" : "Edit programme", icon: RowIcon.edit, onSelect: () => openProgramEditor(p) },
+        { label: opening ? "Opening…" : "Edit program", icon: RowIcon.edit, onSelect: () => openProgramEditor(p) },
         { type: "separator" },
         {
           label: p.submittedForReviewAt ? "Resubmit for approval" : "Submit for approval",
@@ -305,7 +305,7 @@ export default function InstructorProgramsPage() {
           <span className="block text-[12px] tracking-[0.12em] uppercase font-extrabold text-[#6655DF] mb-1.5">Instructor</span>
           <h1 className="text-[clamp(28px,3.4vw,40px)] leading-[1.1] tracking-[-0.035em] font-extrabold text-[#171C35]">My Programs</h1>
           <p className="text-[#69708A] text-[15px] mt-1.5 max-w-180">
-            Programmes assigned to you. Review and edit them, then submit them for approval.
+            Programs assigned to you. Review and edit them, then submit them for approval.
           </p>
         </div>
       </div>
@@ -362,7 +362,7 @@ export default function InstructorProgramsPage() {
                 Category
                 {categoryFilter !== "All" && (
                   <span className="ml-1 max-w-28 truncate bg-white text-[#6655DF] text-[10px] font-bold px-1.5 py-0.5 rounded-full leading-none">
-                    {categoryFilter === "none" ? "None" : programs.find(p => p.categoryId === categoryFilter)?.category?.name ?? "—"}
+                    {categoryFilter === "none" ? "None" : programs.find(p => p.categoryId === categoryFilter)?.category?.name ?? "–"}
                   </span>
                 )}
               </button>
@@ -436,7 +436,7 @@ export default function InstructorProgramsPage() {
               {programsLoading ? (
                 <TableSkeletonRows colSpan={7} />
               ) : filteredPrograms.length === 0 ? (
-                <tr><td colSpan={7} className="px-4 py-10 text-center text-[#8A90A6]">{programs.length > 0 ? "No programmes match these filters." : "No programmes have been assigned to you yet."}</td></tr>
+                <tr><td colSpan={7} className="px-4 py-10 text-center text-[#8A90A6]">{programs.length > 0 ? "No programs match these filters." : "No programs have been assigned to you yet."}</td></tr>
               ) : paginatedPrograms.map(p => (
                 <tr key={p.id} className="border-b border-[#F0EFFA] last:border-none hover:bg-[#FAFAFF] transition-colors">
 
@@ -474,7 +474,7 @@ export default function InstructorProgramsPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     {p.category
                       ? <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{p.category.name}</span>
-                      : <span className="text-[#8A90A6]">—</span>}
+                      : <span className="text-[#8A90A6]">–</span>}
                   </td>
 
                   {/* Level */}
@@ -498,7 +498,7 @@ export default function InstructorProgramsPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     {facilitatorSummary(p)
                       ? <span className="text-[12px] text-[#171C35]">{facilitatorSummary(p)}</span>
-                      : <span className="text-[#8A90A6]">—</span>}
+                      : <span className="text-[#8A90A6]">–</span>}
                   </td>
 
                   {/* Enrolled */}
@@ -523,7 +523,7 @@ export default function InstructorProgramsPage() {
           {programsLoading ? (
             <SkeletonCardList />
           ) : filteredPrograms.length === 0 ? (
-            <div className="px-4 py-10 text-center text-[#8A90A6] text-[13px]">{programs.length > 0 ? "No programmes match these filters." : "No programmes have been assigned to you yet."}</div>
+            <div className="px-4 py-10 text-center text-[#8A90A6] text-[13px]">{programs.length > 0 ? "No programs match these filters." : "No programs have been assigned to you yet."}</div>
           ) : paginatedPrograms.map(p => (
             <div key={p.id} className="px-4 py-4 border-b border-[#F0EFFA] last:border-none flex flex-col gap-3">
               <div className="flex items-start gap-3">
@@ -568,7 +568,7 @@ export default function InstructorProgramsPage() {
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                 <div className="col-span-2">
                   <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Instructors</dt>
-                  <dd className="text-[#171C35] font-medium line-clamp-1">{facilitatorSummary(p) || "—"}</dd>
+                  <dd className="text-[#171C35] font-medium line-clamp-1">{facilitatorSummary(p) || "–"}</dd>
                 </div>
                 <div>
                   <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Enrolled</dt>

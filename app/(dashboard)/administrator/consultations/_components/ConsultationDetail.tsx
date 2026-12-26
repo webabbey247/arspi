@@ -4,8 +4,8 @@ import { replyHref, type Consultation } from "./types"
 /** The whole request; the table only shows a summary of it. */
 export default function ConsultationDetail({ request, onClose }: { request: Consultation; onClose: () => void }) {
   const facts: [string, string][] = [
-    ["Organisation", request.organisation],
-    ["Phone",        request.phone ?? "—"],
+    ["Organization", request.organisation],
+    ["Phone",        request.phone ?? "–"],
     ["Service area", request.serviceArea],
     ["Timeline",     request.timeline],
     ["Budget",       request.budget],

@@ -55,7 +55,7 @@ async function main() {
     if (idByKey.has(key)) continue
     const best = [...variants.values()].sort((a, b) => b.n - a.n)[0].item
     const total = [...variants.values()].reduce((s, v) => s + v.n, 0)
-    console.log(`${apply ? "create" : "would create"}: ${best.name} — ${best.title} (${total} listing${total === 1 ? "" : "s"}, ${variants.size} variant${variants.size === 1 ? "" : "s"})`)
+    console.log(`${apply ? "create" : "would create"}: ${best.name}, ${best.title} (${total} listing${total === 1 ? "" : "s"}, ${variants.size} variant${variants.size === 1 ? "" : "s"})`)
     if (!apply) { idByKey.set(key, "(new)"); created++; continue }
     const row = await db.facilitator.create({
       data: {
@@ -88,7 +88,7 @@ async function main() {
     }
   }
 
-  console.log(`\n${apply ? "Done" : "Dry run"}: ${created} new directory entr${created === 1 ? "y" : "ies"}, ${coursesUpdated} programme${coursesUpdated === 1 ? "" : "s"} ${apply ? "linked" : "to link"}.`)
+  console.log(`\n${apply ? "Done" : "Dry run"}: ${created} new directory entr${created === 1 ? "y" : "ies"}, ${coursesUpdated} program${coursesUpdated === 1 ? "" : "s"} ${apply ? "linked" : "to link"}.`)
   process.exit(0)
 }
 

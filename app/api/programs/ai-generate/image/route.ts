@@ -26,9 +26,9 @@ const requestSchema = z.object({
 /** Pinned so every image in a course looks like it came from one art direction
  *  rather than four different stock libraries. */
 const STYLE =
-  "Editorial illustration for a professional university-level training programme. " +
+  "Editorial illustration for a professional university-level training program. " +
   "Restrained, modern, flat vector style with generous negative space. Deep navy, " +
-  "slate and muted teal palette on a light background. Abstract and conceptual — " +
+  "slate and muted teal palette on a light background. Abstract and conceptual, " +
   "no faces, no logos, no brand marks, and no text or lettering anywhere in the image."
 
 export async function POST(req: NextRequest) {
@@ -51,10 +51,10 @@ export async function POST(req: NextRequest) {
 
   const subject =
     kind === "cover"
-      ? `the cover image for a programme titled "${courseTitle}"` +
+      ? `the cover image for a program titled "${courseTitle}"` +
         (categoryName ? ` in the subject area of ${categoryName}` : "") +
-        (context ? `. The programme covers: ${context}` : "")
-      : `a section image for the chapter "${context}" within a programme titled "${courseTitle}"`
+        (context ? `. The program covers: ${context}` : "")
+      : `a section image for the chapter "${context}" within a program titled "${courseTitle}"`
 
   try {
     const result = await openai.images.generate({

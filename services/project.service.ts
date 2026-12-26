@@ -166,7 +166,7 @@ function makeTaxonomyService(
       if (count > 0) {
         return {
           success: false,
-          error:   `Cannot delete — ${count} project(s) are assigned to this ${noun}.`,
+          error:   `Cannot delete: ${count} project(s) are assigned to this ${noun}.`,
         }
       }
       await delegate.delete({ where: { id } })

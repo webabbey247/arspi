@@ -463,7 +463,7 @@ export default function AdminGlobalOfficesPage() {
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span className="px-2 py-0.5 rounded-full bg-[#EEECFF] text-[#5143AD] text-[11px] font-semibold">{REGION_LABELS[o.region]}</span>
                   </td>
-                  <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{o.phone ?? "—"}</td>
+                  <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{o.phone ?? "–"}</td>
                   <td className="px-4 py-3 text-[#69708A] whitespace-nowrap">{o.displayOrder}</td>
                   <td className="px-4 py-3 whitespace-nowrap">
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold ${o.active ? "bg-emerald-50 text-emerald-700" : "bg-[#F5F6FB] text-[#69708A]"}`}>
@@ -524,11 +524,11 @@ export default function AdminGlobalOfficesPage() {
               <dl className="grid grid-cols-2 gap-x-3 gap-y-1.5 text-[12px]">
                 <div>
                   <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Phone</dt>
-                  <dd className="text-[#171C35] font-medium truncate">{o.phone ?? "—"}</dd>
+                  <dd className="text-[#171C35] font-medium truncate">{o.phone ?? "–"}</dd>
                 </div>
                 <div>
                   <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Email</dt>
-                  <dd className="text-[#171C35] font-medium truncate">{o.email ?? "—"}</dd>
+                  <dd className="text-[#171C35] font-medium truncate">{o.email ?? "–"}</dd>
                 </div>
                 <div>
                   <dt className="text-[10px] uppercase tracking-wide text-[#8A90A6] font-semibold">Order</dt>

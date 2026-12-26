@@ -42,9 +42,9 @@ export async function activeLearnerCounts(courseIds: string[]): Promise<Map<stri
   const out = new Map<string, number>(courseIds.map(id => [id, 0]))
   if (courseIds.length === 0) return out
   const [active, paid, finished] = await Promise.all([
-    db.enrollment.findMany({ where: { courseId: { in: courseIds }, status: "ACTIVE" }, select: { courseId: true, userId: true } }),
+    db.enrollment.findMany({ where: { courseId: { in: courseIds }, status: { in: ["ACTIVE", "PENDING_REVIEW"] } }, select: { courseId: true, userId: true } }),
     db.payment.findMany({ where: { courseId: { in: courseIds }, status: "SUCCEEDED" }, select: { courseId: true, userId: true } }),
-    db.enrollment.findMany({ where: { courseId: { in: courseIds }, status: { in: ["COMPLETED", "DROPPED"] } }, select: { courseId: true, userId: true } }),
+    db.enrollment.findMany({ where: { courseId: { in: courseIds }, status: { in: ["COMPLETED", "DROPPED", "DECLINED", "CANCELLED"] } }, select: { courseId: true, userId: true } }),
   ])
   const done = new Set(finished.map(e => `${e.courseId}|${e.userId}`))
   const people = new Map<string, Set<string>>()
@@ -102,9 +102,9 @@ export async function startRevision(courseId: string, authorId: string, kind: Re
   if (!course) return fail(404, "Program not found.")
   const active = await activeLearnerCount(courseId)
   const mode = editModeFor(course.status, active)
-  if (mode === "direct") return fail(409, "This programme isn't published yet, so you can edit it directly.")
+  if (mode === "direct") return fail(409, "This program isn't published yet, so you can edit it directly.")
   if (mode === "minor_only" && kind !== "MINOR") {
-    return fail(409, `${active} active or paid learner${active === 1 ? " is" : "s are"} tied to this programme, so only a minor edit is possible.`)
+    return fail(409, `${active} active or paid learner${active === 1 ? " is" : "s are"} tied to this program, so only a minor edit is possible.`)
   }
 
   const existing = await getOpenRevision(courseId)
@@ -175,7 +175,7 @@ export async function saveRevision(courseId: string, revisionId: string, input: 
 export async function checkRevision(rev: Pick<ProgramRevision, "courseId" | "kind" | "content" | "baseContent">) {
   const live = await liveContent(rev.courseId)
   const course = await db.course.findUnique({ where: { id: rev.courseId }, select: { status: true } })
-  if (!live || !course) return { ok: false as const, problems: ["The programme no longer exists."], minorOnly: true }
+  if (!live || !course) return { ok: false as const, problems: ["The program no longer exists."], minorOnly: true }
   const active = await activeLearnerCount(rev.courseId)
   const minorOnly = rev.kind === "MINOR" || editModeFor(course.status, active) === "minor_only"
   // Compare with the live programme, not the base: that is what approval replaces.
@@ -220,18 +220,18 @@ export async function submitRevision(courseId: string, revisionId: string, note?
     type: "program_edit_submitted",
     context: title,
     title: `Edit request for ${title}`,
-    body: `${who} submitted a ${kind}${revision.note ? ` — "${revision.note.slice(0, 140)}"` : ""}`,
+    body: `${who} submitted a ${kind}${revision.note ? `: "${revision.note.slice(0, 140)}"` : ""}`,
     link,
   }).catch(e => console.error("[edit request notice]", e))
   if (admins.length > 0) {
     await safeEmail(() => sendNoticeEmail({
       to: admins.map(a => a.email),
       subject: `Edit request: ${title}`,
-      heading: "A live programme has an edit request",
+      heading: "A live program has an edit request",
       paragraphs: [
         `${who} has submitted a ${kind} to "${title}".`,
         ...(revision.note ? [`Their note: ${revision.note}`] : []),
-        "Compare the changes with the live programme, then approve, request changes or reject.",
+        "Compare the changes with the live program, then approve, request changes or reject.",
       ],
       cta: { label: "Review the changes", url: absoluteAppUrl(link) },
     }))
@@ -320,8 +320,8 @@ async function tellAuthor(rev: { id: string; authorId: string | null; course: { 
                 heading: "Your edit was approved", line: `Your changes to "${t}" have been approved and are now live.` },
     changes:  { title: `Changes requested on your edit to ${t}`, body: note ?? "Open the edit request to see what to change.", subject: `Changes requested: ${t}`,
                 heading: "An administrator asked for changes", line: `An administrator reviewed your edit to "${t}" and asked for changes before approving it.` },
-    rejected: { title: `Your edit to ${t} was not approved`, body: note ?? "The live programme stays as it was.", subject: `Edit not approved: ${t}`,
-                heading: "Your edit was not approved", line: `Your edit to "${t}" was not approved. The live programme stays as it was.` },
+    rejected: { title: `Your edit to ${t} was not approved`, body: note ?? "The live program stays as it was.", subject: `Edit not approved: ${t}`,
+                heading: "Your edit was not approved", line: `Your edit to "${t}" was not approved. The live program stays as it was.` },
   }[kind]
   const link = kind === "approved" ? `/programs/${rev.course.slug}` : "/instructor/programs"
   await notifyUsers([rev.authorId], {
@@ -332,7 +332,7 @@ async function tellAuthor(rev: { id: string; authorId: string | null; course: { 
     await safeEmail(() => sendNoticeEmail({
       to: email, subject: copy.subject, heading: copy.heading,
       paragraphs: [copy.line, ...(note ? [`Their note: ${note}`] : [])],
-      cta: { label: kind === "approved" ? "Open the programme" : "Open My Programs", url: absoluteAppUrl(link) },
+      cta: { label: kind === "approved" ? "Open the program" : "Open My Programs", url: absoluteAppUrl(link) },
     }))
   }
 }
@@ -351,10 +351,10 @@ export async function approveRevision(revisionId: string, reviewerId: string, op
   if (!rev) return fail(404, "Edit request not found.")
   if (rev.status !== "SUBMITTED") return fail(409, "Only a submitted edit request can be approved.")
   if (!opts.confirmStale && rev.course.updatedAt.getTime() > rev.baseUpdatedAt.getTime()) {
-    return { ...fail(409, "The live programme was changed after this edit request was started. Approving replaces those changes."), stale: true }
+    return { ...fail(409, "The live program was changed after this edit request was started. Approving replaces those changes."), stale: true }
   }
   const check = await checkRevision(rev)
-  if (!check.ok) return fail(422, "Learners are taking this programme, so only wording changes can be approved.", check.problems)
+  if (!check.ok) return fail(422, "Learners are taking this program, so only wording changes can be approved.", check.problems)
 
   // Lazy import: program.service pulls in next/cache, which only resolves
   // inside the app, not in scripts that use this module for the read paths.

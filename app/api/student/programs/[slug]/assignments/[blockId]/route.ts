@@ -10,6 +10,7 @@ import { learnerPreview, releasedMarks } from "@/services/rubric-marking.service
 import type { AssignmentSubmission } from "@prisma/client"
 import { isUploadThingUrl } from "@/lib/upload-url"
 import { checkSubmittedFiles } from "@/services/file-scan.service"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 type Context = { params: Promise<{ slug: string; blockId: string }> }
 
@@ -54,7 +55,7 @@ async function enrolled(slug: string, userId: string) {
   const enrollment = await db.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId: program.id } },
   })
-  if (!enrollment || enrollment.status === "DROPPED") return { error: NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 }) }
+  if (!hasCourseAccess(enrollment)) return { error: NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 }) }
   return { program }
 }
 
@@ -96,7 +97,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
 
     const assignment = findAssignment(program.curriculum, blockId)
     if (!assignment) {
-      return NextResponse.json({ error: "Assignment not found in this programme." }, { status: 404 })
+      return NextResponse.json({ error: "Assignment not found in this program." }, { status: 404 })
     }
 
     const parsed = bodySchema.safeParse(await req.json())
@@ -136,7 +137,7 @@ export async function PUT(req: NextRequest, { params }: Context) {
     }
     const enrollment = await db.enrollment.findUnique({
       where:  { userId_courseId: { userId: session.sub, courseId: program.id } },
-      select: { status: true, completedAt: true },
+      select: { status: true, completedAt: true, accessEndsAt: true },
     })
 
     return NextResponse.json({

@@ -64,7 +64,7 @@ const STATUS_COLORS: Record<RegistrationStatus, string> = {
   CANCELLED: "bg-red-50 text-red-500",
 }
 
-const ALL_STATUSES  = ["All", "Confirmed", "Pending", "Cancelled"]
+const ALL_STATUSES  = ["All", "Confirmed", "Pending", "Canceled"]
 const ALL_CATEGORIES = ["All", "Short Course", "Webinar", "Masterclass", "Conference", "Workshop"]
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
@@ -179,7 +179,7 @@ export default function StudentWorkshopsPage() {
   const SPLIT = [
     { key: "confirmed", label: "Confirmed", value: counts.confirmed, hex: "#0ca30c" },
     { key: "pending",   label: "Pending",   value: counts.pending,   hex: "#fab219" },
-    { key: "cancelled", label: "Cancelled", value: counts.cancelled, hex: "#d03b3b" },
+    { key: "cancelled", label: "Canceled", value: counts.cancelled, hex: "#d03b3b" },
   ].filter(part => part.value > 0)
 
   const splitTotal = SPLIT.reduce((sum, part) => sum + part.value, 0)

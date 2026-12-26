@@ -26,15 +26,15 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // A named person's record: link previews yes (robots.txt lets preview
   // bots in), search engines no.
   const robots = { index: false, follow: false }
-  if (!cert) return { title: `Certificate not found · ${SITE_NAME}`, robots }
+  if (!cert) return { title: "Certificate not found", robots }
 
-  const title = `${cert.recipientName} — ${cert.title}`
+  const title = `${cert.recipientName}: ${cert.title}`
   const description =
     `${KIND_LABEL[cert.kind]} ${cert.number}, issued by ${SITE_NAME} on ${fmtDate(cert.issuedAt)}.`
   const url = absoluteUrl(verifyPath(cert.number))
 
   return {
-    title: `${title} · ${SITE_NAME}`,
+    title,
     description,
     robots,
     alternates: { canonical: url },

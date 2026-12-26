@@ -193,7 +193,7 @@ function QuizBlockView({
 
   return (
     <div className={panelCls}>
-      <div className={labelCls}>Quiz{onAnswer ? " — required to continue" : ""}</div>
+      <div className={labelCls}>Quiz{onAnswer ? ": required to continue" : ""}</div>
       <div className="px-4 py-3 space-y-2.5">
         {variant > 0 && (
           <p className="text-[11px] tracking-[0.12em] uppercase font-extrabold text-[#8A90A6]">

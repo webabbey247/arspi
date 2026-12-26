@@ -8,6 +8,7 @@ import {
   parseSlots, weeklyCapacity, requiredWeeklyMinutes, schedulableLessons,
 } from "@/lib/study-scheduler"
 import { regeneratePlanSessions, markMissedSessions } from "@/services/study-plan.service"
+import { courseAccessError, hasCourseAccess } from "@/lib/enrollment-access"
 
 type Context = { params: Promise<{ slug: string }> }
 
@@ -30,7 +31,7 @@ async function enrolledProgram(slug: string, userId: string) {
   const enrollment = await db.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId: program.id } },
   })
-  if (!enrollment || enrollment.status === "DROPPED") return { error: NextResponse.json({ error: "You are not enrolled in this program." }, { status: 403 }) }
+  if (!hasCourseAccess(enrollment)) return { error: NextResponse.json({ error: courseAccessError(enrollment) }, { status: 403 }) }
   return { program }
 }
 

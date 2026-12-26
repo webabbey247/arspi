@@ -47,7 +47,7 @@ export async function assignProgram(programId: string, instructorId: string) {
       type: "program_reassigned",
       context: program.title,
       title: `${program.title} was reassigned`,
-      body: "An administrator moved this programme to another instructor.",
+      body: "An administrator moved this program to another instructor.",
       link: "/instructor/programs",
     })
   }
@@ -59,19 +59,19 @@ export async function assignProgram(programId: string, instructorId: string) {
   await notifyUsers([instructorId], {
     type: "program_assigned",
       context: program.title,
-    title: `New programme to review: ${program.title}`,
+    title: `New program to review: ${program.title}`,
     body: "Review and edit it, then submit it for approval.",
     link,
   })
   await safeEmail(() => sendNoticeEmail({
     to: instructor.email,
-    subject: `Programme assigned to you: ${program.title}`,
-    heading: "A programme has been assigned to you",
+    subject: `Program assigned to you: ${program.title}`,
+    heading: "A program has been assigned to you",
     paragraphs: [
       `"${program.title}" has been assigned to you for review and grading.`,
       "Review its content, make any edits it needs, then submit it for approval. You'll also mark its learners' submissions.",
     ],
-    cta: { label: "Open the programme", url: absoluteAppUrl(link) },
+    cta: { label: "Open the program", url: absoluteAppUrl(link) },
   }))
 
   return { ok: true as const, changed: true, instructorName: nameOf(instructor) }
@@ -89,7 +89,7 @@ export async function submitProgramForReview(programId: string, instructorId: st
   if (!program) return { ok: false as const, status: 404, error: "Program not found." }
   if (program.instructorId !== instructorId) return { ok: false as const, status: 403, error: "Forbidden" }
   if (program.status === "PUBLISHED") {
-    return { ok: false as const, status: 409, error: "This programme is already live. Use an edit request to change it." }
+    return { ok: false as const, status: 409, error: "This program is already live. Use an edit request to change it." }
   }
 
   const cleanNote = note?.trim().slice(0, 2000) || null
@@ -105,20 +105,20 @@ export async function submitProgramForReview(programId: string, instructorId: st
     type: "program_submitted",
       context: program.title,
     title: `${program.title} is ready for approval`,
-    body: `Submitted by ${who}${cleanNote ? ` — "${cleanNote.slice(0, 140)}"` : ""}`,
+    body: `Submitted by ${who}${cleanNote ? `: "${cleanNote.slice(0, 140)}"` : ""}`,
     link,
   })
   if (admins.length > 0) {
     await safeEmail(() => sendNoticeEmail({
       to: admins.map(a => a.email),
       subject: `Approval needed: ${program.title}`,
-      heading: "A programme is ready for approval",
+      heading: "A program is ready for approval",
       paragraphs: [
         `${who} has submitted "${program.title}" for approval.`,
         ...(cleanNote ? [`Their note: ${cleanNote}`] : []),
         "Review it, preview it as a public visitor or a student, and approve it to publish it.",
       ],
-      cta: { label: "Review the programme", url: absoluteAppUrl(link) },
+      cta: { label: "Review the program", url: absoluteAppUrl(link) },
     }))
   }
   return { ok: true as const, resubmitted: !!program.submittedForReviewAt }
@@ -154,9 +154,9 @@ export async function onProgramPublished(programId: string) {
     await safeEmail(() => sendNoticeEmail({
       to: email,
       subject: `Approved: ${program.title}`,
-      heading: "Your programme was approved",
+      heading: "Your program was approved",
       paragraphs: [`"${program.title}" has been approved and is now live.`],
-      cta: { label: "Open the programme", url: absoluteAppUrl(link) },
+      cta: { label: "Open the program", url: absoluteAppUrl(link) },
     }))
   }
 }

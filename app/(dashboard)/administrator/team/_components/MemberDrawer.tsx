@@ -177,7 +177,7 @@ export default function MemberDrawer({
               required
               className={inputCls}
             >
-              <option value="" disabled>— Select category —</option>
+              <option value="" disabled>Select category</option>
               {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
             </select>
           </Field>

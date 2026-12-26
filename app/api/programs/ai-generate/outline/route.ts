@@ -24,13 +24,13 @@ const requestSchema = z.object({
 })
 
 const outlineSchema = z.object({
-  title:    z.string().describe("Programme title, e.g. 'Monitoring and Evaluation (M&E)'"),
+  title:    z.string().describe("Program title, e.g. 'Monitoring and Evaluation (M&E)'"),
   excerpt:  z.string().describe("1-2 sentence summary shown on listing cards, at least 10 characters"),
-  tagline:  z.string().describe("Short subtitle shown beneath the title on the programme page"),
-  overview: z.string().describe("2-4 sentence overview of what the programme covers, plain text"),
+  tagline:  z.string().describe("Short subtitle shown beneath the title on the program page"),
+  overview: z.string().describe("2-4 sentence overview of what the program covers, plain text"),
   learningObjectives: z.array(z.string()).min(4).max(8)
-    .describe("What learners will be able to do after completing the programme"),
-  targetAudience: z.array(z.string()).min(3).max(6).describe("Who this programme is designed for"),
+    .describe("What learners will be able to do after completing the program"),
+  targetAudience: z.array(z.string()).min(3).max(6).describe("Who this program is designed for"),
   whatIsIncluded: z.array(z.string()).min(4).max(8)
     .describe("Highlights included, e.g. 'Certificate of completion'"),
   glossary: z.array(glossaryEntrySchema).min(5).max(15).describe(
@@ -45,14 +45,14 @@ const outlineSchema = z.object({
       "Written as a capability, not a topic list."
     ),
   })).min(3).max(6).describe(
-    "The programme's shape. Do not list lessons — a dedicated agent plans each " +
+    "The program's shape. Do not list lessons. A dedicated agent plans each " +
     "chapter's lessons from its outcome."
   ),
   faqs: z.array(z.object({ q: z.string(), a: z.string() })).min(4).max(6),
   // No numeric min/max here: not every provider's structured output enforces
   // them. The value is clamped after the call instead.
   durationWeeks: z.number().int().describe(
-    "Total programme length in weeks, realistic for the level and the chapter workload " +
+    "Total program length in weeks, realistic for the level and the chapter workload " +
     "(typically 4 to 12)"
   ),
   hoursPerWeek: z.string().describe(
@@ -95,7 +95,7 @@ export async function POST(req: NextRequest) {
       maxTokens:  8000,
       effort:     "high",
       system:
-        `${HOUSE_STYLE} You are the architect for a new programme: you decide its shape, its ` +
+        `${HOUSE_STYLE} You are the architect for a new program: you decide its shape, its ` +
         `vocabulary and what each chapter must achieve. You do not write lesson content.`,
       user:
         `Plan a course for the "${category.name}" category.\n` +
@@ -103,7 +103,7 @@ export async function POST(req: NextRequest) {
         `Level: ${levelLabel}\n` +
         (notes ? `Additional notes from the administrator: ${notes}\n` : "") +
         (durationWeeks
-          ? `Duration: the programme runs for exactly ${durationWeeks} week${durationWeeks === 1 ? "" : "s"}. ` +
+          ? `Duration: the program runs for exactly ${durationWeeks} week${durationWeeks === 1 ? "" : "s"}. ` +
             `Set durationWeeks to ${durationWeeks} and size the chapters and weekly study time to fit.\n`
           : ""),
     })

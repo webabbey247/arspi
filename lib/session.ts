@@ -55,8 +55,13 @@ function refreshMaxAge(remember: boolean): number {
   return remember ? REFRESH_MAX_AGE_SECONDS.remember : REFRESH_MAX_AGE_SECONDS.short
 }
 
-async function signAccessToken(payload: SessionPayload): Promise<string> {
-  return new SignJWT(payload)
+/** The access token carries the device-session id too, so ending a session
+ *  (signing out elsewhere, or an admin disabling the account) stops its
+ *  access token at once instead of when it expires. */
+const accessClaimsSchema = z.object({ sid: z.string().optional() })
+
+async function signAccessToken(payload: SessionPayload, sid?: string): Promise<string> {
+  return new SignJWT({ ...payload, ...(sid && { sid }) })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(Math.floor(Date.now() / 1000) + ACCESS_MAX_AGE_SECONDS)
@@ -112,7 +117,7 @@ export async function createSession(payload: SessionPayload, rememberMe = false)
   }
 
   const [accessToken, refreshToken, sessionCookie] = await Promise.all([
-    signAccessToken(payload),
+    signAccessToken(payload, sid),
     signRefreshToken({ sub: payload.sub, remember: rememberMe, sid }),
     signSessionCookie(payload, env.sessionSecret),
   ])
@@ -142,9 +147,9 @@ export async function clearSession(): Promise<void> {
   jar.set(env.sessionCookieName, "", { ...cookieOptions, path: "/", maxAge: 0 })
 }
 
-/** Looks up a user fresh from the DB for the refresh path, so a role change or
- *  a disabled/deleted account takes effect within one refresh cycle instead of
- *  surviving for the access token's full (short) remaining lifetime. */
+/** Looks up a user fresh from the DB, so a role change or a disabled/deleted
+ *  account takes effect on the very next request rather than when the
+ *  access token runs out. */
 async function loadSessionPayload(userId: string): Promise<SessionPayload | null> {
   const user = await db.user.findUnique({
     where:   { id: userId },
@@ -158,6 +163,26 @@ async function loadSessionPayload(userId: string): Promise<SessionPayload | null
     role:      user.role,
     firstName: user.profile?.firstName ?? null,
     lastName:  user.profile?.lastName  ?? null,
+  }
+}
+
+/** The access token's user, re-read from the DB. Null for a bad or expired
+ *  token, an account that is no longer active, or a device session that has
+ *  ended, so each is refused on its next request (the refresh path then
+ *  refuses it too). */
+async function verifyAccess(token: string): Promise<SessionPayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getSessionSecret(), { algorithms: ["HS256"] })
+    const parsed = sessionPayloadSchema.safeParse(payload)
+    if (!parsed.success) return null
+    const { sid } = accessClaimsSchema.parse(payload)
+    const [session, live] = await Promise.all([
+      loadSessionPayload(parsed.data.sub),
+      sid ? isSessionLive(sid, parsed.data.sub) : Promise.resolve(true),
+    ])
+    return live ? session : null
+  } catch {
+    return null
   }
 }
 
@@ -205,13 +230,8 @@ async function readSession(): Promise<SessionPayload | null> {
   const accessToken = jar.get(env.accessCookieName)?.value
 
   if (accessToken) {
-    try {
-      const { payload } = await jwtVerify(accessToken, getSessionSecret(), { algorithms: ["HS256"] })
-      const parsed = sessionPayloadSchema.safeParse(payload)
-      if (parsed.success) return parsed.data
-    } catch {
-      // fall through to refresh
-    }
+    const live = await verifyAccess(accessToken)
+    if (live) return live
   }
 
   const refreshed = await verifyRefresh()
@@ -228,13 +248,8 @@ export async function getSessionAndRefresh(): Promise<SessionPayload | null> {
   const accessToken = jar.get(env.accessCookieName)?.value
 
   if (accessToken) {
-    try {
-      const { payload } = await jwtVerify(accessToken, getSessionSecret(), { algorithms: ["HS256"] })
-      const parsed = sessionPayloadSchema.safeParse(payload)
-      if (parsed.success) return parsed.data
-    } catch {
-      // fall through to refresh
-    }
+    const live = await verifyAccess(accessToken)
+    if (live) return live
   }
 
   const refreshed = await verifyRefresh()
@@ -264,7 +279,7 @@ export async function getSessionAndRefresh(): Promise<SessionPayload | null> {
   }
 
   const [newAccessToken, newRefreshToken, newSessionCookie] = await Promise.all([
-    signAccessToken(payload),
+    signAccessToken(payload, sid),
     signRefreshToken({ ...refreshClaims, sid }), // rotated — same window, extended from now
     signSessionCookie(payload, env.sessionSecret),
   ])

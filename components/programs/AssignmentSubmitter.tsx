@@ -205,7 +205,7 @@ export default function AssignmentSubmitter({
   }
 
   async function submit() {
-    if (preview) return toast.info("Preview only — nothing was submitted.")
+    if (preview) return toast.info("Preview only. Nothing was submitted.")
     setBusy(true)
     const res = await fetch(`/api/student/programs/${slug}/assignments/${blockId}`, {
       method:  "PUT",
