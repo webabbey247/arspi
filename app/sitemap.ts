@@ -29,7 +29,6 @@ const STATIC_ROUTES: { path: string; priority: number; changeFrequency: Entry["c
   { path: "/team",                             priority: 0.6, changeFrequency: "monthly" },
   { path: "/careers",                          priority: 0.6, changeFrequency: "weekly"  },
   { path: "/contact",                          priority: 0.5, changeFrequency: "yearly"  },
-  { path: "/support",                          priority: 0.5, changeFrequency: "yearly"  },
   { path: "/workshop/archive",                 priority: 0.4, changeFrequency: "weekly"  },
 ]
 
